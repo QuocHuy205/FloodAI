@@ -39,6 +39,7 @@ Map<String, Object?> flowForecastJson([
   'fetchedAt': '2026-11-29T09:00:00Z',
   'isOfficialFloodWarning': false,
   'limitations': ['NO_VALIDATED_WATER_LEVEL_OR_OFFICIAL_ALERT'],
+  'flowRiskReference': {'p90M3s': 152.0, 'p95M3s': 155.0, 'p99M3s': 160.0},
   'dailyForecasts': [
     for (var i = 0; i < 8; i++)
       {
@@ -48,15 +49,29 @@ Map<String, Object?> flowForecastJson([
           29,
         ).add(Duration(days: i)).toIso8601String().substring(0, 10),
         'dischargeM3s': 150.0 + i,
-        'flowSignal': 'NORMAL',
-        'flowSignalLabel': 'Trong khoảng thông thường',
+        'flowSignal': i >= 5
+            ? 'HIGH_FLOW'
+            : i >= 2
+            ? 'ELEVATED_FLOW'
+            : 'NORMAL_FLOW',
+        'exceededThreshold': i >= 5
+            ? 'P95'
+            : i >= 2
+            ? 'P90'
+            : null,
+        'flowSignalLabel': i >= 5
+            ? 'Lưu lượng cao so với lịch sử mô hình'
+            : i >= 2
+            ? 'Lưu lượng cao hơn thông thường'
+            : 'Trong khoảng thông thường',
       },
   ],
   'summary': {
     'summaryMessage': 'Lưu lượng theo mô hình',
     'peakDischargeM3s': 157.0,
     'peakDateUtc': '2026-12-06',
-    'overallFlowSignal': 'NORMAL',
+    'overallFlowSignal': 'HIGH_FLOW',
+    'trend': 'RISING',
   },
   'dataQuality': {'status': 'VALID', 'isStale': stale},
 };

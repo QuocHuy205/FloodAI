@@ -19,6 +19,7 @@ import 'package:flood_ai/features/auth/repositories/auth_repository.dart';
 import 'package:flood_ai/features/administration/repositories/admin_repository.dart';
 import 'package:flood_ai/features/administration/models/moderation.dart';
 import 'package:flood_ai/features/flow/models/flow.dart';
+import 'package:flood_ai/features/flow/views/flow_detail_view.dart';
 import 'package:flood_ai/features/flow/repositories/flow_repository.dart';
 import 'package:flood_ai/features/flow/view_models/flow_view_models.dart';
 import 'package:flood_ai/features/weather/models/weather.dart';
@@ -343,14 +344,14 @@ void main() {
       await tester.tap(find.text('Nông Sơn'));
       await tester.pumpAndSettle();
       expect(find.byType(AppBottomNavigation), findsOneWidget);
-      expect(find.text('Dự báo lưu lượng'), findsOneWidget);
+      expect(find.text('Ngày đáng chú ý nhất'), findsOneWidget);
       await tester.runAsync(
         () => captureFlow(captureKey, 'glofas-detail-large-text'),
       );
       await tester.drag(find.byType(ListView).last, const Offset(0, -1800));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Nguồn và thời gian'),
+        find.text('Nguồn và cập nhật'),
         500,
         scrollable: find
             .descendant(
@@ -360,13 +361,13 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Nguồn và thời gian'), findsOneWidget);
+      expect(find.text('Nguồn và cập nhật'), findsOneWidget);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Điểm chờ xác minh'));
       await tester.tap(find.text('Điểm chờ xác minh'));
       await tester.pumpAndSettle();
-      expect(find.text('Chưa hỗ trợ dự báo tại điểm này'), findsOneWidget);
+      expect(find.text('Điểm này chưa hỗ trợ dự báo'), findsOneWidget);
       expect(
         requests.any((r) => r.url.path.endsWith('/flow-forecasts/kim_long')),
         false,
@@ -380,18 +381,143 @@ void main() {
       await tester.ensureVisible(find.text('Nông Sơn'));
       await tester.tap(find.text('Nông Sơn'));
       await tester.pumpAndSettle();
-      expect(find.text('Chưa lấy được dự báo'), findsOneWidget);
+      expect(find.text('Tạm thời chưa lấy được dự báo'), findsOneWidget);
       await tester.runAsync(
         () => captureFlow(captureKey, 'glofas-error-large-text'),
       );
       responseStatus = 200;
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
-      expect(find.text('Tổng quan dự báo'), findsOneWidget);
+      expect(find.text('Ngày đáng chú ý nhất'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      responseStatus = 422;
+      await tester.ensureVisible(find.text('Nông Sơn'));
+      await tester.tap(find.text('Nông Sơn'));
+      await tester.pumpAndSettle();
+      expect(find.text('Điểm này chưa hỗ trợ dự báo'), findsOneWidget);
       expect(requests.every((r) => r.method == 'GET'), true);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       deps.dispose();
+    },
+  );
+  test('refresh keeps a stale snapshot while retry runs or fails', () async {
+    final pending = Completer<http.Response>();
+    var calls = 0;
+    final api = client((r) {
+      calls++;
+      return calls == 1
+          ? flowReply(flowForecastJson('nong_son', true))
+          : pending.future;
+    });
+    final model = FlowForecastViewModel(
+      FlowRepository(api),
+      FlowLocation.fromJson(flowLocationJson()),
+    );
+    await model.refresh();
+    final old = model.data;
+    final retry = model.refresh();
+    expect(model.data, same(old));
+    expect(model.busy, true);
+    pending.complete(flowReply({}, 503));
+    await retry;
+    expect(model.data, same(old));
+    expect(model.data!.stale, true);
+    expect(model.error!.statusCode, 503);
+    model.dispose();
+    api.close();
+  });
+  testWidgets(
+    'point and basin selectors discard late data and never follow on selection',
+    (tester) async {
+      final first = Completer<http.Response>();
+      final requests = <http.Request>[];
+      final api = client((r) {
+        requests.add(r);
+        if (r.url.path.endsWith('/nong_son')) return first.future;
+        if (r.url.path.endsWith('/hoi_an')) {
+          return flowReply({
+            ...flowForecastJson('hoi_an'),
+            'stationName': 'Hội An',
+          });
+        }
+        return flowReply({}, 404);
+      });
+      final repository = FlowRepository(api);
+      final session = SessionController(
+        api,
+        AuthRepository(api),
+        MemoryTokenStore(),
+      );
+      final follows = FlowFollowsViewModel(repository, session);
+      final points = [
+        FlowLocation.fromJson(flowLocationJson()),
+        FlowLocation.fromJson({
+          ...flowLocationJson('hoi_an'),
+          'name': 'Hội An',
+        }),
+        FlowLocation.fromJson({
+          ...flowLocationJson('kim_long', false),
+          'name': 'Kim Long',
+          'basinCode': 'huong',
+        }),
+      ];
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(),
+          home: FlowDetailView(
+            location: points.first,
+            basinName: 'Vu Gia – Thu Bồn',
+            basins: [
+              FlowBasin.fromJson(flowBasinJson()),
+              FlowBasin.fromJson({
+                ...flowBasinJson('huong'),
+                'name': 'Sông Hương',
+              }),
+            ],
+            locations: points,
+            repository: repository,
+            follows: follows,
+            onSignIn: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Đang tải dự báo'), findsOneWidget);
+      await tester.tap(find.text('Nông Sơn'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hội An'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Dự kiến lượng nước qua Hội An'),
+        findsOneWidget,
+      );
+      first.complete(flowReply(flowForecastJson()));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Dự kiến lượng nước qua Nông Sơn'),
+        findsNothing,
+      );
+      await tester.tap(find.text('Vu Gia – Thu Bồn'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sông Hương'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kim Long'));
+      await tester.pumpAndSettle();
+      expect(find.text('Điểm này chưa hỗ trợ dự báo'), findsOneWidget);
+      expect(find.text('Chọn điểm khác'), findsOneWidget);
+      expect(
+        find.textContaining('Dự kiến lượng nước qua Hội An'),
+        findsNothing,
+      );
+      expect(requests.any((r) => r.url.path.endsWith('/kim_long')), false);
+      expect(requests.every((r) => r.method == 'GET'), true);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      follows.dispose();
+      session.dispose();
+      api.close();
     },
   );
 }

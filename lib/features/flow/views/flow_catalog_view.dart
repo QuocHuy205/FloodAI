@@ -159,7 +159,7 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
                   if (!vm.initialized)
                     DataState(
                       title: 'Khám phá lưu vực',
-                      message: 'Tải danh mục từ backend.',
+                      message: 'Chọn điểm để xem lượng nước những ngày tới.',
                       action: vm.initialize,
                     ),
                   if (vm.initialized &&
@@ -208,7 +208,9 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(location.name),
                                 subtitle: Text(
-                                  '${location.branchCode}\n${flowStatus(location.status)}${location.supported ? ' · GloFAS' : ''}',
+                                  location.supported
+                                      ? 'Xem dự báo lượng nước'
+                                      : 'Chưa hỗ trợ dự báo',
                                 ),
                                 trailing: const Icon(Icons.chevron_right),
                                 onTap: () {
@@ -217,6 +219,9 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
                                     MaterialPageRoute<void>(
                                       builder: (_) => FlowDetailView(
                                         location: location,
+                                        basinName: basin.name,
+                                        basins: vm.basins,
+                                        locations: vm.locations,
                                         repository: vm.repository,
                                         follows: follows,
                                         onSignIn: widget.onSignIn,

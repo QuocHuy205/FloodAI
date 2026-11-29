@@ -131,7 +131,7 @@ class FlowForecastViewModel extends ChangeNotifier {
   int _version = 0;
   Future<void> refresh() async {
     final version = ++_version;
-    data = null;
+    if (data?.stale != true) data = null;
     error = null;
     if (!location.supported) {
       notifyListeners();

@@ -27,7 +27,10 @@ void main() {
       expect(data.days.length, 8);
       expect(data.official, false);
       expect(data.unit, 'm3/s');
-      expect(data.days.every((d) => d.discharge >= 0), true);
+      expect(
+        data.days.every((d) => d.discharge != null && d.discharge! >= 0),
+        true,
+      );
     },
     skip: !const bool.fromEnvironment('RUN_LIVE_FLOW'),
   );

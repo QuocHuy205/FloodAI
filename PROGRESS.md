@@ -277,3 +277,27 @@
 ## A22 xác nhận dùng được định vị — 29/11/2026
 - Nguyênnhânserverđangchạybảncũ,resolve-location404local/domain. Đãrestartbackendsource mới, kiểmtra200/MATCHEDda_nangcảhaiURL; khôngsửaFlutter/DB/tunneltronglầnsửanày.
 - USBADBchưanhậnA22; khôngcàiđèhoặccấpquyềnthayuser. Saukhisửaserver,userthửlạivàxácnhậnĐịnhvịđãhoạtđộng. Đây làxácnhậnnativetừuser, khôngphảilogGPSdoagentđọc. Backend5289đượ cgiữchạy.
+
+## Sông ngòi: tóm tắt → biểu đồ → chi tiết ngày — đang kiểm tra (29/11/2026)
+- Theo đề xuất user, sửa module flow hiện có, giữ MVVM/API/session/shell; backup TEMP FloodAI-before-flow-chart-20261129-195729. Runtime5289 xác minh NôngSơn có summary/trend/flowRiskReference/daily exceededThreshold thật; không sửa backend/DB.
+- Thêm chartchọnđiểm/chipngày, highlightđỉnh, nhãnvượtP90/P95/P99, toggleđườngngưỡng+giảithíchphânvị; thẻngàyvàexpandtừngngày. Thêm modelreference/exceededThreshold, UTCweekday/trend, thôngtinđiểm/lưuvực/cậpnhật trướcsummary, stale/422/503 rõràng. Đang chạy testschữlớn/zero/missingreference/toggles vàkiểmtraảnhfixture; chưabuild/càiAPK.
+- Kiểm tra source cuối: flutter analyze sạch; full143passed/7liveopt-inskip.13module/chart tests qua, gồm tap/chip/thresholdtoggle/zero/missingreference/stale/chữ1.6x, shellbottomnav, HTTP422/503retry. Đã xem ảnhfixture summary/chart/day/thresholds, phát hiện và sửa vùngCustomPaint thiếuwidth; chart8mốc hiểnthị đủ trên430px, màn nhỏ cuộnngang. Nguồn/tênlưuvực lấyAPIregistry.
+- Live DartHTTP test trên backend5289 qua: registryvà8daily parse thật; không ghiDB hoặc đổi backend/tunnel/admin. Đang buildAPKrelease domainapi.lengoquocbo.me; chưa cài/chạymànmới trênA22.
+- Chốt hoàn tất: sau chỉnh nhãn đỉnh tránh chồng đườngngưỡng,3charttests cuốiqua và analyze sạch(13.6s). Full143passed/7skip trước sửa vịtrínhãn; liveFlow5289passed. Đãxemảnhcuối flow-thresholds-v2.png: đủ8mốcngày, ngưỡngtáchlabel, chữ1.6xkhôngoverflow. Ảnh vẫn làwidgetfixture, khôngphảiA22/live.
+- ReleaseAPK cuối build108.0s thànhcông,170547528bytes/162.6MB tại build/app/outputs/flutter-apk/app-release.apk; API_BASE_URL=https://api.lengoquocbo.me. Chưa cài/chạyAPK nàytrênA22. UsernhắnTiếptụctronglúcbuild, giữphạmvihoànthiệnmànSôngngòi.
+- Bước tiếp: user chọn cài/nghiệmthu trênA22. Không tự thay backend hoặc mởrộngwebadmin.
+
+## Thiết kế Sông ngòi theo prompt ec1894b9 — đang kiểm tra 29/11/2026
+- User gửi prompt ReactNative/Expo; chuyển sang Flutter hiện có, không khởi tạo lại/thêmframework. Backup TEMP FloodAI-before-river-redesign-20261129-230236. Thẻ ưu tiên gradient, thiếu mực nước gọn, charttôvùng, thanhgradient+con trỏ đối chiếu đủngưỡng, chipngàyngang, giải thích mởvàswitchmứcso sánh mặcđịnhtắt. KhônglộP90/P95/P99/mãđiểm/enum trênUI. fetchedAt cốđịnhUTC+7, ngày dựbáogiữnguyên.
+- HeaderSôngngòi/chọnlưuvực+điểm/refresh, dùngregistrythật; commitđiểm mới tạoVMmới vàdisposecũ, tránhresponsechéo. Giữbottomnav/session/follow. Skeleton,422chọnđiểmkhác,503retry; giữdữliệustalekhithửcậpnhật. Dữliệuthiếulàgap,không0.
+- 15module/charttestqua sau sửa skeleton90pxbịtràn thành112px. Đãxemảnhwidgetfixturepriority/chart/báođộngIIminhhọa. Componentwaterlevelchỉpresentation/previewcónhãnMinhhọa, khôngmapAPI/inventschema; backendhiệnnullwaterLevelM/officialAlertLevel nênmànthậtthiếudữliệu, khôngsuydiễntừlưulượng. Đangtestselector/race/ảnhcuối/analyze/fullregression, chưabuild/càiAPK.
+- Mốc QA:17moduletests qua; analyze trước chạycuối sạch. Kiểmtraraceđổilưuvực/điểm+disposeVMvàstale503passed; đãxemảnhfixtureheader/bottomnavchữ1.6x/explanation/waterII. Đang fullregression/live5289/buildAPKcuối. Khôngsửabackend/DB hoặc càiA22.
+- Chốt sourceQA: flutteranalyze sạch5.0s; full147passed/7liveopt-inskip;17module/charttestsqua; liveFlow5289passed8daily. Đãxemảnhwidgetfixturepriority/chart/selected/explanation/headerbottomnav1.6x vàwaterII; khôngclaimnative. Táchloadingfetch khỏimodalđangmở, snapshotstale giữkhi503, GlobalKeychartổnđịnh, chipđangchọn đượcrevealngang.
+- ĐangbuildreleaseAPI_BASE_URL=https://api.lengoquocbo.me. Không đổi backend/admin/DB hoặc càiA22. Biếnthểbáođộng/quantrắc chỉpreview Minhhoạ, chưa nốiAPI vìthiếucontractngưỡng/trạm/hệca ođộ.
+- Hoàn tấtAPKUI mới: flutterbuildapk--release domainapi.lengoquocbo.me thànhcông75.1s/163.2MB, build/app/outputs/flutter-apk/app-release.apk. Sourcecuốianalyzesạch,147regressionpass/7skip,17modulepass,live5289pass; khôngcàiA22. Ảnhwidgetfixture build/ui-check/river-priority.png,river-chart.png,river-selected-day.png,river-explanation.png,river-large-text.png; water-*.pngminhhọariêng. Backend/admin/tunnel giữnguyên, khôngghidữliệuthật.
+- Phầnchờ: dữliệumựcnước/ngưỡngcùnghệca ođộ/cùngtrạmcónguồn chưađượ cAPIcungcấp, vìvậybáođộngchỉcócomponentpreview, khôngcoilàchứcnăngliveđãxong. ChờusernghiệmthuhoặcchọncàiA22.
+
+## Bàn giao Git frontend — 30/11/2026
+- User yêu cầu push code Flutter. Đối chiếu origin https://github.com/QuocHuy205/FloodAI.git, master và origin/master tại788fe6f trước xuất bản; fetch thành công, không có commit remote mới.
+- Thay đổi bàn giao: UI Sông ngòi, tương tác biểu đồ/mức màu/chọn điểm, trạng thái stale/thiếu dữ liệu, component minh họa mực nước, tests và tài liệu. Giữ build/APK ngoài Git.
+- Kiểm tra trước commit: git diff --check sạch; flutter analyze sạch;147 tests qua/7 live opt-in skip. Không sửa backend/admin hoặc DB trong bước này.

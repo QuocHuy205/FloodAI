@@ -43,14 +43,36 @@ class FlowLocation {
       status == 'ACTIVE' && capabilities.contains('GLOFAS_DIRECT');
 }
 
+class FlowReference {
+  FlowReference.fromJson(Json j)
+    : p90 = j.optionalNumber('p90M3s'),
+      p95 = j.optionalNumber('p95M3s'),
+      p99 = j.optionalNumber('p99M3s');
+  final double? p90, p95, p99;
+  Map<String, double> get values {
+    final raw = {'P90': p90, 'P95': p95, 'P99': p99};
+    final valid = raw.values.whereType<double>().toList();
+    if (valid.any((v) => !v.isFinite || v < 0)) return {};
+    for (var i = 1; i < valid.length; i++) {
+      if (valid[i] < valid[i - 1]) return {};
+    }
+    return {
+      for (final e in raw.entries)
+        if (e.value != null) e.key: e.value!,
+    };
+  }
+}
+
 class FlowDay {
   FlowDay.fromJson(Json j)
     : date = j.text('targetDateUtc'),
-      discharge = j.number('dischargeM3s'),
+      discharge = j.optionalNumber('dischargeM3s'),
       signal = j.text('flowSignal'),
-      signalLabel = j.text('flowSignalLabel');
+      signalLabel = j.text('flowSignalLabel'),
+      exceededThreshold = j.optionalText('exceededThreshold');
   final String date, signal, signalLabel;
-  final double discharge;
+  final String? exceededThreshold;
+  final double? discharge;
 }
 
 class FlowForecast {
@@ -67,11 +89,18 @@ class FlowForecast {
       days = j['dailyForecasts'] == null
           ? []
           : objects(j['dailyForecasts'], FlowDay.fromJson),
+      reference = j['flowRiskReference'] == null
+          ? null
+          : FlowReference.fromJson(object(j['flowRiskReference'])),
       summary = j['summary'] == null ? null : object(j['summary']),
       quality = j['dataQuality'] == null ? null : object(j['dataQuality']),
       limitations = (j['limitations'] as List).cast<String>(),
       official = j.boolean('isOfficialFloodWarning') {
-    if (days.any((d) => !d.discharge.isFinite || d.discharge < 0) ||
+    if (days.any(
+          (d) =>
+              d.discharge != null &&
+              (!d.discharge!.isFinite || d.discharge! < 0),
+        ) ||
         days.map((d) => d.date).toSet().length != days.length) {
       throw const FormatException('Invalid daily flow');
     }
@@ -109,6 +138,7 @@ class FlowForecast {
   final DateTime fetchedAt;
   final List<FlowDay> days;
   final Json? summary, quality;
+  final FlowReference? reference;
   final List<String> limitations;
   final bool official;
   bool get stale => quality?['isStale'] == true;
@@ -139,7 +169,9 @@ String flowStatus(String value) => switch (value) {
   'VALID' => 'Dữ liệu hợp lệ',
   'STALE' => 'Dữ liệu cũ',
   'UNAVAILABLE' => 'Chưa có dữ liệu',
-  'NORMAL' => 'Trong khoảng thông thường',
+  'NORMAL' || 'NORMAL_FLOW' => 'Trong khoảng thông thường',
+  'EXTREME_FLOW_SIGNAL' => 'Lưu lượng rất cao so với lịch sử mô hình',
+  'ELEVATED_FLOW' => 'Lưu lượng cao hơn thông thường',
   'HIGH_FLOW' => 'Dòng chảy cao so với lịch sử mô hình',
   'EXTREME_FLOW' => 'Dòng chảy rất cao so với lịch sử mô hình',
   _ => value,

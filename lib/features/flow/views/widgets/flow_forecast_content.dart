@@ -1,96 +1,131 @@
 import 'package:flutter/material.dart';
-import 'flow_format.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../../shared/widgets/app_surface.dart';
 import '../../models/flow.dart';
 import 'flow_chart.dart';
+import 'flow_panels.dart';
+import 'flow_format.dart';
+import 'flow_water_level.dart';
 
-class FlowForecastContent extends StatelessWidget {
-  const FlowForecastContent({super.key, required this.data});
+class FlowForecastContent extends StatefulWidget {
+  const FlowForecastContent({
+    super.key,
+    required this.data,
+    this.basinName,
+    this.onRefresh,
+  });
   final FlowForecast data;
+  final String? basinName;
+  final VoidCallback? onRefresh;
+  @override
+  State<FlowForecastContent> createState() => _FlowForecastContentState();
+}
+
+class _FlowForecastContentState extends State<FlowForecastContent> {
+  final chartKey = GlobalKey();
   @override
   Widget build(BuildContext context) {
-    final summary = data.summary;
+    final data = widget.data, onRefresh = widget.onRefresh;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (data.stale)
-          AppSurface(
-            child: Text(
-              'Đang hiển thị dữ liệu cũ. Lần lấy thành công: ${flowFetched(data.fetchedAt)}.',
-            ),
-          ),
-        if (data.quality != null)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Text(
-              'Chất lượng: ${flowStatus(data.quality!['status'] as String)}',
-            ),
-          ),
-        if (summary != null)
-          AppSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
-                Text('Tổng quan dự báo', style: AppTypography.heading),
-                Text(summary['summaryMessage'] as String),
-                const SizedBox(height: 8),
-                Text(
-                  'Lưu lượng đỉnh: ${flowNumber(summary['peakDischargeM3s'] as num?)} m³/s',
+                const Text(
+                  'Dữ liệu cũ',
+                  style: TextStyle(
+                    color: AppColors.attention,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                Text(
-                  'Ngày đạt đỉnh (UTC): ${summary['peakDateUtc'] ?? 'Chưa có dữ liệu'}',
-                ),
-                Text(
-                  'Tín hiệu: ${flowStatus(summary['overallFlowSignal'] as String)}',
+                TextButton(
+                  onPressed: onRefresh,
+                  child: const Text('Thử cập nhật lại'),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: 20),
-        Text('Dự báo theo ngày · UTC', style: AppTypography.heading),
-        const SizedBox(height: 12),
-        FlowChart(days: data.days),
-        if (data.days.isEmpty)
-          const Text('Nguồn chưa cung cấp dự báo theo ngày.'),
-        for (final day in data.days)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: AppSurface(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(day.date, style: AppTypography.label),
-                  Text(
-                    '${flowNumber(day.discharge)} m³/s',
-                    style: AppTypography.heading,
-                  ),
-                  Text(day.signalLabel),
-                ],
-              ),
-            ),
+        FlowPriority(
+          data: data,
+          onDetails: () => Scrollable.ensureVisible(
+            chartKey.currentContext!,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 250),
+            alignment: 0,
           ),
-        const SizedBox(height: 12),
-        AppSurface(
+        ),
+        const SizedBox(height: 16),
+        const FlowWaterLevelCard(),
+        const SizedBox(height: 22),
+        FlowPanel(
+          key: chartKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Lượng nước những ngày tới',
+                style: AppTypography.heading,
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Lượng nước chảy qua mỗi giây (m³/s)',
+                style: AppTypography.secondary,
+              ),
+              const SizedBox(height: 18),
+              if (data.days.isEmpty)
+                const Text('Chưa có thông tin dự báo theo ngày.')
+              else
+                FlowChart(
+                  days: data.days,
+                  reference: data.reference,
+                  peakDate: data.summary?['peakDateUtc'] as String?,
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        FlowPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Nguồn và thời gian', style: AppTypography.heading),
-              Text(data.source),
-              SelectableText(data.sourceUrl),
-              Text('Mô hình: ${data.modelVersion}'),
-              Text('Lấy dữ liệu: ${flowFetched(data.fetchedAt)}'),
-              Text('Cơ sở ngày: ${data.dayBasis} · Đơn vị nguồn: ${data.unit}'),
+              const Text('Nguồn và cập nhật', style: AppTypography.title),
               const SizedBox(height: 8),
               const Text(
-                'Đây là dự báo lưu lượng mô hình, không phải mực nước quan trắc hoặc cấp báo động chính thức.',
+                'Nguồn: GloFAS qua Open-Meteo',
+                style: AppTypography.secondary,
               ),
-              if (data.limitations.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                const Text('Giới hạn do nguồn cung cấp:'),
-                for (final limitation in data.limitations)
-                  Text('• $limitation'),
-              ],
+              Text(
+                'Cập nhật: ${flowFetched(data.fetchedAt)}',
+                style: AppTypography.secondary,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Đây là dự báo lượng nước, không phải cảnh báo ngập hoặc mức báo động mực nước.',
+                style: AppTypography.secondary,
+              ),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text(
+                  'Xem thêm thông tin',
+                  style: AppTypography.label,
+                ),
+                children: [
+                  const Text(
+                    'Ngày dự báo giữ theo lịch ngày của nguồn, không chuyển sang ngày khác theo múi giờ điện thoại.',
+                    style: AppTypography.secondary,
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Số liệu mô hình mô tả lượng nước tại ô lưới tham chiếu. Lượng nước cao không có nghĩa là toàn bộ địa phương sẽ ngập.',
+                    style: AppTypography.secondary,
+                  ),
+                ],
+              ),
             ],
           ),
         ),

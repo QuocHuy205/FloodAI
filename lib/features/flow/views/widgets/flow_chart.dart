@@ -1,93 +1,563 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../models/flow.dart';
-import 'flow_format.dart' show flowNumber;
+import 'flow_format.dart';
+import 'flow_day_detail.dart';
 
-class FlowChart extends StatelessWidget {
-  const FlowChart({super.key, required this.days});
+const comparisonNames = {
+  'P90': 'Cao hơn thường thấy',
+  'P95': 'Mức cao',
+  'P99': 'Mức rất cao',
+};
+
+class FlowChart extends StatefulWidget {
+  const FlowChart({
+    super.key,
+    required this.days,
+    this.reference,
+    this.peakDate,
+  });
   final List<FlowDay> days;
+  final FlowReference? reference;
+  final String? peakDate;
+  @override
+  State<FlowChart> createState() => _FlowChartState();
+}
+
+class _FlowChartState extends State<FlowChart> {
+  int selected = 0;
+  bool explaining = false, comparing = false;
+  final explanationKey = GlobalKey();
+  List<GlobalKey> dayKeys = [];
+  void revealSelection() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || selected >= dayKeys.length) return;
+      final context = dayKeys[selected].currentContext;
+      if (context == null) return;
+      Scrollable.of(
+        context,
+      ).position.ensureVisible(context.findRenderObject()!, alignment: .5);
+    });
+  }
+
+  void select(int index) {
+    setState(() => selected = index);
+    revealSelection();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    reset();
+  }
+
+  @override
+  void didUpdateWidget(covariant FlowChart old) {
+    super.didUpdateWidget(old);
+    if (old.days != widget.days || old.reference != widget.reference) reset();
+  }
+
+  void reset() {
+    final i = widget.days.indexWhere((d) => d.date == widget.peakDate);
+    selected = i < 0 ? 0 : i;
+    dayKeys = List.generate(widget.days.length, (_) => GlobalKey());
+    revealSelection();
+    explaining = false;
+    comparing = false;
+  }
+
+  void explain() {
+    setState(() => explaining = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && explanationKey.currentContext != null) {
+        Scrollable.ensureVisible(
+          explanationKey.currentContext!,
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final days = widget.days;
     if (days.isEmpty) return const SizedBox.shrink();
-    final values = days.map((d) => d.discharge);
-    final low = values.reduce((a, b) => a < b ? a : b);
-    final high = values.reduce((a, b) => a > b ? a : b);
-    return Semantics(
-      label:
-          'Biểu đồ lưu lượng từ ${days.first.date} đến ${days.last.date}, '
-          'thấp nhất ${flowNumber(low)}, cao nhất ${flowNumber(high)} mét khối mỗi giây. '
-          'Số liệu từng ngày ở bên dưới.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Khoảng lưu lượng: ${flowNumber(low)}–${flowNumber(high)} m³/s',
-            style: AppTypography.secondary,
+    final references = widget.reference?.values ?? <String, double>{};
+    final thresholds = comparing ? references : <String, double>{};
+    final values = days.map((d) => d.discharge).whereType<double>().toList();
+    final scale = [...values, ...thresholds.values];
+    final high = scale.isEmpty ? 0.0 : scale.reduce(math.max);
+    final ceiling = high > 0 ? high * 1.2 : 1.0;
+    final peak = values.isEmpty ? null : values.reduce(math.max);
+    final day = days[selected];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'Chạm một ngày để xem chi tiết',
+          style: TextStyle(fontSize: 12, color: AppColors.secondaryText),
+        ),
+        const SizedBox(height: 14),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = math.max(
+              constraints.maxWidth,
+              math.max(300.0, days.length * 34.0 + 76),
+            );
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: width,
+                child: GestureDetector(
+                  key: const ValueKey('flow-interactive-plot'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapDown: (event) {
+                    final start = DateTime.parse(
+                      '${days.first.date}T00:00:00Z',
+                    );
+                    final span = DateTime.parse(
+                      '${days.last.date}T00:00:00Z',
+                    ).difference(start).inDays;
+                    final target =
+                        ((event.localPosition.dx - 56) / (width - 76)).clamp(
+                          0.0,
+                          1.0,
+                        ) *
+                        span;
+                    var i = 0;
+                    for (var n = 1; n < days.length; n++) {
+                      final d = DateTime.parse(
+                        '${days[n].date}T00:00:00Z',
+                      ).difference(start).inDays;
+                      final c = DateTime.parse(
+                        '${days[i].date}T00:00:00Z',
+                      ).difference(start).inDays;
+                      if ((d - target).abs() < (c - target).abs()) i = n;
+                    }
+                    select(i);
+                  },
+                  child: Semantics(
+                    label:
+                        'Biểu đồ lượng nước theo ngày. Chọn ngày bằng các nút bên dưới.',
+                    image: true,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 256,
+                      child: CustomPaint(
+                        painter: _FlowPainter(
+                          days,
+                          ceiling,
+                          selected,
+                          thresholds,
+                          peak,
+                          Directionality.of(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        const SizedBox(height: 22),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            const Text('Mức dòng chảy & chọn ngày', style: AppTypography.label),
+            TextButton(
+              onPressed: explain,
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              child: const Text(
+                'Hiểu các mức màu',
+                style: TextStyle(fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+        FlowLevelBar(day: day, reference: widget.reference),
+        const SizedBox(height: 14),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < days.length; i++)
+                Padding(
+                  key: dayKeys[i],
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    key: ValueKey('flow-day-$i'),
+                    showCheckmark: false,
+                    avatar: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: flowSignalColor(days[i]),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    label: Text(flowDate(days[i].date)),
+                    selected: selected == i,
+                    onSelected: (_) => select(i),
+                    tooltip:
+                        '${flowDate(days[i].date, weekday: true)}. ${flowLevelLabel(days[i])}',
+                  ),
+                ),
+            ],
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 150,
-            child: CustomPaint(painter: _FlowPainter(days, low, high)),
+        ),
+        const SizedBox(height: 20),
+        const Divider(height: 1),
+        const SizedBox(height: 20),
+        FlowDayDetail(
+          day: day,
+          peak: day.discharge == peak,
+          onExplain: explain,
+        ),
+        if (explaining)
+          Container(
+            key: explanationKey,
+            margin: const EdgeInsets.only(top: 16),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text('Hiểu biểu đồ', style: AppTypography.title),
+                    ),
+                    IconButton(
+                      tooltip: 'Đóng giải thích',
+                      onPressed: () => setState(() => explaining = false),
+                      icon: const Icon(Icons.close, size: 20),
+                    ),
+                  ],
+                ),
+                const Text(
+                  'Ứng dụng so sánh lượng nước dự báo với dữ liệu trước đây tại cùng điểm để nhận biết những ngày có dòng chảy cao.',
+                  style: AppTypography.secondary,
+                ),
+                const SizedBox(height: 12),
+                for (var i = 0; i < flowLevelLabels.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5, right: 10),
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: flowLevelColors[i],
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            flowLevelLabels[i],
+                            style: AppTypography.secondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                SwitchListTile(
+                  key: const ValueKey('flow-comparisons'),
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Hiện các mức so sánh',
+                    style: AppTypography.label,
+                  ),
+                  value: comparing,
+                  onChanged: references.isEmpty
+                      ? null
+                      : (v) => setState(() => comparing = v),
+                ),
+                if (references.isEmpty)
+                  const Text(
+                    'Chưa có thông tin về các mức so sánh.',
+                    style: AppTypography.secondary,
+                  ),
+                if (comparing)
+                  for (final e in references.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        '${comparisonNames[e.key]}: ${flowNumber(e.value)} m³/s',
+                        style: AppTypography.secondary,
+                      ),
+                    ),
+                const Text(
+                  'Các mức này không tương đương báo động mực nước và không dùng để kết luận địa phương sắp ngập. Màu xanh không có nghĩa là an toàn.',
+                  style: AppTypography.secondary,
+                ),
+              ],
+            ),
           ),
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 12,
-            children: [Text(days.first.date), Text(days.last.date)],
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
+      ],
     );
   }
 }
 
-class _FlowPainter extends CustomPainter {
-  _FlowPainter(this.days, this.low, this.high);
-  final List<FlowDay> days;
-  final double low, high;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final line = Paint()
-      ..color = AppColors.primary
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke;
-    final dot = Paint()..color = AppColors.primary;
-    final grid = Paint()
-      ..color = AppColors.border
-      ..strokeWidth = 1;
-    for (var i = 0; i < 3; i++) {
-      final y = 8 + (size.height - 16) * i / 2;
-      canvas.drawLine(Offset(8, y), Offset(size.width - 8, y), grid);
+class FlowLevelBar extends StatelessWidget {
+  const FlowLevelBar({super.key, required this.day, this.reference});
+  final FlowDay day;
+  final FlowReference? reference;
+  double? get position {
+    final r = reference?.values;
+    if (flowLevel(day) == null || day.discharge == null || r?.length != 3) {
+      return null;
     }
-    final start = DateTime.parse('${days.first.date}T00:00:00Z'),
-        end = DateTime.parse('${days.last.date}T00:00:00Z');
-    final range = end.difference(start).inDays;
-    final path = Path();
-    for (var i = 0; i < days.length; i++) {
-      final x = range == 0
-          ? size.width / 2
-          : 8 +
-                (size.width - 16) *
-                    DateTime.parse(
-                      '${days[i].date}T00:00:00Z',
-                    ).difference(start).inDays /
-                    range;
-      final y = high == low
-          ? size.height / 2
-          : size.height -
-                8 -
-                (size.height - 16) * (days[i].discharge - low) / (high - low);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        path.lineTo(x, y);
+    final value = day.discharge!;
+    final stops = [
+      0.0,
+      r!['P90']!,
+      r['P95']!,
+      r['P99']!,
+      math.max(r['P99']! * 1.3, value),
+    ];
+    for (var i = 1; i < stops.length; i++) {
+      if (value <= stops[i]) {
+        final span = stops[i] - stops[i - 1];
+        return ((i - 1) + (span == 0 ? 1 : (value - stops[i - 1]) / span)) / 4;
       }
-      canvas.drawCircle(Offset(x, y), 3, dot);
     }
-    canvas.drawPath(path, line);
+    return 1;
   }
 
   @override
-  bool shouldRepaint(covariant _FlowPainter old) =>
-      old.days != days || old.low != low || old.high != high;
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        height: 24,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final at = position;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 9,
+                  height: 10,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Color(0xFF2296CF),
+                          Color(0xFFDFC558),
+                          Color(0xFFE99953),
+                          Color(0xFFD65E80),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (at != null)
+                  Positioned(
+                    left: at.clamp(0.0, 1.0) * (c.maxWidth - 14),
+                    top: 3,
+                    child: Container(
+                      width: 14,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(color: AppColors.text, width: 2),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+      Text(
+        flowLevelLabel(day),
+        style: TextStyle(
+          color: flowSignalColor(day),
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+      ),
+    ],
+  );
+}
+
+class _FlowPainter extends CustomPainter {
+  _FlowPainter(
+    this.days,
+    this.ceiling,
+    this.selected,
+    this.thresholds,
+    this.peak,
+    this.direction,
+  );
+  final List<FlowDay> days;
+  final double ceiling;
+  final double? peak;
+  final int selected;
+  final Map<String, double> thresholds;
+  final TextDirection direction;
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 56.0, top = 28.0, bottom = 30.0;
+    final right = size.width - 20, height = size.height - top - bottom;
+    final start = DateTime.parse('${days.first.date}T00:00:00Z');
+    final span = DateTime.parse(
+      '${days.last.date}T00:00:00Z',
+    ).difference(start).inDays;
+    double x(FlowDay d) => span == 0
+        ? (left + right) / 2
+        : left +
+              (right - left) *
+                  DateTime.parse(
+                    '${d.date}T00:00:00Z',
+                  ).difference(start).inDays /
+                  span;
+    double y(double value) => top + height * (1 - value / ceiling);
+    void text(
+      String value,
+      Offset at, {
+      Color color = AppColors.secondaryText,
+    }) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: value,
+          style: TextStyle(
+            fontSize: 10,
+            fontFamily: 'BeVietnamPro',
+            color: color,
+          ),
+        ),
+        textDirection: direction,
+      )..layout();
+      painter.paint(canvas, at);
+    }
+
+    final grid = Paint()
+      ..color = AppColors.border.withValues(alpha: .65)
+      ..strokeWidth = 1;
+    for (var i = 0; i <= 3; i++) {
+      final value = ceiling * i / 3, dy = y(value);
+      canvas.drawLine(Offset(left, dy), Offset(right, dy), grid);
+      text(flowNumber(value), Offset(0, dy - 7));
+    }
+    for (final e in thresholds.entries) {
+      final color = flowLevelColors[['P90', 'P95', 'P99'].indexOf(e.key) + 1];
+      for (double dx = left; dx < right; dx += 12) {
+        canvas.drawLine(
+          Offset(dx, y(e.value)),
+          Offset(math.min(dx + 6, right), y(e.value)),
+          Paint()
+            ..color = color
+            ..strokeWidth = 1.2,
+        );
+      }
+    }
+    final segments = <List<FlowDay>>[];
+    List<FlowDay> current = [];
+    for (final day in days) {
+      if (day.discharge == null) {
+        if (current.isNotEmpty) segments.add(current);
+        current = [];
+        continue;
+      }
+      if (current.isNotEmpty &&
+          DateTime.parse('${day.date}T00:00:00Z')
+                  .difference(DateTime.parse('${current.last.date}T00:00:00Z'))
+                  .inDays !=
+              1) {
+        segments.add(current);
+        current = [];
+      }
+      current.add(day);
+    }
+    if (current.isNotEmpty) segments.add(current);
+    for (final segment in segments) {
+      final path = Path()
+        ..moveTo(x(segment.first), y(segment.first.discharge!));
+      for (final d in segment.skip(1)) {
+        path.lineTo(x(d), y(d.discharge!));
+      }
+      if (segment.length > 1) {
+        final area = Path.from(path)
+          ..lineTo(x(segment.last), top + height)
+          ..lineTo(x(segment.first), top + height)
+          ..close();
+        canvas.drawPath(
+          area,
+          Paint()
+            ..shader = const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x382A9BCC), Color(0x032A9BCC)],
+            ).createShader(Rect.fromLTWH(left, top, right - left, height)),
+        );
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = AppColors.primary
+          ..strokeWidth = 2.5
+          ..style = PaintingStyle.stroke,
+      );
+    }
+    for (var i = 0; i < days.length; i++) {
+      final d = days[i];
+      if (d.discharge != null) {
+        final at = Offset(x(d), y(d.discharge!)), color = flowSignalColor(d);
+        if (i == selected) {
+          canvas.drawLine(
+            Offset(at.dx, top),
+            Offset(at.dx, top + height),
+            Paint()..color = AppColors.primary.withValues(alpha: .22),
+          );
+          canvas.drawCircle(at, 8, Paint()..color = Colors.white);
+          canvas.drawCircle(
+            at,
+            8,
+            Paint()
+              ..color = AppColors.primary
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.5,
+          );
+        }
+        canvas.drawCircle(
+          at,
+          d.discharge == peak ? 5.5 : 3.5,
+          Paint()..color = color,
+        );
+        if (d.discharge == peak) {
+          final labelX = (at.dx - 22).clamp(left, right - 40).toDouble();
+          text('Cao nhất', Offset(labelX, 0), color: AppColors.primary);
+          canvas.drawLine(
+            Offset(at.dx, 15),
+            Offset(at.dx, at.dy - 8),
+            Paint()..color = AppColors.primary.withValues(alpha: .5),
+          );
+        }
+      }
+      text(flowDate(d.date), Offset(x(d) - 14, size.height - 20));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FlowPainter old) => true;
 }
