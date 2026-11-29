@@ -1,0 +1,4 @@
+# Bộ nền bầu trời v2
+Đã tạo và tích hợp60ảnh riêng trong assets/weather/sky_v2, thay nền Main và thẻ khu vực. Mở gallery.html để xem riêng từng asset. Promptgốc/corrections ở cùngthưmục; manifest kíchthước/hash ở assets/weather/SKY_V2_MANIFEST.json.
+Tạo bằng built-in imagegen. Sáuảnhfog và2ảnhclearnoon/night đã tạo lại để đúngsương vàtránhicon. Native941x1672, chưa đạtminimum1080x1920; khôngupscale/cắtcollage. Không phải camera địa phương.
+176test đãqua vàanalyze sạch trước chỉnh2assetcuối; nativeintegrationlần1qua20fixture+live/reducedmotion. Lầncuối17testtargeted/analyze sạch; integrationlần2qua. Mở screenshots.html để xem Main, PROGRESS.md ghi chi tiết.

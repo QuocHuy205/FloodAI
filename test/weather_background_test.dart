@@ -1,0 +1,358 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flood_ai/features/weather/models/weather.dart';
+import 'package:flood_ai/features/weather/presentation/weather_media.dart';
+import 'package:flood_ai/features/weather/presentation/weather_motion.dart';
+import 'package:flood_ai/features/weather/views/widgets/weather_background.dart';
+
+class FakeMotion extends WeatherMotion {
+  FakeMotion(this.asset, {this.pending, this.failInitialize = false});
+  final String asset;
+  final Completer<void>? pending;
+  final bool failInitialize;
+  bool initialized = false, broken = false, playing = false, closed = false;
+  static int active = 0, maximum = 0;
+  @override
+  bool get ready => initialized;
+  @override
+  bool get failed => broken;
+  @override
+  Size get size => const Size(540, 960);
+  @override
+  Future<void> initialize() async {
+    if (pending != null) await pending!.future;
+    if (failInitialize) throw StateError('decoder failed');
+    initialized = true;
+  }
+
+  @override
+  Future<void> play() async {
+    if (!playing) {
+      playing = true;
+      active++;
+      if (active > maximum) maximum = active;
+    }
+  }
+
+  @override
+  Future<void> pause() async {
+    if (playing) {
+      active--;
+      playing = false;
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await pause();
+    closed = true;
+    super.dispose();
+  }
+
+  void fail() {
+    broken = true;
+    notifyListeners();
+  }
+
+  @override
+  Widget view() =>
+      ColoredBox(key: ValueKey('video:$asset'), color: Colors.blue);
+}
+
+Widget host(
+  WeatherScene scene,
+  WeatherMotionFactory factory, {
+  bool enabled = true,
+  bool reduced = false,
+  Key? scope,
+}) => MaterialApp(
+  home: MediaQuery(
+    data: MediaQueryData(
+      size: const Size(800, 600),
+      disableAnimations: reduced,
+    ),
+    child: TickerMode(
+      enabled: enabled,
+      child: SizedBox(
+        height: 500,
+        child: WeatherBackground(
+          key: scope,
+          scene: scene,
+          animate: true,
+          motionFactory: factory,
+          child: const SizedBox(
+            height: 500,
+            width: 390,
+            child: Text('Nội dung hiện tại'),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+void main() {
+  test('WMO codes retain condition at night and rain intensity', () {
+    expect(weatherScene(0, true), WeatherScene.sunny);
+    expect(weatherScene(1, true), WeatherScene.partlyCloudy);
+    expect(weatherScene(2, true), WeatherScene.cloudy);
+    expect(weatherScene(3, true), WeatherScene.overcast);
+    expect(weatherScene(61, true), WeatherScene.drizzle);
+    expect(weatherScene(63, true), WeatherScene.rainy);
+    expect(weatherScene(65, true), WeatherScene.heavyRain);
+    expect(weatherScene(95, false), WeatherScene.stormNight);
+    expect(weatherScene(61, false), WeatherScene.drizzleNight);
+    expect(weatherScene(45, false), WeatherScene.fogNight);
+    expect(weatherScene(3, false), WeatherScene.overcastNight);
+    expect(weatherScene(999, false), WeatherScene.neutralNight);
+    expect(weatherScene(71, true), WeatherScene.neutral);
+    expect(weatherScene(null, null), WeatherScene.neutral);
+  });
+  test(
+    'API day flag wins, otherwise use validAt in source zone, never device time',
+    () {
+      final night = DateTime.parse('2026-11-28T15:00:00Z');
+      expect(
+        weatherScene(0, null, validAt: night, timeZone: 'Asia/Ho_Chi_Minh'),
+        WeatherScene.night,
+      );
+      expect(
+        weatherScene(0, true, validAt: night, timeZone: 'Asia/Ho_Chi_Minh'),
+        WeatherScene.sunny,
+      );
+      expect(
+        weatherScene(
+          65,
+          null,
+          validAt: DateTime.parse('2026-11-28T04:00:00Z'),
+          timeZone: 'Asia/Ho_Chi_Minh',
+        ),
+        WeatherScene.heavyRain,
+      );
+      expect(
+        weatherScene(0, null, validAt: night, timeZone: 'Invalid/Zone'),
+        WeatherScene.neutral,
+      );
+      expect(weatherScene(0, null), WeatherScene.neutral);
+    },
+  );
+  test(
+    'every scene references existing bundled images and verified videos',
+    () {
+      for (final scene in WeatherScene.values) {
+        final media = WeatherMedia.forScene(scene);
+        expect(File(media.poster).existsSync(), true, reason: '$scene poster');
+        if (media.video != null) {
+          expect(File(media.video!).existsSync(), true, reason: '$scene video');
+          expect(File(media.video!).lengthSync(), greaterThan(1000));
+        }
+      }
+      expect(
+        WeatherMedia.forScene(WeatherScene.drizzleNight).poster,
+        isNot(WeatherMedia.forScene(WeatherScene.drizzle).poster),
+      );
+    },
+  );
+
+  tearDown(() {
+    expect(FakeMotion.active, 0);
+    FakeMotion.maximum = 0;
+  });
+
+  testWidgets('switching scenes disposes old player before starting another', (
+    tester,
+  ) async {
+    final players = <FakeMotion>[];
+    WeatherMotion factory(String asset) {
+      final p = FakeMotion(asset);
+      players.add(p);
+      return p;
+    }
+
+    await tester.pumpWidget(host(WeatherScene.sunny, factory));
+    await tester.pumpAndSettle();
+    expect(players.single.playing, true);
+    await tester.pumpWidget(host(WeatherScene.heavyRainNight, factory));
+    await tester.pumpAndSettle();
+    expect(players.first.closed, true);
+    expect(players.last.asset, contains('heavy_night'));
+    expect(FakeMotion.maximum, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+  testWidgets(
+    'out of order decoder initialization never paints stale weather',
+    (tester) async {
+      final gate = Completer<void>(), players = <FakeMotion>[];
+      WeatherMotion factory(String asset) {
+        final p = FakeMotion(asset, pending: players.isEmpty ? gate : null);
+        players.add(p);
+        return p;
+      }
+
+      await tester.pumpWidget(host(WeatherScene.sunny, factory));
+      await tester.pump();
+      await tester.pumpWidget(host(WeatherScene.heavyRainNight, factory));
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(players.first.closed, true);
+      expect(
+        find.byKey(ValueKey('video:${players.first.asset}')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(ValueKey('video:${players.last.asset}')),
+        findsOneWidget,
+      );
+      expect(FakeMotion.maximum, 1);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    },
+  );
+  testWidgets(
+    'hidden tab, background lifecycle and reduced motion release decoder',
+    (tester) async {
+      final players = <FakeMotion>[];
+      WeatherMotion factory(String asset) {
+        final p = FakeMotion(asset);
+        players.add(p);
+        return p;
+      }
+
+      await tester.pumpWidget(host(WeatherScene.rainy, factory));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        host(WeatherScene.rainy, factory, enabled: false),
+      );
+      await tester.pumpAndSettle();
+      expect(players.last.closed, true);
+      await tester.pumpWidget(host(WeatherScene.rainy, factory));
+      await tester.pumpAndSettle();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pumpAndSettle();
+      expect(players.last.closed, true);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(players.last.playing, true);
+      await tester.pumpWidget(host(WeatherScene.rainy, factory, reduced: true));
+      await tester.pumpAndSettle();
+      expect(players.last.closed, true);
+      expect(find.byType(Image), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    },
+  );
+  testWidgets('decode errors fall back to poster without changing content', (
+    tester,
+  ) async {
+    final players = <FakeMotion>[];
+    WeatherMotion factory(String asset) {
+      final p = FakeMotion(asset);
+      players.add(p);
+      return p;
+    }
+
+    await tester.pumpWidget(host(WeatherScene.fog, factory));
+    await tester.pumpAndSettle();
+    players.last.fail();
+    await tester.pumpAndSettle();
+    expect(players.last.closed, true);
+    expect(find.text('Nội dung hiện tại'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+  testWidgets(
+    'failed initialization and missing image keep neutral fallback usable',
+    (tester) async {
+      WeatherMotion factory(String asset) =>
+          FakeMotion(asset, failInitialize: true);
+      await tester.pumpWidget(host(WeatherScene.sunny, factory));
+      await tester.pumpAndSettle();
+      expect(find.byType(Image), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: WeatherBackground(
+            scene: WeatherScene.neutralNight,
+            assetOverride: 'assets/weather/missing-file.jpg',
+            child: Text('Vẫn đọc được'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Vẫn đọc được'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    },
+  );
+  testWidgets(
+    'area scope replacement never retains prior poster and keeps one player',
+    (tester) async {
+      final players = <FakeMotion>[];
+      WeatherMotion factory(String asset) {
+        final p = FakeMotion(asset);
+        players.add(p);
+        return p;
+      }
+
+      await tester.pumpWidget(
+        host(WeatherScene.sunny, factory, scope: const ValueKey(1)),
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        host(WeatherScene.neutral, factory, scope: const ValueKey(4)),
+      );
+      await tester.pumpAndSettle();
+      expect(players.first.closed, true);
+      expect(
+        find.byKey(const ValueKey('assets/weather/posters/clear_day.jpg')),
+        findsNothing,
+      );
+      expect(FakeMotion.maximum, 1);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    },
+  );
+  testWidgets('covered weather route pauses playback and resumes on return', (
+    tester,
+  ) async {
+    final navigator = GlobalKey<NavigatorState>(), players = <FakeMotion>[];
+    WeatherMotion factory(String asset) {
+      final p = FakeMotion(asset);
+      players.add(p);
+      return p;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        home: WeatherBackground(
+          scene: WeatherScene.rainy,
+          animate: true,
+          motionFactory: factory,
+          child: const SizedBox(height: 400),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    unawaited(
+      navigator.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('Chọn khu vực')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(players.last.closed, true);
+    navigator.currentState!.pop();
+    await tester.pumpAndSettle();
+    expect(players.last.playing, true);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+  });
+}

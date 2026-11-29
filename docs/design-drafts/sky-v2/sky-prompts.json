@@ -1,0 +1,373 @@
+{
+  "status": "generated_and_integrated_native_resolution_below_minimum",
+  "requiredNativeSize": [
+    1440,
+    2560
+  ],
+  "minimumNativeSize": [
+    1080,
+    1920
+  ],
+  "jobs": [
+    {
+      "id": "clear_dawn",
+      "weather": "clear",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clear sky with few soft white edge clouds. At all daylight periods a realistically photographed sun must be fully visible INSIDE frame; never only off-frame light. Night: modest small moon at upper right and sparse subtle stars.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "clear_morning",
+      "weather": "clear",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clear sky with few soft white edge clouds. At all daylight periods a realistically photographed sun must be fully visible INSIDE frame; never only off-frame light. Night: modest small moon at upper right and sparse subtle stars.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "clear_noon",
+      "weather": "clear",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clear sky with few soft white edge clouds. At all daylight periods a realistically photographed sun must be fully visible INSIDE frame; never only off-frame light. Night: modest small moon at upper right and sparse subtle stars.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "clear_afternoon",
+      "weather": "clear",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clear sky with few soft white edge clouds. At all daylight periods a realistically photographed sun must be fully visible INSIDE frame; never only off-frame light. Night: modest small moon at upper right and sparse subtle stars.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "clear_sunset",
+      "weather": "clear",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clear sky with few soft white edge clouds. At all daylight periods a realistically photographed sun must be fully visible INSIDE frame; never only off-frame light. Night: modest small moon at upper right and sparse subtle stars.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "clear_night",
+      "weather": "clear",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clear sky with few soft white edge clouds. At all daylight periods a realistically photographed sun must be fully visible INSIDE frame; never only off-frame light. Night: modest small moon at upper right and sparse subtle stars.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "partly_dawn",
+      "weather": "partly",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Partly cloudy with white soft sculptural clouds and open sky. Daylight: visible modest sun partially revealed at right, never icon-like. Night: small moon partly revealed by thin clouds, few stars only through clear gaps.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "partly_morning",
+      "weather": "partly",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Partly cloudy with white soft sculptural clouds and open sky. Daylight: visible modest sun partially revealed at right, never icon-like. Night: small moon partly revealed by thin clouds, few stars only through clear gaps.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "partly_noon",
+      "weather": "partly",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Partly cloudy with white soft sculptural clouds and open sky. Daylight: visible modest sun partially revealed at right, never icon-like. Night: small moon partly revealed by thin clouds, few stars only through clear gaps.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "partly_afternoon",
+      "weather": "partly",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Partly cloudy with white soft sculptural clouds and open sky. Daylight: visible modest sun partially revealed at right, never icon-like. Night: small moon partly revealed by thin clouds, few stars only through clear gaps.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "partly_sunset",
+      "weather": "partly",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Partly cloudy with white soft sculptural clouds and open sky. Daylight: visible modest sun partially revealed at right, never icon-like. Night: small moon partly revealed by thin clouds, few stars only through clear gaps.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "partly_night",
+      "weather": "partly",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Partly cloudy with white soft sculptural clouds and open sky. Daylight: visible modest sun partially revealed at right, never icon-like. Night: small moon partly revealed by thin clouds, few stars only through clear gaps.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "cloudy_dawn",
+      "weather": "cloudy",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clouds occupy most of sky with depth and soft light, a few open gaps. No direct sun or moon disk, no visible stars.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "cloudy_morning",
+      "weather": "cloudy",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clouds occupy most of sky with depth and soft light, a few open gaps. No direct sun or moon disk, no visible stars.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "cloudy_noon",
+      "weather": "cloudy",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clouds occupy most of sky with depth and soft light, a few open gaps. No direct sun or moon disk, no visible stars.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "cloudy_afternoon",
+      "weather": "cloudy",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clouds occupy most of sky with depth and soft light, a few open gaps. No direct sun or moon disk, no visible stars.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "cloudy_sunset",
+      "weather": "cloudy",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clouds occupy most of sky with depth and soft light, a few open gaps. No direct sun or moon disk, no visible stars.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "cloudy_night",
+      "weather": "cloudy",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Clouds occupy most of sky with depth and soft light, a few open gaps. No direct sun or moon disk, no visible stars.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "overcast_dawn",
+      "weather": "overcast",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Continuous dense layered gray overcast clouds with depth, no clear gaps, no visible sun, moon or stars. Day remains brighter than night.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "overcast_morning",
+      "weather": "overcast",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Continuous dense layered gray overcast clouds with depth, no clear gaps, no visible sun, moon or stars. Day remains brighter than night.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "overcast_noon",
+      "weather": "overcast",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Continuous dense layered gray overcast clouds with depth, no clear gaps, no visible sun, moon or stars. Day remains brighter than night.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "overcast_afternoon",
+      "weather": "overcast",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Continuous dense layered gray overcast clouds with depth, no clear gaps, no visible sun, moon or stars. Day remains brighter than night.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "overcast_sunset",
+      "weather": "overcast",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Continuous dense layered gray overcast clouds with depth, no clear gaps, no visible sun, moon or stars. Day remains brighter than night.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "overcast_night",
+      "weather": "overcast",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Continuous dense layered gray overcast clouds with depth, no clear gaps, no visible sun, moon or stars. Day remains brighter than night.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "drizzle_dawn",
+      "weather": "drizzle",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Light gray layered rain clouds and fine sparse natural drizzle streaks, no sun, moon or stars. Not a thunderstorm, no lightning.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "drizzle_morning",
+      "weather": "drizzle",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Light gray layered rain clouds and fine sparse natural drizzle streaks, no sun, moon or stars. Not a thunderstorm, no lightning.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "drizzle_noon",
+      "weather": "drizzle",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Light gray layered rain clouds and fine sparse natural drizzle streaks, no sun, moon or stars. Not a thunderstorm, no lightning.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "drizzle_afternoon",
+      "weather": "drizzle",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Light gray layered rain clouds and fine sparse natural drizzle streaks, no sun, moon or stars. Not a thunderstorm, no lightning.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "drizzle_sunset",
+      "weather": "drizzle",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Light gray layered rain clouds and fine sparse natural drizzle streaks, no sun, moon or stars. Not a thunderstorm, no lightning.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "drizzle_night",
+      "weather": "drizzle",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Light gray layered rain clouds and fine sparse natural drizzle streaks, no sun, moon or stars. Not a thunderstorm, no lightning.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "rain_dawn",
+      "weather": "rain",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Gray layered rain clouds with clearly visible moderate rainfall, natural fine streaks, no sun, moon, stars or lightning.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "rain_morning",
+      "weather": "rain",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Gray layered rain clouds with clearly visible moderate rainfall, natural fine streaks, no sun, moon, stars or lightning.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "rain_noon",
+      "weather": "rain",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Gray layered rain clouds with clearly visible moderate rainfall, natural fine streaks, no sun, moon, stars or lightning.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "rain_afternoon",
+      "weather": "rain",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Gray layered rain clouds with clearly visible moderate rainfall, natural fine streaks, no sun, moon, stars or lightning.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "rain_sunset",
+      "weather": "rain",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Gray layered rain clouds with clearly visible moderate rainfall, natural fine streaks, no sun, moon, stars or lightning.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "rain_night",
+      "weather": "rain",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Gray layered rain clouds with clearly visible moderate rainfall, natural fine streaks, no sun, moon, stars or lightning.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "heavy_rain_dawn",
+      "weather": "heavy_rain",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Dense thick gray rain clouds, clearly heavy dense natural rain streaks. No lightning, no thunderstorm, no sun, moon or stars.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "heavy_rain_morning",
+      "weather": "heavy_rain",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Dense thick gray rain clouds, clearly heavy dense natural rain streaks. No lightning, no thunderstorm, no sun, moon or stars.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "heavy_rain_noon",
+      "weather": "heavy_rain",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Dense thick gray rain clouds, clearly heavy dense natural rain streaks. No lightning, no thunderstorm, no sun, moon or stars.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "heavy_rain_afternoon",
+      "weather": "heavy_rain",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Dense thick gray rain clouds, clearly heavy dense natural rain streaks. No lightning, no thunderstorm, no sun, moon or stars.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "heavy_rain_sunset",
+      "weather": "heavy_rain",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Dense thick gray rain clouds, clearly heavy dense natural rain streaks. No lightning, no thunderstorm, no sun, moon or stars.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "heavy_rain_night",
+      "weather": "heavy_rain",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Dense thick gray rain clouds, clearly heavy dense natural rain streaks. No lightning, no thunderstorm, no sun, moon or stars.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "storm_dawn",
+      "weather": "storm",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Deep dramatic layered thunderclouds and heavy rain, no visible sun, moon or stars. No lightning necessary, avoid bright flashes.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "storm_morning",
+      "weather": "storm",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Deep dramatic layered thunderclouds and heavy rain, no visible sun, moon or stars. No lightning necessary, avoid bright flashes.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "storm_noon",
+      "weather": "storm",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Deep dramatic layered thunderclouds and heavy rain, no visible sun, moon or stars. No lightning necessary, avoid bright flashes.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "storm_afternoon",
+      "weather": "storm",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Deep dramatic layered thunderclouds and heavy rain, no visible sun, moon or stars. No lightning necessary, avoid bright flashes.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "storm_sunset",
+      "weather": "storm",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Deep dramatic layered thunderclouds and heavy rain, no visible sun, moon or stars. No lightning necessary, avoid bright flashes.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "storm_night",
+      "weather": "storm",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Deep dramatic layered thunderclouds and heavy rain, no visible sun, moon or stars. No lightning necessary, avoid bright flashes.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "fog_dawn",
+      "weather": "fog",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Low contrast soft sky with depth from fine atmospheric fog layers, no landscape, horizon or mountains, no visible sun, moon or stars.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "fog_morning",
+      "weather": "fog",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Low contrast soft sky with depth from fine atmospheric fog layers, no landscape, horizon or mountains, no visible sun, moon or stars.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "fog_noon",
+      "weather": "fog",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Low contrast soft sky with depth from fine atmospheric fog layers, no landscape, horizon or mountains, no visible sun, moon or stars.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "fog_afternoon",
+      "weather": "fog",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Low contrast soft sky with depth from fine atmospheric fog layers, no landscape, horizon or mountains, no visible sun, moon or stars.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "fog_sunset",
+      "weather": "fog",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Low contrast soft sky with depth from fine atmospheric fog layers, no landscape, horizon or mountains, no visible sun, moon or stars.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "fog_night",
+      "weather": "fog",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Low contrast soft sky with depth from fine atmospheric fog layers, no landscape, horizon or mountains, no visible sun, moon or stars.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "neutral_dawn",
+      "weather": "neutral",
+      "period": "dawn",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Quiet softly textured neutral sky with no distinctive weather phenomenon, no sun, moon or stars. Lighting appropriate to specified period; not a rain or storm scene.\nTime: Early dawn: pale blue sky with gentle peach-gold light. If sun is visible it is small and low near bottom right, soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "neutral_morning",
+      "weather": "neutral",
+      "period": "morning",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Quiet softly textured neutral sky with no distinctive weather phenomenon, no sun, moon or stars. Lighting appropriate to specified period; not a rain or storm scene.\nTime: Morning: fresh clear blue daylight and gentle golden sunlight. If visible, sun at upper right, modest size with soft halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "neutral_noon",
+      "weather": "neutral",
+      "period": "noon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Quiet softly textured neutral sky with no distinctive weather phenomenon, no sun, moon or stars. Lighting appropriate to specified period; not a rain or storm scene.\nTime: Noon: vivid blue sky, strong neutral white daylight, no orange sunset tones. If visible, sun high at upper right, modest size, preserve natural detail.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "neutral_afternoon",
+      "weather": "neutral",
+      "period": "afternoon",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Quiet softly textured neutral sky with no distinctive weather phenomenon, no sun, moon or stars. Lighting appropriate to specified period; not a rain or storm scene.\nTime: Afternoon: still clearly daylight, lower warm slanting sunlight. If visible, sun right side, lower than noon, restrained golden halo.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "neutral_sunset",
+      "weather": "neutral",
+      "period": "sunset",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Quiet softly textured neutral sky with no distinctive weather phenomenon, no sun, moon or stars. Lighting appropriate to specified period; not a rain or storm scene.\nTime: Sunset: natural golden orange, pink and violet-blue light. If visible, sun low near bottom right edge INSIDE frame, no horizon.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    },
+    {
+      "id": "neutral_night",
+      "weather": "neutral",
+      "period": "night",
+      "prompt": "Use case: photorealistic-natural. A SINGLE independent portrait weather background, native 1440x2560, at least1080x1920. Sky-only edge to edge, no ground, horizon, trees, plants, buildings, streets, mountains. Natural photographic cloud volumes, clean fine details, no grain, blur, cartoon, artificial 3D, icons, text, UI or watermark. Keep left and center relatively open or softly textured for white typography. Main clouds and any sun/moon off-center on right. No collage, no thumbnail enlargement.\nWeather: Quiet softly textured neutral sky with no distinctive weather phenomenon, no sun, moon or stars. Lighting appropriate to specified period; not a rain or storm scene.\nTime: Night: deep natural navy sky, subdued low light, absolutely NO sun or daylight.\nFor overcast/rain/fog/neutral weather the prohibition on sun/moon/stars overrides time-of-day sun placement."
+    }
+  ]
+}

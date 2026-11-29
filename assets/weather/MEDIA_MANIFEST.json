@@ -1,0 +1,302 @@
+[
+  {
+    "key": "clear_day",
+    "sourcePage": "https://www.pexels.com/video/sun-shining-bright-under-a-blue-sky-3637061/",
+    "sourceFile": "https://videos.pexels.com/video-files/3637061/3637061-hd_1920_1080_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/clear_day.mp4",
+    "poster": "assets/weather/posters/clear_day.jpg",
+    "videoSha256": "F49A1C679833AE008BA0D9C3257077D12FFDD7EE70168073713BC890AEFAB3BC",
+    "posterSha256": "58295AD52A3B31D901BBFEDC8E22D0AB1A4ED851D370637D97963083FDA37B95",
+    "durationSeconds": "6.708333",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "partly_day",
+    "sourcePage": "https://www.pexels.com/video/sky-blue-clouds-after-rain-1373698/",
+    "sourceFile": "https://videos.pexels.com/video-files/1373698/1373698-hd_1920_1080_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/partly_day.mp4",
+    "poster": "assets/weather/posters/partly_day.jpg",
+    "videoSha256": "D4FA14A529824D81409DADA341529E7E4E3A9543D173B1403EA62F2819E2020C",
+    "posterSha256": "C59C4096DED5660D7E58555D2A484DC9131CE23690096BFB422C92380CED0C01",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "cloudy_day",
+    "sourcePage": "https://www.pexels.com/video/huge-clouds-on-the-sky-1376314/",
+    "sourceFile": "https://videos.pexels.com/video-files/1376314/1376314-hd_1920_1080_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/cloudy_day.mp4",
+    "poster": "assets/weather/posters/cloudy_day.jpg",
+    "videoSha256": "C10A8F166A7B992951FC99FE461EC02F931BF2DECAC2D187E444F07705575F45",
+    "posterSha256": "8BDB792025C5D91F77CCC45CFBA8E3EF4293C106D351FEB506F3D6DD27B72138",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "overcast_day",
+    "sourcePage": "https://www.pexels.com/video/a-day-of-heavy-clouds-1444960/",
+    "sourceFile": "https://videos.pexels.com/video-files/1444960/1444960-hd_1920_1080_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/overcast_day.mp4",
+    "poster": "assets/weather/posters/overcast_day.jpg",
+    "videoSha256": "BB9DE08BA77B2ED7F763BECD807C0870EB663F2448A029FB4F3E0FB8F1B214ED",
+    "posterSha256": "B29D48AAD9E6706F2BBF12D634D1EDDDE123AAB9A21F92059923EFAC308DEA23",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "storm_day",
+    "sourcePage": "https://www.pexels.com/video/dark-clouds-hovering-the-sky-3840714/",
+    "sourceFile": "https://videos.pexels.com/video-files/3840714/3840714-hd_1920_1080_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/storm_day.mp4",
+    "poster": "assets/weather/posters/storm_day.jpg",
+    "videoSha256": "FDB17854F27F270227C7E21EA811A6B9CCA6F2D4B79182C30EF9226873C025CE",
+    "posterSha256": "C3ACCFC748C0A4FA7F0F657BCBA57FB9649A051713CC577E7FE7EC10E530E058",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "partly_night",
+    "sourcePage": "https://www.pexels.com/video/serene-full-moon-through-moody-night-clouds-36489377/",
+    "sourceFile": "https://videos.pexels.com/video-files/36489377/15472492_2560_1440_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/partly_night.mp4",
+    "poster": "assets/weather/posters/partly_night.jpg",
+    "videoSha256": "9F73FB54B86ACB841AEEF981F6CF14D9350D85C4A8E35BD2633E4FD6793C2492",
+    "posterSha256": "718A7E0B41B42E2F1613595C3C64BD782C3B1691FFA6A9DFCCCD92D42544434D",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "overcast_night",
+    "sourcePage": "https://www.pexels.com/video/dramatic-night-skyline-with-dark-clouds-32410710/",
+    "sourceFile": "https://videos.pexels.com/video-files/32410710/13825112_1440_2560_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/overcast_night.mp4",
+    "poster": "assets/weather/posters/overcast_night.jpg",
+    "videoSha256": "D2B85105F4AA075B13110986B57B408CA95389EB482D297FDE2BBD1C466674A5",
+    "posterSha256": "8791C54D86A4C63217760472F2775BA06472090E040B0C1456EFE30F36746053",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "drizzle_day",
+    "sourcePage": "https://www.pexels.com/video/raindrops-gently-sliding-down-window-pane-39721642/",
+    "sourceFile": "https://videos.pexels.com/video-files/39721642/16937196_1440_2560_24fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/drizzle_day.mp4",
+    "poster": "assets/weather/posters/drizzle_day.jpg",
+    "videoSha256": "AC5B7EA1144C8707B30F53E0CB56428221AACF167C02A559CA971F58FE9CC28E",
+    "posterSha256": "4C116D2615951FA8DA64D8E27860C1D423644299299AA5D7F4B76D2AAF923509",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "drizzle_night",
+    "sourcePage": "https://www.pexels.com/video/drizzle-19892975/",
+    "sourceFile": "https://videos.pexels.com/video-files/19892975/19892975-hd_1080_1920_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/drizzle_night.mp4",
+    "poster": "assets/weather/posters/drizzle_night.jpg",
+    "videoSha256": "BD9A0EBB8B2B3DBB6D0369677EACF41021EEF9FCD22580368071960A25EE2982",
+    "posterSha256": "ADA44BB816D4263A92F546402FCDE406700DABBA2722AD30E270FE14580C95CE",
+    "durationSeconds": "4.250000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "rain_day",
+    "sourcePage": "https://www.pexels.com/video/heavy-rains-falling-outside-5045885/",
+    "sourceFile": "https://videos.pexels.com/video-files/5045885/5045885-hd_1920_1080_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/rain_day.mp4",
+    "poster": "assets/weather/posters/rain_day.jpg",
+    "videoSha256": "C8AFAB7869CEFD74A68A9B92A277CE7C4724B0BC185F404C26BD98782FBA457C",
+    "posterSha256": "770F865E38C72837023FBA59540EAC7CA8CA4970F89DBB1FAC0B33F05D97495B",
+    "durationSeconds": "5.791667",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "heavy_day",
+    "sourcePage": "https://www.pexels.com/video/green-trees-under-a-heavy-rain-14213658/",
+    "sourceFile": "https://videos.pexels.com/video-files/14213658/14213658-uhd_2732_1440_24fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/heavy_day.mp4",
+    "poster": "assets/weather/posters/heavy_day.jpg",
+    "videoSha256": "BBEA1977912EE8E67C0355F59C994C80697D2E885FB04D98C0EC4D3A63549C6A",
+    "posterSha256": "E42C3AA02D4626A801FC6D594FC5F14A96844DE4C91745D7ED3110D9E4B60A15",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "rain_night",
+    "sourcePage": "https://www.pexels.com/video/rain-falling-6771710/",
+    "sourceFile": "https://videos.pexels.com/video-files/6771710/6771710-uhd_2560_1440_25fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/rain_night.mp4",
+    "poster": "assets/weather/posters/rain_night.jpg",
+    "videoSha256": "4B86E35B48E854D770451FFF58E33C88A6E97DC44C6CD879C56B17A7C335C5F1",
+    "posterSha256": "28CB53D2BCA16981087AA027D230E6D4F8F872BA9235B0E8E281EFAE713D4DF9",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "heavy_night",
+    "sourcePage": "https://www.pexels.com/video/street-lamps-on-rainy-evening-5765474/",
+    "sourceFile": "https://videos.pexels.com/video-files/5765474/5765474-uhd_2732_1366_24fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/heavy_night.mp4",
+    "poster": "assets/weather/posters/heavy_night.jpg",
+    "videoSha256": "0F8C3250B2F47D4CED70C48383D566FE6391421741B60C29CB7F2D93D90321FD",
+    "posterSha256": "1A4358C40A7BD97CC3A9AF168FBCA08E7B9280153532B1E8E89AAC2B57301D20",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "fog_day",
+    "sourcePage": "https://www.pexels.com/video/foggy-forest-4434160/",
+    "sourceFile": "https://videos.pexels.com/video-files/4434160/4434160-hd_1080_1920_30fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/fog_day.mp4",
+    "poster": "assets/weather/posters/fog_day.jpg",
+    "videoSha256": "4ADDF83F31000C71D28CF8AE46E97A07DF465F1E7D60CBB20CED91D5C5BB0D7C",
+    "posterSha256": "19BBBFF2395CB8DDE3FF4F48F1591CE2B11FA0FDC885B408B0613B3ACCEFCF18",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  },
+  {
+    "key": "fog_night",
+    "sourcePage": "https://www.pexels.com/video/misty-nighttime-city-street-with-headlights-in-fog-30339954/",
+    "sourceFile": "https://videos.pexels.com/video-files/30339954/13005398_2560_1440_24fps.mp4",
+    "license": "https://www.pexels.com/license/",
+    "video": "assets/weather/motion/fog_night.mp4",
+    "poster": "assets/weather/posters/fog_night.jpg",
+    "videoSha256": "8E049D399CACE14FAEA7ADAE6AD4AFEECCE42BD325B2788B5516C4230006B7DD",
+    "posterSha256": "77EAE6C223D233AB7F4E87024AD614089078F8098EB351E60F1E16A3BF1B4018",
+    "durationSeconds": "7.000000",
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 540,
+        "height": 960,
+        "avg_frame_rate": "24/1"
+      }
+    ]
+  }
+]

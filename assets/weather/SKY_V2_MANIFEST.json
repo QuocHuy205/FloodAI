@@ -1,0 +1,602 @@
+[
+  {
+    "id": "clear_afternoon",
+    "file": "assets/weather/sky_v2/clear_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1735820,
+    "sha256": "5901E4BA54E96685012562B5BF65EF820A3723BC6D5B0AFC8FB72D38CD9BCEED",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "clear_dawn",
+    "file": "assets/weather/sky_v2/clear_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1563858,
+    "sha256": "85B2AFD55A8FDDF3DF09B654221C49864519C512950FFEDF07202C13FA08AB38",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "clear_morning",
+    "file": "assets/weather/sky_v2/clear_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1742985,
+    "sha256": "C3D48745E94926B176B94D8CB7CDA7E5BABA87FA9CD4AAB02ABAF5F416FED7D7",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "clear_night",
+    "file": "assets/weather/sky_v2/clear_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1528502,
+    "sha256": "022B80EBC4CC33B0FF2053DFE92C6E9449CB3BDB4CB4DD228FB8FA62DEB5E3F6",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "clear_noon",
+    "file": "assets/weather/sky_v2/clear_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1614341,
+    "sha256": "F61587EAF5C91839E99BE2384651C1D81DAB510F687504F2F1562DCECB17ECE7",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "clear_sunset",
+    "file": "assets/weather/sky_v2/clear_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1667263,
+    "sha256": "55C14F880E62B8EA8C64B61ADCEA2D2EF2B3520686657B8746A27B35D9491B2A",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "cloudy_afternoon",
+    "file": "assets/weather/sky_v2/cloudy_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1692598,
+    "sha256": "010DBFD7DAEF5998877F27BBD091E29450B8B9DFB7191EC1AE4C9826B0772D23",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "cloudy_dawn",
+    "file": "assets/weather/sky_v2/cloudy_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1662731,
+    "sha256": "A24DECD3B50D992594F034CBC6EBA7A670BB3219F237BEC4D9E936D8DDE96BEE",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "cloudy_morning",
+    "file": "assets/weather/sky_v2/cloudy_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1697790,
+    "sha256": "473CF95F7651998543881ECCBC49435AC70594E2F52BC5D0E53F47208170A674",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "cloudy_night",
+    "file": "assets/weather/sky_v2/cloudy_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1583556,
+    "sha256": "880045E322714D470D6DA3D79C39CC3A7B67074B61A447149AB6053292DCF71C",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "cloudy_noon",
+    "file": "assets/weather/sky_v2/cloudy_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1855095,
+    "sha256": "8E254FCBBA0DA873A4E32E8CC8A717B271508577CF8E0617C49F23142EA8EB1B",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "cloudy_sunset",
+    "file": "assets/weather/sky_v2/cloudy_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1718672,
+    "sha256": "40F46D8C8E2423206BE94DC9805B8875A7EE9E6E4A2D8BBB82D1296F42B7AC35",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "drizzle_afternoon",
+    "file": "assets/weather/sky_v2/drizzle_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1623756,
+    "sha256": "8A3C857EFEB30E6E9E6FA7A54B2AFDCD0DCB04B5B52658C96221BD4079C59407",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "drizzle_dawn",
+    "file": "assets/weather/sky_v2/drizzle_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1682271,
+    "sha256": "9897B3AAD845F5964AB1524D3C8D27E629540A5CFCC2734F59745B7000904EAB",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "drizzle_morning",
+    "file": "assets/weather/sky_v2/drizzle_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1650837,
+    "sha256": "D710C26F373B8BBD96FC4BE339198A03CF9636D033C4560259CF0D3C72FF42C8",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "drizzle_night",
+    "file": "assets/weather/sky_v2/drizzle_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1622180,
+    "sha256": "F58DD4716B83105644575B16C313A6FDFF40061BAAE7066FBBEC5A7951D0A586",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "drizzle_noon",
+    "file": "assets/weather/sky_v2/drizzle_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1703644,
+    "sha256": "350CB59740E523853C035EBF178FE81D9FF15FB641444AE7BDC7EC06524D30C0",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "drizzle_sunset",
+    "file": "assets/weather/sky_v2/drizzle_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1638633,
+    "sha256": "99D8CD95E01EB019D3D243714FF93F42779CB65744D36B35CB9731738C7A374C",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "fog_afternoon",
+    "file": "assets/weather/sky_v2/fog_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1587814,
+    "sha256": "B380ABAC63F103A72262476A169DEC90709DDADADD85F7B30A9DAFA4332FA344",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "fog_dawn",
+    "file": "assets/weather/sky_v2/fog_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1537739,
+    "sha256": "D68326F3633533A8AED8640CC1CB295DD80498302C3DC3EA2E904EF5B1B6E96E",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "fog_morning",
+    "file": "assets/weather/sky_v2/fog_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1495971,
+    "sha256": "9C56EA65CC5F0F7F79A391555C33487800F1B1A9976286826A61DFAC9B2E3F2B",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "fog_night",
+    "file": "assets/weather/sky_v2/fog_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1544882,
+    "sha256": "FA19A767EEDBABD84ABCE14BE26FFB4B4AC939B758AEC871642D1D9B849B8988",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "fog_noon",
+    "file": "assets/weather/sky_v2/fog_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1531705,
+    "sha256": "800FC1B32354E25A01ACF399FA814FC973A8F2E09BCB9A378210C67072C9EEF3",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "fog_sunset",
+    "file": "assets/weather/sky_v2/fog_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1535228,
+    "sha256": "9BD01BF8F7E3078A06239736AC0267CEF9AACC460FBCE1B334BB6C3D9CD123E9",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "heavy_rain_afternoon",
+    "file": "assets/weather/sky_v2/heavy_rain_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1921893,
+    "sha256": "428B7699016A7AF7D644D35F1A13CA2B7A1534D47FFF4A894B0861E82E8E6F03",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "heavy_rain_dawn",
+    "file": "assets/weather/sky_v2/heavy_rain_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1890735,
+    "sha256": "25B17965E2710B3B393D21BDFE73E931766AA0D46568C82511C6CE747DD082D1",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "heavy_rain_morning",
+    "file": "assets/weather/sky_v2/heavy_rain_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 2021580,
+    "sha256": "5A0D81948656F8EB1D07E6C4278F59065A8BE7B6C2E5E576498AAE7F3CF17ABB",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "heavy_rain_night",
+    "file": "assets/weather/sky_v2/heavy_rain_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1674245,
+    "sha256": "5BB9554F61DE24E6BAEA25A4A075515EB7EA57AC214DC96EAB6766EEC71D179B",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "heavy_rain_noon",
+    "file": "assets/weather/sky_v2/heavy_rain_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1963052,
+    "sha256": "235D9B91AE76EB539ECCE596677A9FD826E2F41B78AAF0FA513E05614AD8D64B",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "heavy_rain_sunset",
+    "file": "assets/weather/sky_v2/heavy_rain_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1896851,
+    "sha256": "2586D6C8686DC7142C1ADE65999A863A6C2B10A64C179F8D47C989C2CA495303",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "neutral_afternoon",
+    "file": "assets/weather/sky_v2/neutral_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1624562,
+    "sha256": "469B64DAA1EB6DFE20F560BAF932643D9C87EDC48962228742BC01448FD8A06C",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "neutral_dawn",
+    "file": "assets/weather/sky_v2/neutral_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1621453,
+    "sha256": "C0079AB4DFE488D99C7E775832BD4186F7C39EE8581B17C647C17995F6A5E2FD",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "neutral_morning",
+    "file": "assets/weather/sky_v2/neutral_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1658035,
+    "sha256": "BDD7FA3D0FCF818BE73C797CC95DD4E88A97A1F936C64627A331D01978CE4807",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "neutral_night",
+    "file": "assets/weather/sky_v2/neutral_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1515084,
+    "sha256": "EC67B15C85C61D25CD7DFF39FCDAAD1E3E8925AE245A701961613045D6ED93D0",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "neutral_noon",
+    "file": "assets/weather/sky_v2/neutral_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1678550,
+    "sha256": "37C15181DCEC775B34FAEB912CFB31CF6CA10095271C7F15FDB4C17550DFA0B4",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "neutral_sunset",
+    "file": "assets/weather/sky_v2/neutral_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1660736,
+    "sha256": "00BCBDE2FAC8F11A935084A57209234067C8E414B074F6264E42BEC4FB8BFC1D",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "overcast_afternoon",
+    "file": "assets/weather/sky_v2/overcast_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1633542,
+    "sha256": "95A4F3EDBFB6C150CF843FA0B8D5009E7A969503C300CAAC73547970AD5FB7C7",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "overcast_dawn",
+    "file": "assets/weather/sky_v2/overcast_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1551162,
+    "sha256": "22373F269784F0DFE748CFE8747D73EBA9B7E7F884723CC6A6E0073B4A98D4A9",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "overcast_morning",
+    "file": "assets/weather/sky_v2/overcast_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1635863,
+    "sha256": "CC0419B51CE992E26B2B9913084889C1541C217163A81B5A3E65DB7683567141",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "overcast_night",
+    "file": "assets/weather/sky_v2/overcast_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1631632,
+    "sha256": "B126ACF8B6BA11D13CAC344939F777C2227D54F921CBB6220BC90BB13BB3F967",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "overcast_noon",
+    "file": "assets/weather/sky_v2/overcast_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1586749,
+    "sha256": "A2A26E1A16DFFA0BD32AE4B36AF81DC98B6083A759DFAFD29814F01284BB8584",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "overcast_sunset",
+    "file": "assets/weather/sky_v2/overcast_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1604189,
+    "sha256": "CEFCB12576B66CD8E27639497E186810292C7B746DE1F1B5528671838B696A79",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "partly_afternoon",
+    "file": "assets/weather/sky_v2/partly_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1709395,
+    "sha256": "A94AC02D72CEB28A6CB3E094B9A383A4D4B83EEB9AC51C8C2A9D209381D061B3",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "partly_dawn",
+    "file": "assets/weather/sky_v2/partly_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1681760,
+    "sha256": "67ED61966F0858303B12920202D9059BE5AEC29769D1169AB41DEBDC958B1398",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "partly_morning",
+    "file": "assets/weather/sky_v2/partly_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1736185,
+    "sha256": "6682F78073564352E0A10F7D0B85366B202C7BFAB23312B1E2D911684858206A",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "partly_night",
+    "file": "assets/weather/sky_v2/partly_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1826282,
+    "sha256": "BB982911382FD13A280B932D644707DB42D1F631A36060F0187147DDF8C6ABBA",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "partly_noon",
+    "file": "assets/weather/sky_v2/partly_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1829086,
+    "sha256": "402A77AB55662A8D12C884EBF26D53E6D75DBD1A28D9AF7F00A55D2BA4BBDC43",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "partly_sunset",
+    "file": "assets/weather/sky_v2/partly_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1705944,
+    "sha256": "9DF0D0C80CCB36C1E9AA1DAD876F338930349583782E03C8530275B5FF0A2E3D",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "rain_afternoon",
+    "file": "assets/weather/sky_v2/rain_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1842960,
+    "sha256": "4D8F366305538AE52F2DCCE1F8322F741C78C9A8D680D0A2185B069C545D0F78",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "rain_dawn",
+    "file": "assets/weather/sky_v2/rain_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1719204,
+    "sha256": "9E3224D8B02A12D26BE8BC67FC31840437A62847A9108E5E3932F96B9B5F55A0",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "rain_morning",
+    "file": "assets/weather/sky_v2/rain_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1865774,
+    "sha256": "A971248C92B4A43A329F5A925F73458711DC70B91ED0FD926FEE99ED893417BC",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "rain_night",
+    "file": "assets/weather/sky_v2/rain_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1743676,
+    "sha256": "0CAE70839CCF198B19F50789B747A461836CD2CB2BA786C7F6C1F0335B46F566",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "rain_noon",
+    "file": "assets/weather/sky_v2/rain_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1925738,
+    "sha256": "2BE1FD9D871C4621A537BC33D1F3D468BF5B391E315605F69B0448EA57C2913A",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "rain_sunset",
+    "file": "assets/weather/sky_v2/rain_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1750070,
+    "sha256": "14E9501A3F19A3FB851BB30FF8C0C35D6EAED06E5D4EBA4E1D48881514B450F8",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "storm_afternoon",
+    "file": "assets/weather/sky_v2/storm_afternoon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1786261,
+    "sha256": "FA51510F56C97A2F467CC40C20124F90BDDACCEFC91BF0EE1374EA4C607E1890",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "storm_dawn",
+    "file": "assets/weather/sky_v2/storm_dawn.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1821678,
+    "sha256": "02BBDAB414BC9768A6B58703B1EA7FEA739FECC7C5D3E8C1F406423A07D1CE22",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "storm_morning",
+    "file": "assets/weather/sky_v2/storm_morning.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1936602,
+    "sha256": "60A95E05F43ED5C7B397123BCD7F77683C698B8CE51ABB335A77006A5FB17280",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "storm_night",
+    "file": "assets/weather/sky_v2/storm_night.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1725676,
+    "sha256": "0037FE45CA44B2388A25647255073F56093E77D4FE4FBB7940369EEC71C4BFCC",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "storm_noon",
+    "file": "assets/weather/sky_v2/storm_noon.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1977703,
+    "sha256": "26E3E803CC83BB5945025A8A12DA9D84236D11BDCF9061EFAE62BF91F14DE0A7",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  },
+  {
+    "id": "storm_sunset",
+    "file": "assets/weather/sky_v2/storm_sunset.png",
+    "width": 941,
+    "height": 1672,
+    "bytes": 1794087,
+    "sha256": "4CCE261593629512D72A6CCE47089E8A1B1CCE8829401C3BDED303437B009D01",
+    "source": "AI-generated with built-in imagegen",
+    "meetsMinimum": false
+  }
+]

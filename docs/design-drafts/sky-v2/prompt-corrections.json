@@ -1,0 +1,34 @@
+[
+  {
+    "id": "fog_dawn",
+    "prompt": "ONE independent portrait photograph,1440x2560 requested. DENSE FOG SKY ONLY. Looking up into fog, the ENTIRE frame filled with smooth overlapping diffuse grey mist layers. Very low contrast, soft atmospheric depth. Muted pale gray with very faint peach cast, early dawn low diffused light. NO blue sky, NO sunshine, NO sun disk, NO moon, NO stars, NO sharp cumulus clouds, NO rain, NO mountains, NO ground, NO horizon, NO trees, NO buildings. This is a FOG photo, not a clear-sky photograph. Quiet left/center for text. Natural clean photographic colors, no grain, no text, no icons. Single image, not collage."
+  },
+  {
+    "id": "fog_morning",
+    "prompt": "ONE independent portrait photograph,1440x2560 requested. DENSE FOG SKY ONLY. Looking up into fog, the ENTIRE frame filled with smooth overlapping diffuse grey mist layers. Very low contrast, soft atmospheric depth. Bright soft pearl gray daylight, morning. NO blue sky, NO sunshine, NO sun disk, NO moon, NO stars, NO sharp cumulus clouds, NO rain, NO mountains, NO ground, NO horizon, NO trees, NO buildings. This is a FOG photo, not a clear-sky photograph. Quiet left/center for text. Natural clean photographic colors, no grain, no text, no icons. Single image, not collage."
+  },
+  {
+    "id": "fog_afternoon",
+    "prompt": "ONE independent portrait photograph,1440x2560 requested. DENSE FOG SKY ONLY. Looking up into fog, the ENTIRE frame filled with smooth overlapping diffuse grey mist layers. Very low contrast, soft atmospheric depth. Soft gray daylight with very faint warm ivory cast, afternoon. NO blue sky, NO sunshine, NO sun disk, NO moon, NO stars, NO sharp cumulus clouds, NO rain, NO mountains, NO ground, NO horizon, NO trees, NO buildings. This is a FOG photo, not a clear-sky photograph. Quiet left/center for text. Natural clean photographic colors, no grain, no text, no icons. Single image, not collage."
+  },
+  {
+    "id": "fog_night",
+    "prompt": "ONE independent portrait photograph,1440x2560 requested. DENSE FOG SKY ONLY. Looking up into fog, the ENTIRE frame filled with smooth overlapping diffuse grey mist layers. Very low contrast, soft atmospheric depth. Dark charcoal navy gray with subtle dim mist, night. NO blue sky, NO sunshine, NO sun disk, NO moon, NO stars, NO sharp cumulus clouds, NO rain, NO mountains, NO ground, NO horizon, NO trees, NO buildings. This is a FOG photo, not a clear-sky photograph. Quiet left/center for text. Natural clean photographic colors, no grain, no text, no icons. Single image, not collage."
+  },
+  {
+    "id": "fog_noon",
+    "prompt": "ONE independent portrait photograph,1440x2560 requested. DENSE FOG SKY ONLY. Looking up into fog, the ENTIRE frame filled with smooth overlapping diffuse grey mist layers. Very low contrast, soft atmospheric depth. Neutral light gray daylight, noon. NO blue sky, NO sunshine, NO sun disk, NO moon, NO stars, NO sharp cumulus clouds, NO rain, NO mountains, NO ground, NO horizon, NO trees, NO buildings. This is a FOG photo, not a clear-sky photograph. Quiet left/center for text. Natural clean photographic colors, no grain, no text, no icons. Single image, not collage."
+  },
+  {
+    "id": "fog_sunset",
+    "prompt": "ONE independent portrait photograph,1440x2560 requested. DENSE FOG SKY ONLY. Looking up into fog, the ENTIRE frame filled with smooth overlapping diffuse grey mist layers. Very low contrast, soft atmospheric depth. Dim gray-lavender with faint dusty peach tint, twilight. NO blue sky, NO sunshine, NO sun disk, NO moon, NO stars, NO sharp cumulus clouds, NO rain, NO mountains, NO ground, NO horizon, NO trees, NO buildings. This is a FOG photo, not a clear-sky photograph. Quiet left/center for text. Natural clean photographic colors, no grain, no text, no icons. Single image, not collage."
+  },
+  {
+    "id": "clear_noon",
+    "prompt": "A SINGLE vertical 9:16 photorealistic NOON blue-sky photograph,1440x2560 requested. Natural rich clean blue, wispy soft white clouds along right and bottom edges. A SMALL visible photographed SUN with soft very narrow halo INSIDE FRAME at exactly 78% width and 4% height (very near TOP RIGHT, fully within frame); sun disk diameter2% image width, no exaggerated starburst, no blown-out giant glow, no sunset colors. Keep whole left/center open blue, and right-side region from10% to40% height empty so weather icons will not overlap the sun. SKY ONLY no land/horizon/trees/buildings/mountains. No text/UI/icons/grain/blur/cartoon/3D. One independent photograph."
+  },
+  {
+    "id": "clear_night",
+    "prompt": "A SINGLE vertical 9:16 photorealistic CLEAR NIGHT sky photograph,1440x2560 requested. Natural deep navy sky with few tiny sparse stars, wispy very thin clouds only at outer right/bottom edge. SMALL natural photographed full MOON at exactly78%width and4%height (very near TOP RIGHT fully inside frame), diameter3%ofimagewidth, realistic restrained lunar craters. Keep right-side region10%to40%height empty to avoid weather icon. Left and center spacious. Absolutely NO SUN, no daylight, no land/horizon/trees/buildings/mountains, no text/UI/icons/grain/blur/cartoon/3D. One independent photograph."
+  }
+]
