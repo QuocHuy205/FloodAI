@@ -50,7 +50,7 @@ void main() {
       expect(find.byType(AppBottomNavigation), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('tab-4')));
       await tester.pumpAndSettle();
-      expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+      expect(find.text('Chưa đăng nhập'), findsOneWidget);
       expect(find.byType(AppBottomNavigation), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('tab-1')));
       await tester.pumpAndSettle();
@@ -133,7 +133,7 @@ void main() {
     final firstVisitCalls = Map<String, int>.of(calls);
     expect(firstVisitCalls['/api/v1/forecast-locations'], 1);
     await select(4);
-    expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+    expect(find.text('Chưa đăng nhập'), findsOneWidget);
 
     for (final index in [1, 3, 2, 4, 0]) {
       await tester.tap(tab(index));

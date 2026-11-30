@@ -129,7 +129,7 @@ void main() {
       await capture(tester, 'community-empty-live');
       await tester.tap(find.text('Đăng bài'));
       await tester.pumpAndSettle();
-      expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-heading')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       live.dispose();
 

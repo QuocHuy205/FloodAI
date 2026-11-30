@@ -366,7 +366,11 @@ void main() {
       expect(find.text('Chưa có bài viết phù hợp'), findsOneWidget);
       await tester.tap(find.text('Đăng bài'));
       await tester.pumpAndSettle();
-      expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+      expect(find.byKey(const ValueKey('auth-heading')), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('auth-guest')));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa có bài viết phù hợp'), findsOneWidget);
       expect(writes, 0);
       await tester.pumpWidget(const SizedBox());
       h.dispose();

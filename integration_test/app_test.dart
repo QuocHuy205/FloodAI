@@ -18,8 +18,10 @@ void main() {
     expect(find.byType(AppBottomNavigation), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('tab-4')));
     await tester.pumpAndSettle();
-    expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
-    await tester.tap(find.byTooltip('Kiểm tra kết nối'));
+    expect(find.text('Chưa đăng nhập'), findsOneWidget);
+    await tester.tap(find.byTooltip('Cài đặt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kiểm tra kết nối'));
     await tester.pumpAndSettle();
     expect(find.byType(AppBottomNavigation), findsOneWidget);
     await tester.tap(find.text('Kiểm tra backend'));
@@ -32,6 +34,6 @@ void main() {
     expect(find.byType(AppBottomNavigation), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+    expect(find.text('Chưa đăng nhập'), findsOneWidget);
   });
 }

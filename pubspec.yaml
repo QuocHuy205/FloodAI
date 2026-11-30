@@ -71,6 +71,7 @@ flutter:
   # the material Icons class.
   uses-material-design: true
   assets:
+    - assets/auth/lake-hero.webp
     - assets/weather/
     - assets/weather/motion/
     - assets/weather/posters/

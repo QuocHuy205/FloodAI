@@ -17,11 +17,13 @@ class FlowCatalogView extends StatefulWidget {
     required this.follows,
     required this.areas,
     required this.onSignIn,
+    this.savedOnly,
   });
   final FlowCatalogViewModel model;
   final FlowFollowsViewModel follows;
   final AreasRepository areas;
   final VoidCallback onSignIn;
+  final ValueNotifier<bool>? savedOnly;
   @override
   State<FlowCatalogView> createState() => _FlowCatalogViewState();
 }
@@ -39,10 +41,15 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([widget.model, widget.follows]),
+    listenable: Listenable.merge([
+      widget.model,
+      widget.follows,
+      widget.savedOnly,
+    ]),
     builder: (context, _) {
       final vm = widget.model, follows = widget.follows;
-      final filterSaved = onlyFollowed && follows.signedIn;
+      final filterSaved =
+          (widget.savedOnly?.value ?? onlyFollowed) && follows.signedIn;
       final filtered = vm.visibleBasins
           .where(
             (b) => vm
@@ -112,7 +119,11 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
                             widget.onSignIn();
                             return;
                           }
-                          setState(() => onlyFollowed = value);
+                          if (widget.savedOnly case final savedOnly?) {
+                            savedOnly.value = value;
+                          } else {
+                            setState(() => onlyFollowed = value);
+                          }
                         },
                       ),
                     ],

@@ -321,7 +321,7 @@ void main() {
     },
   );
 
-  testWidgets('guest can browse and sign in with one persistent bottom bar', (
+  testWidgets('guest sign-in covers the shell and returns to the same tab', (
     tester,
   ) async {
     var privateCalls = 0;
@@ -337,7 +337,11 @@ void main() {
     expect(privateCalls, 0);
     await tester.tap(find.text('Đăng nhập').first);
     await tester.pumpAndSettle();
-    expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+    expect(find.byKey(const ValueKey('auth-heading')), findsOneWidget);
+    expect(find.byType(AppBottomNavigation), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('auth-guest')));
+    await tester.pumpAndSettle();
+    expect(find.text('Đăng nhập để lưu khu vực'), findsOneWidget);
     expect(find.byType(AppBottomNavigation), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     h.dispose();

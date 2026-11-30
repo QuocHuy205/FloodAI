@@ -11,6 +11,7 @@ import '../../shared/widgets/app_bottom_navigation.dart';
 import '../../features/areas/views/followed_areas_view.dart';
 import '../../features/areas/view_models/followed_areas_view_model.dart';
 import '../../features/auth/view_models/auth_view_model.dart';
+import '../../features/auth/views/auth_view.dart';
 import '../../features/community/view_models/community_view_model.dart';
 import '../../features/community/views/community_view.dart';
 import '../../features/community/views/post_details_view.dart';
@@ -35,10 +36,12 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _selectedTab = ValueNotifier(0);
+  final _savedForecastsOnly = ValueNotifier(false);
   int get tab => _selectedTab.value;
   int _areaPostVersion = 0;
   LeaveGuard? _confirmLeave;
   bool _composing = false;
+  bool _authenticationOpen = false;
   late bool _platformReduceMotion = WidgetsBinding
       .instance
       .platformDispatcher
@@ -108,6 +111,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _selectedTab.dispose();
+    _savedForecastsOnly.dispose();
     weatherLocation.dispose();
     weather.dispose();
     followed.dispose();
@@ -129,6 +133,34 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> openAuthentication({bool register = false}) async {
+    final session = widget.dependencies.session;
+    if (_authenticationOpen || session.restoring || session.user != null) {
+      return;
+    }
+    _authenticationOpen = true;
+    auth.clearFeedback();
+    try {
+      await Navigator.of(context, rootNavigator: true).push<String>(
+        AuthView.route(
+          auth,
+          register: register,
+          reduceMotion:
+              _platformReduceMotion || MediaQuery.disableAnimationsOf(context),
+        ),
+      );
+    } finally {
+      _authenticationOpen = false;
+    }
+  }
+
+  Future<void> openTabRoot(int index) async {
+    await selectTab(index);
+    if (mounted && tab == index) {
+      navigators[index].currentState?.popUntil((route) => route.isFirst);
+    }
+  }
+
   void openMine() {
     navigators[2].currentState!.push(
       MaterialPageRoute<void>(
@@ -141,7 +173,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (_composing) return;
     final session = widget.dependencies.session;
     if (session.user == null) {
-      _selectedTab.value = 4;
+      await openAuthentication();
       return;
     }
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -181,7 +213,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               repository: widget.dependencies.community,
               areas: widget.dependencies.areas,
               session: widget.dependencies.session,
-              onSignIn: () => selectTab(4),
+              onSignIn: openAuthentication,
               registerLeaveGuard: (guard) => _confirmLeave = guard,
             ),
           ),
@@ -201,7 +233,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           weather: widget.dependencies.weather,
           community: widget.dependencies.community,
           followed: followed,
-          onSignIn: () => _selectedTab.value = 4,
+          onSignIn: openAuthentication,
           onPost: (id) => openAreaPost(area, id),
           onWeather: (selected) {
             navigators[0].currentState?.popUntil((route) => route.isFirst);
@@ -228,7 +260,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     1 => FollowedAreasView(
       model: followed,
       repository: widget.dependencies.areas,
-      onSignIn: () => _selectedTab.value = 4,
+      onSignIn: openAuthentication,
       onOpenArea: openArea,
     ),
     2 => CommunityView(
@@ -236,7 +268,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       areas: widget.dependencies.areas,
       repository: widget.dependencies.community,
       session: widget.dependencies.session,
-      onSignIn: () => selectTab(4),
+      onSignIn: openAuthentication,
       onCompose: compose,
       onMine: openMine,
       registerLeaveGuard: (guard) => _confirmLeave = guard,
@@ -245,11 +277,30 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       model: hydrology,
       follows: flowFollows,
       areas: widget.dependencies.areas,
-      onSignIn: () => selectTab(4),
+      onSignIn: openAuthentication,
+      savedOnly: _savedForecastsOnly,
     ),
     _ => ProfileView(
       model: profile,
-      auth: auth,
+      areas: followed,
+      flows: flowFollows,
+      onSignIn: openAuthentication,
+      onRegister: () => openAuthentication(register: true),
+      openFollowedAreas: () => openTabRoot(1),
+      openSavedForecasts: () async {
+        await openTabRoot(3);
+        if (mounted && tab == 3) _savedForecastsOnly.value = true;
+      },
+      openMyPosts: () {
+        navigators[4].currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                MyPostsView(repository: widget.dependencies.community),
+          ),
+        );
+      },
+      openLocationSettings:
+          widget.dependencies.deviceLocation.openPermissionSettings,
       openConnection: () {
         navigators[4].currentState!.push(
           MaterialPageRoute<void>(
