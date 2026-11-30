@@ -36,3 +36,8 @@ Thay phần giao diện của mô tả cũ ở trên: mức so sánh không còn
 - Stale giữ số liệu và thời gian gốc, cho thử cập nhật lại; snapshot stale vẫn còn nếu retry thất bại.422 chọn điểm khác,503 thử lại; không fallback sang fixture.
 - WaterLevelPresentation/FlowWaterPriority/FlowWaterLevelCard là component trình bày phục vụ các biến thể minh họa. Chúng chỉ nhận số liệu của một trạm/cùng hệ cao độ với ba ngưỡng có thứ tự; không có JSON/API mapping. Backend hiện waterLevelM/officialAlertLevel null, chưa có hợp đồng ngưỡng mực nước có nguồn/hệ cao độ, nên production chỉ dùng FlowWaterLevelCard(null). Không tự bật các ví dụ trong app, không suy báo động từ lưu lượng. Preview có nhãn Minh họa, kiểm tra dưới/đạt/vượt I/II/III/trên III và quan trắc riêng.
 - Ảnh build/ui-check/river-*.png và glofas-detail-large-text.png là widget fixture, không phải ảnh A22. Nền/font/theme và bottom shell tái sử dụng; số liệu ví dụ không nằm trong production flow.
+
+## Thẻ mức cảnh báo lưu lượng — 30/11/2026
+Thay thẻ mực nước ở vị trí trước biểu đồ bằng Mức cảnh báo lưu lượng của app. Q<P90: Chưa chạm ngưỡng cảnh báo lưu lượng; P90≤Q<P95: Mức1; P95≤Q<P99: Mức2; Q≥P99: Mức3. Mỗi điểm sử dụng reference của response riêng, không có ngưỡng chung hoặc ví dụ cố định trong production.
+
+Phần vượt=Q−ngưỡng cao nhất đã chạm; %=phần vượt/ngưỡng×100. Tính bằng số gốc trước khi format; giá trị m³/s hiển thị2chữsố và%1chữsố. Bằng ngưỡng ghiĐạt;dướiđầuhiệnkhoảngcách tớiMức1;thiếuQ/bấtkỳmứcnào hoặc bộmức khônghợp lệ ghiChưađủthôngtin. Ngưỡng0/ratiooverflowkhônghiện%. Thẻđồngbộngàychọntrênchart;summarytrêncùngvẫntoànkỳ. Đây làphânloạilưulượngcủaapp,khôngphảibáođộngmựcnướcI/II/III.

@@ -104,7 +104,7 @@ class FlowPriority extends StatelessWidget {
           if (trend != null) Text(trend, style: AppTypography.secondary),
           const SizedBox(height: 12),
           const Text(
-            'Chưa đủ dữ liệu dự báo mức báo động.',
+            'Mức cảnh báo lưu lượng chi tiết ở bên dưới.',
             style: TextStyle(fontSize: 13, color: AppColors.secondaryText),
           ),
           TextButton(

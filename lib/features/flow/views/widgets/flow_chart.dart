@@ -17,10 +17,13 @@ class FlowChart extends StatefulWidget {
     required this.days,
     this.reference,
     this.peakDate,
+    this.selectedDate,
+    this.onSelected,
   });
   final List<FlowDay> days;
   final FlowReference? reference;
-  final String? peakDate;
+  final String? peakDate, selectedDate;
+  final ValueChanged<FlowDay>? onSelected;
   @override
   State<FlowChart> createState() => _FlowChartState();
 }
@@ -43,6 +46,7 @@ class _FlowChartState extends State<FlowChart> {
 
   void select(int index) {
     setState(() => selected = index);
+    widget.onSelected?.call(widget.days[index]);
     revealSelection();
   }
 
@@ -55,11 +59,23 @@ class _FlowChartState extends State<FlowChart> {
   @override
   void didUpdateWidget(covariant FlowChart old) {
     super.didUpdateWidget(old);
-    if (old.days != widget.days || old.reference != widget.reference) reset();
+    if (old.days != widget.days || old.reference != widget.reference) {
+      reset();
+    } else if (old.selectedDate != widget.selectedDate) {
+      final index = widget.days.indexWhere(
+        (d) => d.date == widget.selectedDate,
+      );
+      if (index >= 0) {
+        selected = index;
+        revealSelection();
+      }
+    }
   }
 
   void reset() {
-    final i = widget.days.indexWhere((d) => d.date == widget.peakDate);
+    final i = widget.days.indexWhere(
+      (d) => d.date == (widget.selectedDate ?? widget.peakDate),
+    );
     selected = i < 0 ? 0 : i;
     dayKeys = List.generate(widget.days.length, (_) => GlobalKey());
     revealSelection();

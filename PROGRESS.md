@@ -301,3 +301,11 @@
 - User yêu cầu push code Flutter. Đối chiếu origin https://github.com/QuocHuy205/FloodAI.git, master và origin/master tại788fe6f trước xuất bản; fetch thành công, không có commit remote mới.
 - Thay đổi bàn giao: UI Sông ngòi, tương tác biểu đồ/mức màu/chọn điểm, trạng thái stale/thiếu dữ liệu, component minh họa mực nước, tests và tài liệu. Giữ build/APK ngoài Git.
 - Kiểm tra trước commit: git diff --check sạch; flutter analyze sạch;147 tests qua/7 live opt-in skip. Không sửa backend/admin hoặc DB trong bước này.
+
+## Thay mực nước bằng mức cảnh báo lưu lượng — 30/11/2026
+- User chốt bảng Q<P90/chạmP90/P95/P99 thành chưa chạm/Mức1/Mức2/Mức3, đặt ngay vịtrí thẻMựcnước&báođộng trướcchart. Backup TEMP FloodAI-before-flow-warning-20261130-100509; HEADtrướcsửa f20786a, khôngthaybackend/admin.
+- Thêm FlowWarningAssessment tínhmứccaonhất/phầnvượt/%từngđiểm, dùngrawQ/ngưỡngAPIđểphânloại trướcformat. Đạt khiđúngngưỡng;thiếungưỡng/Q=>chưađủ,ngưỡng0khôngchia%,dướiđầuhiệnkhoảngcách. FlowWarningCard thayplaceholder; nângselectedDate lêncontent, chartcallback đồngbộthẻtrênngàychọn; summarytoànkỳgiữnguyên. Khônghardcode1000hoặcngưỡngNs/Tmtrongproduction.
+-21moduletestsqua, gồmvídụ1000với2bộngưỡngkhácnhau,ranhgiới,0/missing/nonfinite,đồngbộchọnngày;đãxemảnhfixture river-flow-warning/selected. Backend5289đangtắt(connectionrefused),chưakiểmtralive;đốichiếureferenceconfiggóimodelthayvìbịa số. Đangchạyanalyze/fullregressioncuối.
+- Chốt kiểm tra source: analyze sạch5.1s, full151passed/7liveopt-inskip,21modulepassed, gitdiff--check sạch. Đãxemảnhfixture thẻMức2/vượt2m³s(1.3%)vàngàychạmđúngngưỡng hiểnĐạt;thẻthayđúngplaceholder cũtrướ cchart. ĐangbuildAPKrelease; chưakiểmtraA22/livevìbackendlocalđangtắt. Chưacommit/pushlầnsửamới.
+- ChốtAPK: buildrelease thànhcông96.1s/163.2MB tại build/app/outputs/flutter-apk/app-release.apk dùngapi.lengoquocbo.me.151testpass/analyzesạch;khôngcàiA22,khôngtestAPIlivevìbackendtắt. Chưa commit/pushthayđổimới. Chờuserchọnbướctiếp.
+- 30/11/2026 bàn giao Git theo yêu cầu user: fetch origin/master không có commit mới; diff sạch. Phạm vi commit gồm thẻ cảnh báo lưu lượng, phép tính/ngày chọn, kiểm thử và tài liệu;151tests/analyze/buildrelease đã qua ở cùng source. Không đưaAPK/build hoặc backend/admin vào commit.

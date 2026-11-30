@@ -12,6 +12,7 @@ import 'package:flood_ai/features/flow/views/widgets/flow_day_detail.dart';
 import 'package:flood_ai/features/flow/views/widgets/flow_forecast_content.dart';
 import 'package:flood_ai/features/flow/views/widgets/flow_format.dart';
 import 'package:flood_ai/features/flow/views/widgets/flow_water_level.dart';
+import 'package:flood_ai/features/flow/views/widgets/flow_warning_card.dart';
 import 'support/flow_fixtures.dart';
 
 Future<void> screenshot(WidgetTester tester, GlobalKey key, String name) async {
@@ -176,12 +177,10 @@ void main() {
 
       await mount(1, false);
       expect(find.text('Ngày đáng chú ý nhất'), findsOneWidget);
-      expect(
-        find.text('Chưa có dữ liệu mực nước để xác định mức báo động.'),
-        findsOneWidget,
-      );
+      expect(find.text('Mức cảnh báo lưu lượng của app'), findsOneWidget);
       expect(find.textContaining('BĐ I'), findsNothing);
-      await screenshot(tester, key, 'river-priority');
+      expect(find.text('Mực nước & mức báo động'), findsNothing);
+      await screenshot(tester, key, 'river-flow-warning');
       await tester.ensureVisible(
         find.byKey(const ValueKey('flow-interactive-plot')),
       );
@@ -195,6 +194,20 @@ void main() {
         tester.widget<FlowDayDetail>(find.byType(FlowDayDetail)).day.date,
         '2026-12-04',
       );
+      expect(
+        tester.widget<FlowWarningCard>(find.byType(FlowWarningCard)).day!.date,
+        '2026-12-04',
+      );
+      expect(
+        tester
+            .widget<FlowWarningCard>(find.byType(FlowWarningCard))
+            .assessment
+            .excess,
+        0,
+      );
+      await tester.ensureVisible(find.byType(FlowWarningCard));
+      await tester.pumpAndSettle();
+      await screenshot(tester, key, 'river-flow-warning-selected');
       await tester.ensureVisible(find.byType(FlowDayDetail));
       await tester.pumpAndSettle();
       await screenshot(tester, key, 'river-selected-day');

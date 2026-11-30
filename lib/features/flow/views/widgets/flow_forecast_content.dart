@@ -4,7 +4,7 @@ import '../../models/flow.dart';
 import 'flow_chart.dart';
 import 'flow_panels.dart';
 import 'flow_format.dart';
-import 'flow_water_level.dart';
+import 'flow_warning_card.dart';
 
 class FlowForecastContent extends StatefulWidget {
   const FlowForecastContent({
@@ -22,9 +22,31 @@ class FlowForecastContent extends StatefulWidget {
 
 class _FlowForecastContentState extends State<FlowForecastContent> {
   final chartKey = GlobalKey();
+  String? selectedDate;
+  @override
+  void initState() {
+    super.initState();
+    resetSelection();
+  }
+
+  @override
+  void didUpdateWidget(covariant FlowForecastContent old) {
+    super.didUpdateWidget(old);
+    if (old.data != widget.data) resetSelection();
+  }
+
+  void resetSelection() {
+    final days = widget.data.days,
+        peakDate = widget.data.summary?['peakDateUtc'];
+    selectedDate = days.isEmpty ? null : days.first.date;
+    if (days.any((d) => d.date == peakDate)) selectedDate = peakDate as String;
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = widget.data, onRefresh = widget.onRefresh;
+    final selectedDays = data.days.where((d) => d.date == selectedDate);
+    final day = selectedDays.isEmpty ? null : selectedDays.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,7 +82,11 @@ class _FlowForecastContentState extends State<FlowForecastContent> {
           ),
         ),
         const SizedBox(height: 16),
-        const FlowWaterLevelCard(),
+        FlowWarningCard(
+          pointName: data.name,
+          day: day,
+          reference: data.reference,
+        ),
         const SizedBox(height: 22),
         FlowPanel(
           key: chartKey,
@@ -84,6 +110,8 @@ class _FlowForecastContentState extends State<FlowForecastContent> {
                   days: data.days,
                   reference: data.reference,
                   peakDate: data.summary?['peakDateUtc'] as String?,
+                  selectedDate: selectedDate,
+                  onSelected: (day) => setState(() => selectedDate = day.date),
                 ),
             ],
           ),
