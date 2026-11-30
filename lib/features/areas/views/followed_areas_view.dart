@@ -81,7 +81,12 @@ class FollowedAreasView extends StatelessWidget {
             child: ListView(
               key: const ValueKey('followed-areas-scroll'),
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                24,
+                16,
+                32,
+              ).withBottomInsetOf(context),
               children: [
                 Text(
                   'Khu vực theo dõi',

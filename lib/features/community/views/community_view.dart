@@ -228,6 +228,7 @@ class CommunityView extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SliverBottomInset(),
               ],
             ),
           ),

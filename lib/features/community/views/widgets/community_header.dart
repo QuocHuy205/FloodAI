@@ -30,15 +30,9 @@ class CommunityHeader extends StatelessWidget {
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final selector = TextButton.icon(
+              final selector = OutlinedButton.icon(
                 key: const ValueKey('community-area'),
                 onPressed: onArea,
-                style: TextButton.styleFrom(
-                  backgroundColor: AppColors.background,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
                 icon: const Icon(AppIcons.locationOnOutlined, size: 20),
                 label: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -98,12 +92,6 @@ class CommunityHeader extends StatelessWidget {
                       selected: type == filter,
                       showCheckmark: false,
                       onSelected: (_) => onType(filter),
-                      selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.background,
-                      labelStyle: AppTypography.label.copyWith(
-                        color: type == filter ? Colors.white : AppColors.text,
-                      ),
-                      side: BorderSide.none,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 12,

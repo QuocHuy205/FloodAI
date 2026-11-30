@@ -72,7 +72,7 @@ class WeatherView extends StatelessWidget {
     child: ListenableBuilder(
       listenable: model,
       builder: (context, _) => Scaffold(
-        backgroundColor: AppColors.text,
+        backgroundColor: AppColors.weatherBackdrop,
         body: SafeArea(
           bottom: false,
           child: ColoredBox(
@@ -262,6 +262,7 @@ class WeatherView extends StatelessWidget {
                         ),
                       ),
                     ),
+                  const SliverBottomInset(),
                 ],
               ),
             ),

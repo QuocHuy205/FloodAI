@@ -152,10 +152,13 @@ class _FlowDetailViewState extends State<FlowDetailView> {
     button: true,
     label: label,
     child: Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      color: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(AppRadii.control)),
+        side: BorderSide(color: AppColors.controlBorder),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadii.control),
         onTap: choosing ? null : action,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -190,7 +193,12 @@ class _FlowDetailViewState extends State<FlowDetailView> {
           child: RefreshIndicator(
             onRefresh: model.refresh,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                8,
+                16,
+                28,
+              ).withBottomInsetOf(context),
               physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 selector(

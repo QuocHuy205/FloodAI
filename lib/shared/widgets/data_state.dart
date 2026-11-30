@@ -41,7 +41,7 @@ class DataState extends StatelessWidget {
                 style: onPhoto
                     ? FilledButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primary,
+                        foregroundColor: AppColors.weatherAction,
                       )
                     : null,
                 onPressed: action,
@@ -72,7 +72,7 @@ class InlineNotice extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: onPhoto
-            ? AppColors.text.withValues(alpha: .8)
+            ? AppColors.weatherBackdrop.withValues(alpha: .8)
             : AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),

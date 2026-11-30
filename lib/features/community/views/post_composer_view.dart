@@ -268,7 +268,12 @@ class _PostComposerViewState extends State<PostComposerView> {
           child: Form(
             key: form,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                32,
+              ).withBottomInsetOf(context),
               children: [
                 const Text(
                   'Chia sẻ tình hình bạn trực tiếp quan sát tại địa phương để mọi người tham khảo.',

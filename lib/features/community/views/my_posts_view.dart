@@ -33,7 +33,12 @@ class _MyPostsViewState extends State<MyPostsView> {
           onRefresh: model.refresh,
           child: ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              16,
+              16,
+              32,
+            ).withBottomInsetOf(context),
             itemCount: model.posts.length + 2,
             itemBuilder: (context, index) {
               if (index == 0) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../view_models/connection_view_model.dart';
 
@@ -24,7 +25,7 @@ class _ConnectionViewState extends State<ConnectionView> {
       body: AsyncBody(
         model: widget.model,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16).withBottomInsetOf(context),
           children: [
             SelectableText('Backend: ${widget.model.origin}'),
             const SizedBox(height: 16),

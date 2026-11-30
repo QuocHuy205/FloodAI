@@ -16,7 +16,7 @@ class AppSurface extends StatelessWidget {
     padding: padding,
     decoration: BoxDecoration(
       color: translucent
-          ? AppColors.text.withValues(alpha: .55)
+          ? AppColors.weatherBackdrop.withValues(alpha: .55)
           : AppColors.surface,
       border: Border.all(
         color: translucent
@@ -39,5 +39,22 @@ class AppContentWidth extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 768),
       child: child,
     ),
+  );
+}
+
+extension ScrollContentPadding on EdgeInsets {
+  // Scaffold.extendBody exposes the floating bar's footprint as bottom padding.
+  EdgeInsets withBottomInsetOf(BuildContext context) =>
+      copyWith(bottom: bottom + MediaQuery.paddingOf(context).bottom);
+}
+
+class SliverBottomInset extends StatelessWidget {
+  const SliverBottomInset({super.key, this.spacing = 0});
+
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+    child: SizedBox(height: spacing + MediaQuery.paddingOf(context).bottom),
   );
 }

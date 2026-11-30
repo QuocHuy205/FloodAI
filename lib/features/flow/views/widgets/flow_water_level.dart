@@ -69,8 +69,6 @@ class FlowWaterPriority extends StatelessWidget {
   final num? flowPeak;
   @override
   Widget build(BuildContext context) => FlowPanel(
-    gradient: true,
-    accent: data.color,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

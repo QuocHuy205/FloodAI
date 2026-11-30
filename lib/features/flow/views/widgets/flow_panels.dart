@@ -4,44 +4,15 @@ import '../../models/flow.dart';
 import 'flow_format.dart';
 
 class FlowPanel extends StatelessWidget {
-  const FlowPanel({
-    super.key,
-    required this.child,
-    this.gradient = false,
-    this.accent,
-  });
+  const FlowPanel({super.key, required this.child});
   final Widget child;
-  final bool gradient;
-  final Color? accent;
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: Colors.white,
-      gradient: gradient
-          ? LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: accent == null
-                  ? const [
-                      Color(0xFFE6F4FC),
-                      Color(0xFFF5FBFF),
-                      Color(0xFFE8F6F3),
-                    ]
-                  : [
-                      accent!.withValues(alpha: .13),
-                      accent!.withValues(alpha: .03),
-                    ],
-            )
-          : null,
-      borderRadius: BorderRadius.circular(24),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.text.withValues(alpha: .04),
-          blurRadius: 22,
-          offset: const Offset(0, 6),
-        ),
-      ],
+      color: AppColors.surface,
+      border: Border.all(color: AppColors.border),
+      borderRadius: BorderRadius.circular(AppRadii.surface),
     ),
     child: child,
   );
@@ -59,7 +30,6 @@ class FlowPriority extends StatelessWidget {
     final validDate = peak != null && flowDate(date) != 'Chưa có dữ liệu';
     final trend = flowPeriodTrend(summary?['trend'] as String?);
     return FlowPanel(
-      gradient: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -134,24 +104,25 @@ class FlowLoading extends StatelessWidget {
             child: Container(
               height: height,
               decoration: BoxDecoration(
-                color: const Color(0xFFE5EDF3),
-                borderRadius: BorderRadius.circular(24),
+                color: AppColors.surfaceSecondary,
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(AppRadii.surface),
               ),
               padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    height: 14,
-                    color: Colors.white.withValues(alpha: .6),
+                  const ColoredBox(
+                    color: AppColors.divider,
+                    child: SizedBox(height: 14),
                   ),
                   const SizedBox(height: 16),
-                  FractionallySizedBox(
+                  const FractionallySizedBox(
                     widthFactor: .65,
                     alignment: Alignment.centerLeft,
-                    child: Container(
-                      height: 22,
-                      color: Colors.white.withValues(alpha: .6),
+                    child: ColoredBox(
+                      color: AppColors.divider,
+                      child: SizedBox(height: 22),
                     ),
                   ),
                 ],

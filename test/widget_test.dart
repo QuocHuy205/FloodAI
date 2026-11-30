@@ -1,14 +1,20 @@
-import 'package:flood_ai/features/weather/repositories/weather_selection_store.dart';
-import 'package:flood_ai/shared/widgets/app_bottom_navigation.dart';
+import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
+
 import 'package:flood_ai/app/app.dart';
 import 'package:flood_ai/app/app_dependencies.dart';
 import 'package:flood_ai/core/config/app_config.dart';
 import 'package:flood_ai/core/network/api_client.dart';
+import 'package:flood_ai/features/community/views/community_view.dart';
+import 'package:flood_ai/features/weather/repositories/weather_selection_store.dart';
+import 'package:flood_ai/shared/widgets/app_bottom_navigation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
 import 'support/fixtures.dart';
+import 'support/flow_fixtures.dart';
 
 void main() {
   testWidgets(
@@ -54,4 +60,106 @@ void main() {
       dependencies.dispose();
     },
   );
+
+  testWidgets('all five tabs keep their routes, scroll and loaded data', (
+    tester,
+  ) async {
+    final calls = <String, int>{};
+    final locations = Completer<http.Response>();
+    final dependencies = AppDependencies(
+      ApiClient(
+        AppConfig('http://localhost:5289'),
+        transport: MockClient((request) async {
+          final path = request.url.path;
+          calls.update(path, (count) => count + 1, ifAbsent: () => 1);
+          if (path == '/api/v1/areas') {
+            return jsonReply(
+              jsonEncode([for (var id = 1; id <= 30; id++) areaJson(id)]),
+              200,
+            );
+          }
+          if (path == '/api/v1/forecast-locations') return locations.future;
+          return flowTransport(request);
+        }),
+      ),
+      locationStore: MemoryWeatherSelectionStore(),
+      store: MemoryTokenStore(),
+    );
+    addTearDown(dependencies.dispose);
+    await dependencies.session.restore();
+    await tester.pumpWidget(FloodAiApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    Finder tab(int index) => find.byKey(ValueKey('tab-$index'));
+    int selected() => tester
+        .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
+        .selectedIndex;
+    Future<void> select(int index) async {
+      await tester.tap(tab(index));
+      await tester.pumpAndSettle();
+      expect(selected(), index);
+    }
+
+    expect(selected(), 0);
+    await tester.tap(find.text('Chọn khu vực xem thời tiết'));
+    await tester.pumpAndSettle();
+    final areaList = find.byType(Scrollable).first;
+    const surface = ValueKey('bottom-navigation-surface');
+    final bar = tester.getRect(find.byKey(surface));
+    expect(tester.getRect(areaList).bottom, greaterThan(bar.bottom));
+
+    await tester.drag(areaList, const Offset(0, -650));
+    await tester.pumpAndSettle();
+    final position = tester.state<ScrollableState>(areaList).position;
+    final before = position.pixels;
+    expect(before, greaterThan(0));
+    position.jumpTo(position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.text('Khu vực 30')).bottom, lessThan(bar.top));
+    position.jumpTo(before);
+    await tester.pumpAndSettle();
+
+    await select(1);
+    expect(find.text('Khám phá khu vực'), findsOneWidget);
+    await select(2);
+    expect(find.byType(CommunityView), findsOneWidget);
+    await tester.tap(tab(3));
+    await tester.pump();
+    expect(selected(), 3);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    locations.complete(flowReply([flowLocationJson()]));
+    await tester.pumpAndSettle();
+    expect(find.text('Nông Sơn'), findsOneWidget);
+    final firstVisitCalls = Map<String, int>.of(calls);
+    expect(firstVisitCalls['/api/v1/forecast-locations'], 1);
+    await select(4);
+    expect(find.text('Đăng nhập FloodAI'), findsOneWidget);
+
+    for (final index in [1, 3, 2, 4, 0]) {
+      await tester.tap(tab(index));
+      await tester.pump(const Duration(milliseconds: 30));
+      expect(selected(), index);
+      expect(
+        tester.widget<IndexedStack>(find.byType(IndexedStack)).index,
+        index,
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Chọn khu vực'), findsOneWidget);
+    expect(tester.state<ScrollableState>(areaList).position.pixels, before);
+    expect(calls, firstVisitCalls);
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    await tester.tap(tab(4));
+    await tester.pump();
+    expect(
+      tester.getCenter(find.byKey(const ValueKey('bottom-navigation-pill'))).dx,
+      closeTo(tester.getCenter(tab(4)).dx, .01),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

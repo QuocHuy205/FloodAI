@@ -53,7 +53,7 @@ class _PostPhotoState extends State<PostPhoto> {
   }
 
   Widget failure() => Container(
-    color: AppColors.background,
+    color: AppColors.surfaceSecondary,
     child: DataState(
       title: 'Chưa tải được ảnh',
       message: 'Nội dung bài viết vẫn có thể đọc.',

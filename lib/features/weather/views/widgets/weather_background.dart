@@ -239,7 +239,9 @@ class _WeatherBackgroundState extends State<WeatherBackground>
     return Stack(
       key: _surface,
       children: [
-        const Positioned.fill(child: ColoredBox(color: AppColors.text)),
+        const Positioned.fill(
+          child: ColoredBox(color: AppColors.weatherBackdrop),
+        ),
         Positioned.fill(
           child: ExcludeSemantics(
             child: SkyWeatherMotion(
@@ -299,7 +301,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
                 colors: [
                   Colors.black.withValues(alpha: media.isNight ? .20 : .38),
                   Colors.black.withValues(alpha: media.isNight ? .24 : .36),
-                  AppColors.text.withValues(alpha: .62),
+                  AppColors.weatherBackdrop.withValues(alpha: .62),
                 ],
                 stops: const [0, .55, 1],
               ),

@@ -64,7 +64,12 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
                 await Future.wait([vm.initialize(), follows.refresh()]);
               },
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+                padding: const EdgeInsets.fromLTRB(
+                  16,
+                  24,
+                  16,
+                  32,
+                ).withBottomInsetOf(context),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   Text(

@@ -1,7 +1,9 @@
 import 'dart:async';
 import '../../features/weather/view_models/weather_location_view_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/navigation/leave_guard.dart';
+import '../../core/theme/app_theme.dart';
 import '../app_dependencies.dart';
 import '../../features/areas/models/area.dart';
 import '../../features/areas/views/area_overview_view.dart';
@@ -32,11 +34,25 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
-  int tab = 0;
+  final _selectedTab = ValueNotifier(0);
+  int get tab => _selectedTab.value;
   int _areaPostVersion = 0;
   LeaveGuard? _confirmLeave;
   bool _composing = false;
+  late bool _platformReduceMotion = WidgetsBinding
+      .instance
+      .platformDispatcher
+      .accessibilityFeatures
+      .reduceMotion;
   final navigators = List.generate(5, (_) => GlobalKey<NavigatorState>());
+  late final _tabNavigators = [
+    for (var i = 0; i < navigators.length; i++)
+      Navigator(
+        key: navigators[i],
+        onGenerateRoute: (_) =>
+            MaterialPageRoute<void>(builder: (_) => root(i)),
+      ),
+  ];
   late final weather = WeatherViewModel(widget.dependencies.weather);
   late final weatherLocation = WeatherLocationViewModel(
     weather,
@@ -60,6 +76,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
+  @override
+  void didChangeAccessibilityFeatures() {
+    final reduceMotion = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .accessibilityFeatures
+        .reduceMotion;
+    if (_platformReduceMotion != reduceMotion) {
+      setState(() => _platformReduceMotion = reduceMotion);
+    }
+  }
+
   late final auth = AuthViewModel(
     widget.dependencies.auth,
     widget.dependencies.session,
@@ -79,6 +107,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _selectedTab.dispose();
     weatherLocation.dispose();
     weather.dispose();
     followed.dispose();
@@ -93,9 +122,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Future<void> selectTab(int next) async {
     if (next == tab) return;
     if (_confirmLeave != null && !await _confirmLeave!()) return;
-    if (mounted) setState(() => tab = next);
-    if (mounted && next == 3 && !hydrology.initialized) {
-      await hydrology.initialize();
+    if (!mounted) return;
+    _selectedTab.value = next;
+    if (next == 3 && !hydrology.initialized) {
+      unawaited(hydrology.initialize());
     }
   }
 
@@ -111,7 +141,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (_composing) return;
     final session = widget.dependencies.session;
     if (session.user == null) {
-      setState(() => tab = 4);
+      _selectedTab.value = 4;
       return;
     }
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -142,7 +172,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final version = ++_areaPostVersion;
     navigators[2].currentState!.popUntil((route) => route.isFirst);
     community.select(area.id, name: area.name, area: area);
-    setState(() => tab = 2);
+    _selectedTab.value = 2;
     navigators[2].currentState!
         .push(
           MaterialPageRoute<void>(
@@ -158,7 +188,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         )
         .then((_) {
           if (mounted && version == _areaPostVersion && tab == 2) {
-            setState(() => tab = 1);
+            _selectedTab.value = 1;
           }
         });
   }
@@ -171,18 +201,18 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           weather: widget.dependencies.weather,
           community: widget.dependencies.community,
           followed: followed,
-          onSignIn: () => setState(() => tab = 4),
+          onSignIn: () => _selectedTab.value = 4,
           onPost: (id) => openAreaPost(area, id),
           onWeather: (selected) {
             navigators[0].currentState?.popUntil((route) => route.isFirst);
             weatherLocation.selectManual(selected);
-            setState(() => tab = 0);
+            _selectedTab.value = 0;
           },
           onCommunity: (selected) {
             ++_areaPostVersion;
             navigators[2].currentState?.popUntil((route) => route.isFirst);
             community.select(selected.id, name: selected.name, area: selected);
-            setState(() => tab = 2);
+            _selectedTab.value = 2;
           },
         ),
       ),
@@ -198,7 +228,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     1 => FollowedAreasView(
       model: followed,
       repository: widget.dependencies.areas,
-      onSignIn: () => setState(() => tab = 4),
+      onSignIn: () => _selectedTab.value = 4,
       onOpenArea: openArea,
     ),
     2 => CommunityView(
@@ -232,29 +262,36 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     ),
   };
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: IndexedStack(
-      index: tab,
-      children: [
-        for (var i = 0; i < 5; i++)
-          NavigatorPopHandler<Object?>(
-            enabled: tab == i,
-            onPopWithResult: (result) =>
-                navigators[i].currentState!.pop(result),
-            child: TickerMode(
-              enabled: tab == i,
-              child: Navigator(
-                key: navigators[i],
-                onGenerateRoute: (_) =>
-                    MaterialPageRoute<void>(builder: (_) => root(i)),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: AppSystemUi.light,
+    child: Scaffold(
+      extendBody: true,
+      body: ValueListenableBuilder<int>(
+        valueListenable: _selectedTab,
+        builder: (context, selected, _) => IndexedStack(
+          index: selected,
+          children: [
+            for (var i = 0; i < navigators.length; i++)
+              NavigatorPopHandler<Object?>(
+                enabled: selected == i,
+                onPopWithResult: (result) =>
+                    navigators[i].currentState!.pop(result),
+                child: TickerMode(
+                  enabled: selected == i,
+                  child: _tabNavigators[i],
+                ),
               ),
-            ),
-          ),
-      ],
-    ),
-    bottomNavigationBar: AppBottomNavigation(
-      selectedIndex: tab,
-      onSelected: selectTab,
+          ],
+        ),
+      ),
+      bottomNavigationBar: ValueListenableBuilder<int>(
+        valueListenable: _selectedTab,
+        builder: (context, selected, _) => AppBottomNavigation(
+          selectedIndex: selected,
+          onSelected: selectTab,
+          reduceMotion: _platformReduceMotion,
+        ),
+      ),
     ),
   );
 }

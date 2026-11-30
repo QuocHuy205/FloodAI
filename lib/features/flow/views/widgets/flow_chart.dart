@@ -241,7 +241,7 @@ class _FlowChartState extends State<FlowChart> {
             margin: const EdgeInsets.only(top: 16),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: AppColors.surfaceSecondary,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -371,23 +371,28 @@ class FlowLevelBar extends StatelessWidget {
                   right: 0,
                   top: 9,
                   height: 10,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      gradient: const LinearGradient(
-                        colors: [
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final color in const [
                           Color(0xFF2296CF),
                           Color(0xFFDFC558),
                           Color(0xFFE99953),
                           Color(0xFFD65E80),
-                        ],
-                      ),
+                        ])
+                          Expanded(child: ColoredBox(color: color)),
+                      ],
                     ),
                   ),
                 ),
                 if (at != null)
                   Positioned(
-                    left: at.clamp(0.0, 1.0) * (c.maxWidth - 14),
+                    left: (at * c.maxWidth - 7).clamp(
+                      0.0,
+                      math.max(0.0, c.maxWidth - 14),
+                    ),
                     top: 3,
                     child: Container(
                       width: 14,
@@ -417,6 +422,8 @@ class FlowLevelBar extends StatelessWidget {
 }
 
 class _FlowPainter extends CustomPainter {
+  static const _dischargeColor = Color(0xFF0369A1);
+
   _FlowPainter(
     this.days,
     this.ceiling,
@@ -468,7 +475,7 @@ class _FlowPainter extends CustomPainter {
     }
 
     final grid = Paint()
-      ..color = AppColors.border.withValues(alpha: .65)
+      ..color = AppColors.divider
       ..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
       final value = ceiling * i / 3, dy = y(value);
@@ -517,20 +524,12 @@ class _FlowPainter extends CustomPainter {
           ..lineTo(x(segment.last), top + height)
           ..lineTo(x(segment.first), top + height)
           ..close();
-        canvas.drawPath(
-          area,
-          Paint()
-            ..shader = const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x382A9BCC), Color(0x032A9BCC)],
-            ).createShader(Rect.fromLTWH(left, top, right - left, height)),
-        );
+        canvas.drawPath(area, Paint()..color = const Color(0x142A9BCC));
       }
       canvas.drawPath(
         path,
         Paint()
-          ..color = AppColors.primary
+          ..color = _dischargeColor
           ..strokeWidth = 2.5
           ..style = PaintingStyle.stroke,
       );
@@ -543,14 +542,14 @@ class _FlowPainter extends CustomPainter {
           canvas.drawLine(
             Offset(at.dx, top),
             Offset(at.dx, top + height),
-            Paint()..color = AppColors.primary.withValues(alpha: .22),
+            Paint()..color = _dischargeColor.withValues(alpha: .22),
           );
           canvas.drawCircle(at, 8, Paint()..color = Colors.white);
           canvas.drawCircle(
             at,
             8,
             Paint()
-              ..color = AppColors.primary
+              ..color = _dischargeColor
               ..style = PaintingStyle.stroke
               ..strokeWidth = 1.5,
           );

@@ -60,7 +60,7 @@ class _AreasViewState extends State<AreasView> {
           appBar: AppBar(title: Text(area.name)),
           body: AppContentWidth(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).withBottomInsetOf(context),
               children: [
                 AppSurface(
                   child: Column(
@@ -110,7 +110,7 @@ class _AreasViewState extends State<AreasView> {
               decoration: BoxDecoration(
                 color: current
                     ? AppColors.primaryContainer
-                    : AppColors.background,
+                    : AppColors.surfaceSecondary,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -306,7 +306,7 @@ class _AreasViewState extends State<AreasView> {
                   ),
                 ),
               ),
-            const SliverToBoxAdapter(child: SizedBox(height: 32)),
+            const SliverBottomInset(spacing: 32),
           ],
         ),
       ),
