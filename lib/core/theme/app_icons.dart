@@ -1,4 +1,5 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 // Material Symbols Outlined, Google (Apache 2.0), bundled for offline UI.
 abstract final class AppIcons {
@@ -8,8 +9,12 @@ abstract final class AppIcons {
   static const refresh = IconData(0xe5d5, fontFamily: 'FloodSymbols');
   static const addPhotoAlternate = IconData(0xe43e, fontFamily: 'FloodSymbols');
   static const editSquare = IconData(0xf88d, fontFamily: 'FloodSymbols');
-  static const addLocation = IconData(0xef3a, fontFamily: 'FloodSymbols');
-  static const moreVert = IconData(0xe5d4, fontFamily: 'FloodSymbols');
+  static const addLocation = kIsWeb
+      ? Icons.add_location_alt_outlined
+      : IconData(0xef3a, fontFamily: 'FloodSymbols');
+  static const moreVert = kIsWeb
+      ? Icons.more_vert_rounded
+      : IconData(0xe5d4, fontFamily: 'FloodSymbols');
   static const wbSunnyOutlined = IconData(0xe430, fontFamily: 'FloodSymbols');
   static const nightsStayOutlined = IconData(
     0xf174,
@@ -36,12 +41,20 @@ abstract final class AppIcons {
     fontFamily: 'FloodSymbols',
   );
   static const expandMore = IconData(0xe5cf, fontFamily: 'FloodSymbols');
-  static const bookmarksOutlined = IconData(0xe98b, fontFamily: 'FloodSymbols');
-  static const forumOutlined = IconData(0xe8af, fontFamily: 'FloodSymbols');
-  static const waterOutlined = IconData(0xf084, fontFamily: 'FloodSymbols');
+  static const bookmarksOutlined = kIsWeb
+      ? Icons.bookmarks_outlined
+      : IconData(0xe98b, fontFamily: 'FloodSymbols');
+  static const forumOutlined = kIsWeb
+      ? Icons.forum_outlined
+      : IconData(0xe8af, fontFamily: 'FloodSymbols');
+  static const waterOutlined = kIsWeb
+      ? Icons.water_outlined
+      : IconData(0xf084, fontFamily: 'FloodSymbols');
   static const personOutline = IconData(0xf0d3, fontFamily: 'FloodSymbols');
   static const check = IconData(0xe668, fontFamily: 'FloodSymbols');
-  static const chevronRight = IconData(0xe5cc, fontFamily: 'FloodSymbols');
+  static const chevronRight = kIsWeb
+      ? Icons.chevron_right_rounded
+      : IconData(0xe5cc, fontFamily: 'FloodSymbols');
   static const search = IconData(0xef7a, fontFamily: 'FloodSymbols');
   static const close = IconData(0xe5cd, fontFamily: 'FloodSymbols');
   static const wifiOffOutlined = IconData(0xe648, fontFamily: 'FloodSymbols');

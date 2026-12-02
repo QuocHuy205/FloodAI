@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 enum LocationIssue {
@@ -37,22 +38,28 @@ class GeolocatorLocationSource implements DeviceLocationSource {
           'Dịch vụ vị trí đang tắt. Bật vị trí hoặc chọn địa phương thủ công.',
         );
       }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied && requestPermission) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.deniedForever) {
-        throw const LocationFailure(
-          LocationIssue.deniedForever,
-          'Quyền vị trí đã bị từ chối. Bạn có thể cấp lại trong cài đặt ứng dụng.',
-        );
-      }
-      if (permission != LocationPermission.whileInUse &&
-          permission != LocationPermission.always) {
-        throw const LocationFailure(
-          LocationIssue.denied,
-          'Chưa có quyền vị trí. Bạn vẫn có thể chọn địa phương thủ công.',
-        );
+      // A browser asks on getCurrentPosition. Passive restore and resume must
+      // check the grant without triggering a browser prompt.
+      if (!kIsWeb || !requestPermission) {
+        var permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied && requestPermission) {
+          permission = await Geolocator.requestPermission();
+        }
+        if (permission == LocationPermission.deniedForever) {
+          throw const LocationFailure(
+            LocationIssue.deniedForever,
+            kIsWeb
+                ? 'Hãy cho phép vị trí trong cài đặt trang của trình duyệt.'
+                : 'Quyền vị trí đã bị từ chối. Bạn có thể cấp lại trong cài đặt ứng dụng.',
+          );
+        }
+        if (permission != LocationPermission.whileInUse &&
+            permission != LocationPermission.always) {
+          throw const LocationFailure(
+            LocationIssue.denied,
+            'Chưa có quyền vị trí. Bạn vẫn có thể chọn địa phương thủ công.',
+          );
+        }
       }
       final point = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
@@ -75,6 +82,13 @@ class GeolocatorLocationSource implements DeviceLocationSource {
       return DevicePosition(point.latitude, point.longitude, point.accuracy);
     } on LocationFailure {
       rethrow;
+    } on PermissionDeniedException {
+      throw const LocationFailure(
+        LocationIssue.denied,
+        kIsWeb
+            ? 'Trình duyệt chưa cấp quyền vị trí. Hãy kiểm tra quyền của trang hoặc chọn địa phương thủ công.'
+            : 'Chưa có quyền vị trí. Bạn vẫn có thể chọn địa phương thủ công.',
+      );
     } on TimeoutException {
       throw const LocationFailure(
         LocationIssue.timeout,
@@ -83,7 +97,9 @@ class GeolocatorLocationSource implements DeviceLocationSource {
     } catch (_) {
       throw const LocationFailure(
         LocationIssue.unavailable,
-        'Không lấy được vị trí trên thiết bị này. Bạn có thể chọn địa phương thủ công.',
+        kIsWeb
+            ? 'Không lấy được vị trí. Vị trí trên Web cần trình duyệt hỗ trợ và trang HTTPS hoặc localhost. Bạn vẫn có thể chọn thủ công.'
+            : 'Không lấy được vị trí trên thiết bị này. Bạn có thể chọn địa phương thủ công.',
       );
     }
   }

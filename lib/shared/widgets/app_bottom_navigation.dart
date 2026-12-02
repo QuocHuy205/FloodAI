@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -26,6 +27,17 @@ class AppBottomNavigation extends StatelessWidget {
     (AppIcons.waterOutlined, 'Sông ngòi'),
     (AppIcons.personOutline, 'Cá nhân'),
   ];
+
+  static const _webIcons = [
+    Icons.wb_cloudy_outlined,
+    Icons.bookmarks_outlined,
+    Icons.forum_outlined,
+    Icons.water,
+    Icons.person_outline_rounded,
+  ];
+
+  static IconData destinationIcon(int index) =>
+      kIsWeb ? _webIcons[index] : destinations[index].$1;
 
   static const _barHeight = 72.0;
   static const _pillHeight = 30.0;
@@ -207,7 +219,7 @@ class _Destination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, label) = AppBottomNavigation.destinations[index];
+    final label = AppBottomNavigation.destinations[index].$2;
     final selection = selected ? 1.0 : 0.0;
     return MergeSemantics(
       child: Semantics(
@@ -249,7 +261,11 @@ class _Destination extends StatelessWidget {
                         child: Center(
                           child: Transform.scale(
                             scale: 1 + .08 * value,
-                            child: Icon(icon, size: 22, color: color),
+                            child: Icon(
+                              AppBottomNavigation.destinationIcon(index),
+                              size: 22,
+                              color: color,
+                            ),
                           ),
                         ),
                       ),

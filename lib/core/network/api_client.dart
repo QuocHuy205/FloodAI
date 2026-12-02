@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../config/app_config.dart';
@@ -57,7 +58,9 @@ class ApiClient {
     } on http.ClientException {
       throw const ApiException(
         ApiErrorKind.network,
-        'Không kết nối được backend. Kiểm tra mạng và địa chỉ API.',
+        kIsWeb
+            ? 'Trình duyệt không kết nối được API. Hãy thử lại. Nếu lỗi tiếp diễn, kiểm tra HTTPS và quyền truy cập từ địa chỉ Web này (CORS).'
+            : 'Không kết nối được backend. Kiểm tra mạng và địa chỉ API.',
       );
     }
   }
