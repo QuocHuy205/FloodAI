@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/navigation/leave_guard.dart';
 import '../../../core/session/session_controller.dart';
@@ -5,6 +6,7 @@ import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
+import '../../../shared/widgets/fluid_web.dart';
 import '../../areas/repositories/areas_repository.dart';
 import '../repositories/community_repository.dart';
 import '../view_models/post_details_view_model.dart';
@@ -156,7 +158,8 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     }
     final owner = widget.session.user!.id,
         generation = widget.session.generation;
-    final sent = await showDialog<bool>(
+    final dialog = kIsWeb ? showFluidDialog<bool> : showDialog<bool>;
+    final sent = await dialog(
       context: context,
       useRootNavigator: false,
       barrierDismissible: false,

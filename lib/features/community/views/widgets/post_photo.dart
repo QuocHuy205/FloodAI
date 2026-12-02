@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -82,7 +83,7 @@ class _PostPhotoState extends State<PostPhoto> {
         ),
       ),
     );
-    final rendered = widget.thumbnail
+    final rendered = widget.thumbnail && !kIsWeb
         ? AspectRatio(aspectRatio: 16 / 9, child: image)
         : image;
     if (widget.onOpen == null) return rendered;
@@ -108,16 +109,29 @@ class _PostPhotoState extends State<PostPhoto> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model,
-    builder: (context, _) => ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: model.error != null
+    builder: (context, _) {
+      final photo = model.error != null
           ? failure()
           : model.bytes == null
-          ? const AspectRatio(
-              aspectRatio: 16 / 9,
-              child: Center(child: CircularProgressIndicator()),
-            )
-          : picture(),
-    ),
+          ? kIsWeb && widget.thumbnail
+                ? const SkeletonBlock(height: 160)
+                : const AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+          : picture();
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: kIsWeb && widget.thumbnail
+            ? LayoutBuilder(
+                builder: (_, constraints) => SizedBox(
+                  width: double.infinity,
+                  height: (constraints.maxWidth * .3).clamp(124.0, 320.0),
+                  child: photo,
+                ),
+              )
+            : photo,
+      );
+    },
   );
 }
