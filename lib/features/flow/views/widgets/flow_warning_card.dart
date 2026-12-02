@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -20,10 +21,12 @@ class FlowWarningCard extends StatelessWidget {
     required this.pointName,
     required this.day,
     required this.reference,
+    this.initiallyExpanded = false,
   });
   final String pointName;
   final FlowDay? day;
   final FlowReference? reference;
+  final bool initiallyExpanded;
   FlowWarningAssessment get assessment =>
       FlowWarningAssessment.assess(day?.discharge, reference);
   @override
@@ -42,7 +45,7 @@ class FlowWarningCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Mức cảnh báo lưu lượng của app',
+              kIsWeb ? 'Tín hiệu tham chiếu' : 'Mức cảnh báo lưu lượng của app',
               style: AppTypography.title,
             ),
             const SizedBox(height: 8),
@@ -81,7 +84,7 @@ class FlowWarningCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (day?.discharge != null)
+            if (!kIsWeb && day?.discharge != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Text(
@@ -126,6 +129,7 @@ class FlowWarningCard extends StatelessWidget {
                 ),
               ),
             ExpansionTile(
+              initiallyExpanded: initiallyExpanded,
               tilePadding: EdgeInsets.zero,
               title: const Text('Hiểu cách tính', style: AppTypography.label),
               children: [

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/fluid_web_theme.dart';
+import '../../../../shared/widgets/horizontal_scroll.dart';
 import '../../models/flow.dart';
 import 'flow_format.dart';
 import 'flow_day_detail.dart';
@@ -28,7 +31,16 @@ class FlowChart extends StatefulWidget {
   State<FlowChart> createState() => _FlowChartState();
 }
 
-class _FlowChartState extends State<FlowChart> {
+class _FlowChartState extends State<FlowChart>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController? _reveal = kIsWeb
+      ? AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 520),
+        )
+      : null;
+  bool? _reduceMotion;
+  final _hovered = ValueNotifier<int?>(null);
   int selected = 0;
   bool explaining = false, comparing = false;
   final explanationKey = GlobalKey();
@@ -45,6 +57,7 @@ class _FlowChartState extends State<FlowChart> {
   }
 
   void select(int index) {
+    if (kIsWeb && index == selected) return;
     setState(() => selected = index);
     widget.onSelected?.call(widget.days[index]);
     revealSelection();
@@ -57,10 +70,41 @@ class _FlowChartState extends State<FlowChart> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!kIsWeb) return;
+    final reduce = FluidLayout.reducedMotion(context);
+    if (reduce == _reduceMotion) return;
+    final first = _reduceMotion == null;
+    _reduceMotion = reduce;
+    if (reduce) {
+      _reveal!.value = 1;
+    } else if (first) {
+      _reveal!.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _hovered.dispose();
+    _reveal?.dispose();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(covariant FlowChart old) {
     super.didUpdateWidget(old);
-    if (old.days != widget.days || old.reference != widget.reference) {
+    final changed = kIsWeb
+        ? !_sameSeries(old.days, widget.days)
+        : old.days != widget.days || old.reference != widget.reference;
+    if (changed) {
       reset();
+      if (_hovered.value != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _hovered.value = null;
+        });
+      }
+      if (_reduceMotion == false) _reveal?.forward(from: 0);
     } else if (old.selectedDate != widget.selectedDate) {
       final index = widget.days.indexWhere(
         (d) => d.date == widget.selectedDate,
@@ -70,6 +114,18 @@ class _FlowChartState extends State<FlowChart> {
         revealSelection();
       }
     }
+  }
+
+  bool _sameSeries(List<FlowDay> before, List<FlowDay> after) {
+    if (identical(before, after)) return true;
+    if (before.length != after.length) return false;
+    for (var i = 0; i < before.length; i++) {
+      if (before[i].date != after[i].date ||
+          before[i].discharge != after[i].discharge) {
+        return false;
+      }
+    }
+    return true;
   }
 
   void reset() {
@@ -112,64 +168,107 @@ class _FlowChartState extends State<FlowChart> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Chạm một ngày để xem chi tiết',
-          style: TextStyle(fontSize: 12, color: AppColors.secondaryText),
-        ),
-        const SizedBox(height: 14),
+        if (!kIsWeb) ...[
+          const Text(
+            'Chạm một ngày để xem chi tiết',
+            style: TextStyle(fontSize: 12, color: AppColors.secondaryText),
+          ),
+          const SizedBox(height: 14),
+        ],
         LayoutBuilder(
           builder: (context, constraints) {
             final width = math.max(
               constraints.maxWidth,
               math.max(300.0, days.length * 34.0 + 76),
             );
-            return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
+            final epochs = days
+                .map(
+                  (d) => DateTime.parse(
+                    '${d.date}T00:00:00Z',
+                  ).millisecondsSinceEpoch,
+                )
+                .toList();
+            final span = epochs.last - epochs.first;
+            double plotX(int i) => span == 0
+                ? (width + 36) / 2
+                : 56 + (width - 76) * (epochs[i] - epochs.first) / span;
+            int nearest(double x) {
+              var index = 0;
+              for (var i = 1; i < days.length; i++) {
+                if ((plotX(i) - x).abs() < (plotX(index) - x).abs()) index = i;
+              }
+              return index;
+            }
+
+            return AppHorizontalScroll(
+              scrollKey: kIsWeb ? const PageStorageKey('web-flow-plot') : null,
               child: SizedBox(
                 width: width,
-                child: GestureDetector(
-                  key: const ValueKey('flow-interactive-plot'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (event) {
-                    final start = DateTime.parse(
-                      '${days.first.date}T00:00:00Z',
-                    );
-                    final span = DateTime.parse(
-                      '${days.last.date}T00:00:00Z',
-                    ).difference(start).inDays;
-                    final target =
-                        ((event.localPosition.dx - 56) / (width - 76)).clamp(
-                          0.0,
-                          1.0,
-                        ) *
-                        span;
-                    var i = 0;
-                    for (var n = 1; n < days.length; n++) {
-                      final d = DateTime.parse(
-                        '${days[n].date}T00:00:00Z',
-                      ).difference(start).inDays;
-                      final c = DateTime.parse(
-                        '${days[i].date}T00:00:00Z',
-                      ).difference(start).inDays;
-                      if ((d - target).abs() < (c - target).abs()) i = n;
-                    }
-                    select(i);
-                  },
-                  child: Semantics(
-                    label:
-                        'Biểu đồ lượng nước theo ngày. Chọn ngày bằng các nút bên dưới.',
-                    image: true,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 256,
-                      child: CustomPaint(
-                        painter: _FlowPainter(
-                          days,
-                          ceiling,
-                          selected,
-                          thresholds,
-                          peak,
-                          Directionality.of(context),
+                child: MouseRegion(
+                  cursor: kIsWeb
+                      ? SystemMouseCursors.precise
+                      : MouseCursor.defer,
+                  onHover: kIsWeb
+                      ? (event) =>
+                            _hovered.value = nearest(event.localPosition.dx)
+                      : null,
+                  onExit: kIsWeb ? (_) => _hovered.value = null : null,
+                  child: GestureDetector(
+                    key: const ValueKey('flow-interactive-plot'),
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (event) =>
+                        select(nearest(event.localPosition.dx)),
+                    child: Semantics(
+                      label:
+                          'Biểu đồ lượng nước theo ngày. Chọn ngày bằng các nút bên dưới.',
+                      image: true,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: kIsWeb && constraints.maxWidth >= 720
+                            ? 290
+                            : 256,
+                        child: ValueListenableBuilder(
+                          valueListenable: _hovered,
+                          builder: (context, index, _) {
+                            final hovered = index != null && index < days.length
+                                ? index
+                                : null;
+                            return Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                RepaintBoundary(
+                                  child: CustomPaint(
+                                    painter: _FlowPainter(
+                                      days,
+                                      ceiling,
+                                      selected,
+                                      thresholds,
+                                      peak,
+                                      Directionality.of(context),
+                                      _reveal,
+                                      hovered,
+                                    ),
+                                  ),
+                                ),
+                                if (hovered != null)
+                                  Positioned(
+                                    top: 27,
+                                    left: (plotX(hovered) + 12).clamp(
+                                      0.0,
+                                      width - 172,
+                                    ),
+                                    width: 160,
+                                    child: IgnorePointer(
+                                      child: ExcludeSemantics(
+                                        child: FluidChartTooltip(
+                                          day: days[hovered],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -199,6 +298,7 @@ class _FlowChartState extends State<FlowChart> {
         FlowLevelBar(day: day, reference: widget.reference),
         const SizedBox(height: 14),
         SingleChildScrollView(
+          key: kIsWeb ? const PageStorageKey('web-flow-date-chips') : null,
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
@@ -217,7 +317,21 @@ class _FlowChartState extends State<FlowChart> {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    label: Text(flowDate(days[i].date)),
+                    shape: kIsWeb ? const StadiumBorder() : null,
+                    side: kIsWeb
+                        ? BorderSide(
+                            color: selected == i
+                                ? FluidColors.active
+                                : FluidColors.border,
+                          )
+                        : null,
+                    selectedColor: kIsWeb ? FluidColors.soft : null,
+                    label: Text(
+                      flowDate(days[i].date),
+                      semanticsLabel: kIsWeb
+                          ? '${flowDate(days[i].date, weekday: true)}, ${days[i].discharge == null ? 'chưa có dữ liệu' : '${flowNumber(days[i].discharge)} mét khối mỗi giây'}'
+                          : null,
+                    ),
                     selected: selected == i,
                     onSelected: (_) => select(i),
                     tooltip:
@@ -227,14 +341,16 @@ class _FlowChartState extends State<FlowChart> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
-        const Divider(height: 1),
-        const SizedBox(height: 20),
-        FlowDayDetail(
-          day: day,
-          peak: day.discharge == peak,
-          onExplain: explain,
-        ),
+        if (!kIsWeb) ...[
+          const SizedBox(height: 20),
+          const Divider(height: 1),
+          const SizedBox(height: 20),
+          FlowDayDetail(
+            day: day,
+            peak: day.discharge == peak,
+            onExplain: explain,
+          ),
+        ],
         if (explaining)
           Container(
             key: explanationKey,
@@ -328,10 +444,39 @@ class _FlowChartState extends State<FlowChart> {
   }
 }
 
+class FluidChartTooltip extends StatelessWidget {
+  const FluidChartTooltip({super.key, required this.day});
+  final FlowDay day;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = day.discharge;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: FluidColors.text,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Text(
+          '${flowDate(day.date)} · ${value == null ? 'Chưa có dữ liệu' : '${flowNumber(value)} m³/s'}',
+          style: const TextStyle(color: Colors.white, fontSize: 12),
+        ),
+      ),
+    );
+  }
+}
+
 class FlowLevelBar extends StatelessWidget {
   const FlowLevelBar({super.key, required this.day, this.reference});
   final FlowDay day;
   final FlowReference? reference;
+  static const _bandColors = [
+    Color(0xFF2296CF),
+    Color(0xFFDFC558),
+    Color(0xFFE99953),
+    Color(0xFFD65E80),
+  ];
   double? get position {
     final r = reference?.values;
     if (flowLevel(day) == null || day.discharge == null || r?.length != 3) {
@@ -376,19 +521,18 @@ class FlowLevelBar extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final color in const [
-                          Color(0xFF2296CF),
-                          Color(0xFFDFC558),
-                          Color(0xFFE99953),
-                          Color(0xFFD65E80),
-                        ])
+                        for (final color in _bandColors)
                           Expanded(child: ColoredBox(color: color)),
                       ],
                     ),
                   ),
                 ),
                 if (at != null)
-                  Positioned(
+                  AnimatedPositioned(
+                    duration: !kIsWeb || FluidLayout.reducedMotion(context)
+                        ? Duration.zero
+                        : FluidLayout.controlMotion,
+                    curve: Curves.easeOutCubic,
                     left: (at * c.maxWidth - 7).clamp(
                       0.0,
                       math.max(0.0, c.maxWidth - 14),
@@ -422,7 +566,7 @@ class FlowLevelBar extends StatelessWidget {
 }
 
 class _FlowPainter extends CustomPainter {
-  static const _dischargeColor = Color(0xFF0369A1);
+  static const _dischargeColor = kIsWeb ? FluidColors.primary : Color(0xFF0369A1);
 
   _FlowPainter(
     this.days,
@@ -431,13 +575,17 @@ class _FlowPainter extends CustomPainter {
     this.thresholds,
     this.peak,
     this.direction,
-  );
+    this.reveal,
+    this.hovered,
+  ) : super(repaint: reveal);
   final List<FlowDay> days;
   final double ceiling;
   final double? peak;
   final int selected;
   final Map<String, double> thresholds;
   final TextDirection direction;
+  final Animation<double>? reveal;
+  final int? hovered;
   @override
   void paint(Canvas canvas, Size size) {
     const left = 56.0, top = 28.0, bottom = 30.0;
@@ -472,10 +620,11 @@ class _FlowPainter extends CustomPainter {
         textDirection: direction,
       )..layout();
       painter.paint(canvas, at);
+      painter.dispose();
     }
 
     final grid = Paint()
-      ..color = AppColors.divider
+      ..color = kIsWeb ? FluidColors.divider : AppColors.divider
       ..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
       final value = ceiling * i / 3, dy = y(value);
@@ -513,6 +662,12 @@ class _FlowPainter extends CustomPainter {
       current.add(day);
     }
     if (current.isNotEmpty) segments.add(current);
+    canvas.save();
+    final fraction = Curves.easeOutCubic.transform(reveal?.value ?? 1);
+    final revealEdge = left + (right - left) * fraction;
+    canvas.clipRect(
+      Rect.fromLTRB(0, 0, revealEdge + 2, size.height),
+    );
     for (final segment in segments) {
       final path = Path()
         ..moveTo(x(segment.first), y(segment.first.discharge!));
@@ -524,7 +679,15 @@ class _FlowPainter extends CustomPainter {
           ..lineTo(x(segment.last), top + height)
           ..lineTo(x(segment.first), top + height)
           ..close();
-        canvas.drawPath(area, Paint()..color = const Color(0x142A9BCC));
+        final fill = Paint()..color = const Color(0x142A9BCC);
+        if (kIsWeb) {
+          fill.shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0x29168497), Color(0x06168497)],
+          ).createShader(Rect.fromLTRB(left, top, right, top + height));
+        }
+        canvas.drawPath(area, fill);
       }
       canvas.drawPath(
         path,
@@ -534,9 +697,18 @@ class _FlowPainter extends CustomPainter {
           ..style = PaintingStyle.stroke,
       );
     }
+    canvas.restore();
+    if (hovered case final index?) {
+      final dx = x(days[index]);
+      canvas.drawLine(
+        Offset(dx, top),
+        Offset(dx, top + height),
+        Paint()..color = _dischargeColor.withValues(alpha: .38),
+      );
+    }
     for (var i = 0; i < days.length; i++) {
       final d = days[i];
-      if (d.discharge != null) {
+      if (d.discharge != null && (!kIsWeb || x(d) <= revealEdge + 1)) {
         final at = Offset(x(d), y(d.discharge!)), color = flowSignalColor(d);
         if (i == selected) {
           canvas.drawLine(
@@ -574,5 +746,13 @@ class _FlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _FlowPainter old) => true;
+  bool shouldRepaint(covariant _FlowPainter old) =>
+      old.days != days ||
+      old.ceiling != ceiling ||
+      old.selected != selected ||
+      old.thresholds != thresholds ||
+      old.peak != peak ||
+      old.direction != direction ||
+      old.reveal != reveal ||
+      old.hovered != hovered;
 }
