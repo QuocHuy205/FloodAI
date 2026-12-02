@@ -2,6 +2,8 @@ import 'dart:async';
 import '../../features/weather/view_models/weather_location_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/location/device_location.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/navigation/leave_guard.dart';
 import '../../core/theme/app_theme.dart';
 import '../app_dependencies.dart';
@@ -26,10 +28,14 @@ import '../../features/profile/view_models/profile_view_model.dart';
 import '../../features/profile/views/profile_view.dart';
 import '../../features/weather/view_models/weather_view_model.dart';
 import '../../features/weather/views/weather_view.dart';
+import '../../core/theme/fluid_web_theme.dart';
+import 'app_web_router.dart';
+import 'floating_web_navigation.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.dependencies});
+  const AppShell({super.key, required this.dependencies, this.webRouter});
   final AppDependencies dependencies;
+  final AppWebRouter? webRouter;
   @override
   State<AppShell> createState() => _AppShellState();
 }
@@ -37,6 +43,8 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _selectedTab = ValueNotifier(0);
   final _savedForecastsOnly = ValueNotifier(false);
+  final _navigationRaised = ValueNotifier(false);
+  final _webTabRaised = List.filled(5, false);
   int get tab => _selectedTab.value;
   int _areaPostVersion = 0;
   LeaveGuard? _confirmLeave;
@@ -67,6 +75,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.webRouter case final router?) {
+      _setTab(router.currentConfiguration.tab, report: false);
+      router.restoreLocation = _restoreWebLocation;
+      if (router.currentConfiguration.register case final register?) {
+        _scheduleWebAuth(register);
+      }
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(weatherLocation.restore());
     });
@@ -110,8 +125,13 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (widget.webRouter?.restoreLocation == _restoreWebLocation) {
+      widget.webRouter!.restoreLocation = null;
+    }
+    widget.dependencies.session.removeListener(_openRequestedWebAuth);
     _selectedTab.dispose();
     _savedForecastsOnly.dispose();
+    _navigationRaised.dispose();
     weatherLocation.dispose();
     weather.dispose();
     followed.dispose();
@@ -123,14 +143,66 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Future<void> selectTab(int next) async {
-    if (next == tab) return;
-    if (_confirmLeave != null && !await _confirmLeave!()) return;
-    if (!mounted) return;
+  void _setTab(int next, {bool report = true}) {
     _selectedTab.value = next;
+    if (widget.webRouter != null) _navigationRaised.value = _webTabRaised[next];
+    if (report) widget.webRouter?.showTab(next);
     if (next == 3 && !hydrology.initialized) {
       unawaited(hydrology.initialize());
     }
+  }
+
+  Future<bool> _restoreWebTab(int next) async {
+    if (next == tab) return true;
+    if (_confirmLeave != null && !await _confirmLeave!()) return false;
+    if (!mounted) return false;
+    _setTab(next, report: false);
+    return true;
+  }
+
+  Future<bool> _restoreWebLocation(AppWebLocation location) async {
+    final router = widget.webRouter!;
+    if (router.activeAuth != null && auth.busy) return false;
+    if (!await _restoreWebTab(location.tab) || !mounted) return false;
+    if (router.activeAuth != location.register) {
+      router.dismissAuth(untilMode: location.register);
+      if (router.activeAuth != location.register && location.register != null) {
+        _scheduleWebAuth(location.register!);
+      }
+    }
+    return true;
+  }
+
+  bool? _requestedWebAuth;
+
+  void _scheduleWebAuth(bool register) {
+    _requestedWebAuth = register;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openRequestedWebAuth();
+    });
+  }
+
+  void _openRequestedWebAuth() {
+    final session = widget.dependencies.session;
+    session.removeListener(_openRequestedWebAuth);
+    if (_requestedWebAuth case final register?) {
+      if (session.restoring) {
+        session.addListener(_openRequestedWebAuth);
+        return;
+      }
+      _requestedWebAuth = null;
+      if (widget.webRouter!.currentConfiguration.register != register) return;
+      if (session.user != null) {
+        widget.webRouter!.clearRequestedAuth();
+      } else {
+        unawaited(openAuthentication(register: register));
+      }
+    }
+  }
+
+  Future<void> selectTab(int next) async {
+    if (next == tab || !await _restoreWebTab(next) || !mounted) return;
+    widget.webRouter?.showTab(tab);
   }
 
   Future<void> openAuthentication({bool register = false}) async {
@@ -204,7 +276,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final version = ++_areaPostVersion;
     navigators[2].currentState!.popUntil((route) => route.isFirst);
     community.select(area.id, name: area.name, area: area);
-    _selectedTab.value = 2;
+    _setTab(2);
     navigators[2].currentState!
         .push(
           MaterialPageRoute<void>(
@@ -220,35 +292,62 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         )
         .then((_) {
           if (mounted && version == _areaPostVersion && tab == 2) {
-            _selectedTab.value = 1;
+            _setTab(1);
           }
         });
   }
 
   void openArea(Area area) {
     navigators[1].currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (_) => AreaOverviewView(
-          area: area,
-          weather: widget.dependencies.weather,
-          community: widget.dependencies.community,
-          followed: followed,
-          onSignIn: openAuthentication,
-          onPost: (id) => openAreaPost(area, id),
-          onWeather: (selected) {
-            navigators[0].currentState?.popUntil((route) => route.isFirst);
-            weatherLocation.selectManual(selected);
-            _selectedTab.value = 0;
-          },
-          onCommunity: (selected) {
-            ++_areaPostVersion;
-            navigators[2].currentState?.popUntil((route) => route.isFirst);
-            community.select(selected.id, name: selected.name, area: selected);
-            _selectedTab.value = 2;
-          },
-        ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => _areaOverview(area)),
     );
+  }
+
+  Widget _areaOverview(Area area, {bool embedded = false}) => AreaOverviewView(
+    area: area,
+    embedded: embedded,
+    weather: widget.dependencies.weather,
+    community: widget.dependencies.community,
+    followed: followed,
+    onSignIn: openAuthentication,
+    onPost: (id) => openAreaPost(area, id),
+    onWeather: (selected) {
+      navigators[0].currentState?.popUntil((route) => route.isFirst);
+      weatherLocation.selectManual(selected);
+      _setTab(0);
+    },
+    onCommunity: (selected) {
+      ++_areaPostVersion;
+      navigators[2].currentState?.popUntil((route) => route.isFirst);
+      community.select(selected.id, name: selected.name, area: selected);
+      _setTab(2);
+    },
+  );
+
+  Future<Area?> _locateArea() async {
+    final dependencies = widget.dependencies;
+    String message;
+    try {
+      final position = await dependencies.deviceLocation.current(
+        requestPermission: true,
+      );
+      final result = await dependencies.areas.resolveLocation(position);
+      if (result.status == 'MATCHED' && result.area != null) return result.area;
+      message =
+          'Chưa xác định được địa phương. Bạn có thể tìm theo tên khu vực.';
+    } on LocationFailure catch (error) {
+      message = error.message;
+    } on ApiException catch (error) {
+      message = error.message;
+    } on FormatException {
+      message = 'Phản hồi vị trí chưa hợp lệ. Bạn có thể tìm theo tên khu vực.';
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+    return null;
   }
 
   Widget root(int index) => switch (index) {
@@ -256,12 +355,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       model: weather,
       areas: widget.dependencies.areas,
       location: weatherLocation,
+      onRivers: () => selectTab(3),
     ),
     1 => FollowedAreasView(
       model: followed,
       repository: widget.dependencies.areas,
+      weatherRepository: widget.dependencies.weather,
       onSignIn: openAuthentication,
       onOpenArea: openArea,
+      buildPreview: (area) => _areaOverview(area, embedded: true),
+      initialArea: () => weather.area,
+      onLocate: _locateArea,
     ),
     2 => CommunityView(
       model: community,
@@ -313,36 +417,96 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     ),
   };
   @override
-  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: AppSystemUi.light,
-    child: Scaffold(
-      extendBody: true,
-      body: ValueListenableBuilder<int>(
-        valueListenable: _selectedTab,
-        builder: (context, selected, _) => IndexedStack(
-          index: selected,
-          children: [
-            for (var i = 0; i < navigators.length; i++)
-              NavigatorPopHandler<Object?>(
-                enabled: selected == i,
-                onPopWithResult: (result) =>
-                    navigators[i].currentState!.pop(result),
-                child: TickerMode(
-                  enabled: selected == i,
-                  child: _tabNavigators[i],
+  Widget build(BuildContext context) {
+    final web = widget.webRouter != null;
+    final showTop = web && FluidLayout.wide(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppSystemUi.light,
+      child: Scaffold(
+        extendBody: !showTop,
+        body: ValueListenableBuilder<int>(
+          valueListenable: _selectedTab,
+          builder: (context, selected, _) {
+            final pages = IndexedStack(
+              index: selected,
+              children: [
+                for (var i = 0; i < navigators.length; i++)
+                  NavigatorPopHandler<Object?>(
+                    enabled: selected == i,
+                    onPopWithResult: (result) {
+                      if (tab == i) {
+                        unawaited(navigators[i].currentState!.maybePop(result));
+                      }
+                    },
+                    child: TickerMode(
+                      enabled: selected == i,
+                      child: _tabNavigators[i],
+                    ),
+                  ),
+              ],
+            );
+            if (!web) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [Expanded(child: pages)],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (showTop)
+                  ListenableBuilder(
+                    listenable: Listenable.merge([
+                      _navigationRaised,
+                      weather,
+                      widget.dependencies.session,
+                    ]),
+                    builder: (context, _) => FloatingWebNavigation(
+                      selectedIndex: selected,
+                      onSelected: selectTab,
+                      raised: _navigationRaised.value,
+                      locationName: weather.area?.name,
+                      accountName:
+                          widget.dependencies.session.user?.displayName,
+                    ),
+                  ),
+                Expanded(
+                  key: const ValueKey('section-navigators'),
+                  child: FluidPageTransition(
+                    index: selected,
+                    reducedMotion:
+                        _platformReduceMotion ||
+                        MediaQuery.disableAnimationsOf(context),
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        if (notification.depth == 0 &&
+                            notification.metrics.axis == Axis.vertical &&
+                            selected == tab) {
+                          final raised = notification.metrics.extentBefore > 14;
+                          _webTabRaised[selected] = raised;
+                          _navigationRaised.value = raised;
+                        }
+                        return false;
+                      },
+                      child: pages,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        bottomNavigationBar: showTop
+            ? null
+            : ValueListenableBuilder<int>(
+                valueListenable: _selectedTab,
+                builder: (context, selected, _) => AppBottomNavigation(
+                  selectedIndex: selected,
+                  onSelected: selectTab,
+                  reduceMotion: _platformReduceMotion,
                 ),
               ),
-          ],
-        ),
       ),
-      bottomNavigationBar: ValueListenableBuilder<int>(
-        valueListenable: _selectedTab,
-        builder: (context, selected, _) => AppBottomNavigation(
-          selectedIndex: selected,
-          onSelected: selectTab,
-          reduceMotion: _platformReduceMotion,
-        ),
-      ),
-    ),
-  );
+    );
+  }
 }

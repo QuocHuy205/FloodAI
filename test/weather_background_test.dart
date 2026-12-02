@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flood_ai/features/weather/models/weather.dart';
 import 'package:flood_ai/features/weather/presentation/weather_media.dart';
 import 'package:flood_ai/features/weather/presentation/weather_motion.dart';
+import 'package:flood_ai/features/weather/presentation/weather_period.dart';
 import 'package:flood_ai/features/weather/views/widgets/weather_background.dart';
 
 class FakeMotion extends WeatherMotion {
@@ -66,12 +67,15 @@ Widget host(
   WeatherMotionFactory factory, {
   bool enabled = true,
   bool reduced = false,
+  bool webHero = false,
+  bool accessibleNavigation = false,
   Key? scope,
 }) => MaterialApp(
   home: MediaQuery(
     data: MediaQueryData(
       size: const Size(800, 600),
       disableAnimations: reduced,
+      accessibleNavigation: accessibleNavigation,
     ),
     child: TickerMode(
       enabled: enabled,
@@ -80,6 +84,8 @@ Widget host(
         child: WeatherBackground(
           key: scope,
           scene: scene,
+          webHero: webHero,
+          period: webHero ? WeatherPeriod.noon : null,
           animate: true,
           motionFactory: factory,
           child: const SizedBox(
@@ -94,6 +100,38 @@ Widget host(
 );
 
 void main() {
+  testWidgets(
+    'Web accessible navigation and motion preferences are independent',
+    (tester) async {
+      final created = <FakeMotion>[];
+      Widget sky({bool reduced = false}) => host(
+        WeatherScene.overcast,
+        (asset) {
+          final motion = FakeMotion(asset);
+          created.add(motion);
+          return motion;
+        },
+        webHero: true,
+        accessibleNavigation: true,
+        reduced: reduced,
+      );
+
+      await tester.pumpWidget(sky());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(created.single.asset, 'weather/clouds.mp4');
+      expect(created.single.playing, isTrue);
+
+      await tester.pumpWidget(sky(reduced: true));
+      await tester.pumpAndSettle();
+      expect(created.single.closed, isTrue);
+      expect(
+        find.byKey(const ValueKey('video:weather/clouds.mp4')),
+        findsNothing,
+      );
+    },
+  );
+
   test('WMO codes retain condition at night and rain intensity', () {
     expect(weatherScene(0, true), WeatherScene.sunny);
     expect(weatherScene(1, true), WeatherScene.partlyCloudy);

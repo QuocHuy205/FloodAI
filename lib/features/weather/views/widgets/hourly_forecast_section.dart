@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_surface.dart';
+import '../../../../shared/widgets/horizontal_scroll.dart';
 import '../../models/weather.dart';
 import '../../presentation/weather_condition.dart';
 import '../../presentation/weather_format.dart';
@@ -54,9 +55,8 @@ class HourlyForecastSection extends StatelessWidget {
             style: AppTypography.secondary.copyWith(color: Colors.white),
           )
         else
-          SingleChildScrollView(
-            key: const ValueKey('hourly-list'),
-            scrollDirection: Axis.horizontal,
+          AppHorizontalScroll(
+            scrollKey: const ValueKey('hourly-list'),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

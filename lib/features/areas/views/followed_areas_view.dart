@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
+import '../../../shared/widgets/fluid_web.dart';
+import '../../weather/repositories/weather_repository.dart';
 import '../models/area.dart';
 import '../repositories/areas_repository.dart';
 import '../view_models/followed_areas_view_model.dart';
 import 'areas_view.dart';
+import 'fluid_area_discovery.dart';
 import 'widgets/followed_area_tile.dart';
 
 class FollowedAreasView extends StatelessWidget {
@@ -14,11 +18,19 @@ class FollowedAreasView extends StatelessWidget {
     super.key,
     required this.model,
     required this.repository,
+    this.weatherRepository,
+    this.buildPreview,
+    this.initialArea,
+    this.onLocate,
     required this.onSignIn,
     required this.onOpenArea,
   });
   final FollowedAreasViewModel model;
   final AreasRepository repository;
+  final WeatherRepository? weatherRepository;
+  final Widget Function(Area)? buildPreview;
+  final Area? Function()? initialArea;
+  final Future<Area?> Function()? onLocate;
   final VoidCallback onSignIn;
   final ValueChanged<Area> onOpenArea;
 
@@ -69,146 +81,206 @@ class FollowedAreasView extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([model, model.session]),
-    builder: (context, _) => Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: AppContentWidth(
-          child: RefreshIndicator(
-            onRefresh: model.refresh,
-            child: ListView(
-              key: const ValueKey('followed-areas-scroll'),
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                16,
-                24,
-                16,
-                32,
-              ).withBottomInsetOf(context),
+  Widget _savedAreas(BuildContext context) {
+    final tiles = [
+      for (final row in model.rows)
+        FollowedAreaTile(
+          key: ValueKey(row.follow.area.id),
+          row: row,
+          mutating: model.mutating,
+          onOpen: () => onOpenArea(row.follow.area),
+          onRetry: () => model.retryWeather(row),
+          onRemove: () =>
+              _remove(context, row.follow.area.id, row.follow.area.name),
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (kIsWeb &&
+            constraints.maxWidth >= 720 &&
+            MediaQuery.textScalerOf(context).scale(16) <= 24) {
+          return Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: [
+              for (final tile in tiles)
+                SizedBox(
+                  width: (constraints.maxWidth - 16) / 2,
+                  child: AppSurface(
+                    padding: EdgeInsets.zero,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: tile,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }
+        return AppSurface(
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Column(
               children: [
-                Text(
-                  'Khu vực theo dõi',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Thời tiết và thông tin tại những nơi bạn quan tâm',
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  key: const ValueKey('add-followed-area'),
-                  onPressed: model.session.restoring || model.mutating
-                      ? null
-                      : model.signedIn
-                      ? () => _add(context)
-                      : onSignIn,
-                  icon: const Icon(AppIcons.addLocation),
-                  label: const Text('Thêm khu vực'),
-                ),
-                const SizedBox(height: 24),
-                if (model.session.restoring)
-                  const LinearProgressIndicator()
-                else if (!model.signedIn) ...[
-                  AppSurface(
-                    child: DataState(
-                      title: 'Đăng nhập để lưu khu vực',
-                      message:
-                          'Lưu những nơi bạn quan tâm để truy cập nhanh trên các thiết bị.',
-                      icon: AppIcons.bookmarksOutlined,
-                      action: onSignIn,
-                      actionLabel: 'Đăng nhập',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => AreasView(
-                          repository: repository,
-                          onOpenArea: onOpenArea,
-                        ),
-                      ),
-                    ),
-                    child: const Text('Khám phá khu vực'),
-                  ),
-                ] else ...[
-                  if (model.mutating || model.loading) ...[
-                    const LinearProgressIndicator(minHeight: 2),
-                    const SizedBox(height: 12),
-                  ],
-                  if (model.mutationError != null) ...[
-                    InlineNotice(message: model.mutationError!),
-                    const SizedBox(height: 12),
-                  ],
-                  if (model.error != null) ...[
-                    InlineNotice(
-                      message:
-                          'Chưa tải lại được danh sách. ${model.error!.message}',
-                      action: model.mutating ? null : model.refresh,
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  Text(
-                    'Đã lưu (${model.rows.length})',
-                    style: AppTypography.label,
-                  ),
-                  const SizedBox(height: 12),
-                  if (model.loading && model.rows.isEmpty)
-                    const SkeletonBlock(height: 104)
-                  else if (model.rows.isEmpty && model.error == null)
-                    AppSurface(
-                      child: DataState(
-                        title: 'Bạn chưa theo dõi khu vực nào',
-                        message: 'Chọn Thêm khu vực để lưu nơi bạn quan tâm.',
-                        icon: AppIcons.bookmarksOutlined,
-                      ),
-                    )
-                  else if (model.rows.isNotEmpty)
-                    AppSurface(
-                      padding: EdgeInsets.zero,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < model.rows.length; i++) ...[
-                              if (i > 0)
-                                const Divider(
-                                  height: 1,
-                                  indent: 16,
-                                  endIndent: 16,
-                                ),
-                              FollowedAreaTile(
-                                row: model.rows[i],
-                                mutating: model.mutating,
-                                onOpen: () =>
-                                    onOpenArea(model.rows[i].follow.area),
-                                onRetry: () =>
-                                    model.retryWeather(model.rows[i]),
-                                onRemove: () => _remove(
-                                  context,
-                                  model.rows[i].follow.area.id,
-                                  model.rows[i].follow.area.name,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Việc lưu khu vực giúp truy cập nhanh và không tự động bật thông báo đẩy.',
-                    style: AppTypography.secondary,
-                  ),
+                for (final (index, tile) in tiles.indexed) ...[
+                  if (index > 0)
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                  tile,
                 ],
               ],
             ),
           ),
-        ),
-      ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([model, model.session]),
+    builder: (context, _) => Scaffold(
+      body: kIsWeb && weatherRepository != null
+          ? FluidAreaDiscovery(
+              areas: repository,
+              weather: weatherRepository!,
+              followed: model,
+              onSignIn: onSignIn,
+              onOpenArea: onOpenArea,
+              onAdd: () => _add(context),
+              onRemove: (area) => _remove(context, area.id, area.name),
+              buildPreview: buildPreview,
+              initialArea: initialArea,
+              onLocate: onLocate,
+            )
+          : SafeArea(
+              bottom: false,
+              child: AppContentWidth(
+                webMaxWidth: 1320,
+                child: RefreshIndicator(
+                  onRefresh: model.refresh,
+                  child: ListView(
+                    key: const ValueKey('followed-areas-scroll'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(
+                      16,
+                      24,
+                      16,
+                      32,
+                    ).withBottomInsetOf(context),
+                    children: [
+                      if (kIsWeb)
+                        FluidPageHeader(
+                          title: 'Khu vực theo dõi',
+                          caption:
+                              'Truy cập nhanh những địa phương bạn quan tâm.',
+                          actions: [
+                            FilledButton.icon(
+                              key: const ValueKey('add-followed-area'),
+                              onPressed:
+                                  model.session.restoring || model.mutating
+                                  ? null
+                                  : () => _add(context),
+                              icon: const Icon(AppIcons.addLocation),
+                              label: const Text('Thêm khu vực'),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        Text(
+                          'Khu vực theo dõi',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Thời tiết và thông tin tại những nơi bạn quan tâm',
+                          style: AppTypography.body,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          key: const ValueKey('add-followed-area'),
+                          onPressed: model.session.restoring || model.mutating
+                              ? null
+                              : model.signedIn
+                              ? () => _add(context)
+                              : onSignIn,
+                          icon: const Icon(AppIcons.addLocation),
+                          label: const Text('Thêm khu vực'),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      if (model.session.restoring)
+                        const LinearProgressIndicator()
+                      else if (!model.signedIn) ...[
+                        AppSurface(
+                          child: DataState(
+                            title: 'Đăng nhập để lưu khu vực',
+                            message:
+                                'Lưu những nơi bạn quan tâm để truy cập nhanh trên các thiết bị.',
+                            icon: AppIcons.bookmarksOutlined,
+                            action: onSignIn,
+                            actionLabel: 'Đăng nhập',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => AreasView(
+                                repository: repository,
+                                onOpenArea: onOpenArea,
+                              ),
+                            ),
+                          ),
+                          child: const Text('Khám phá khu vực'),
+                        ),
+                      ] else ...[
+                        if (model.mutating || model.loading) ...[
+                          const LinearProgressIndicator(minHeight: 2),
+                          const SizedBox(height: 12),
+                        ],
+                        if (model.mutationError != null) ...[
+                          InlineNotice(message: model.mutationError!),
+                          const SizedBox(height: 12),
+                        ],
+                        if (model.error != null) ...[
+                          InlineNotice(
+                            message:
+                                'Chưa tải lại được danh sách. ${model.error!.message}',
+                            action: model.mutating ? null : model.refresh,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        Text(
+                          'Đã lưu (${model.rows.length})',
+                          style: AppTypography.label,
+                        ),
+                        const SizedBox(height: 12),
+                        if (model.loading && model.rows.isEmpty)
+                          const SkeletonBlock(height: 104)
+                        else if (model.rows.isEmpty && model.error == null)
+                          AppSurface(
+                            child: DataState(
+                              title: 'Bạn chưa theo dõi khu vực nào',
+                              message:
+                                  'Chọn Thêm khu vực để lưu nơi bạn quan tâm.',
+                              icon: AppIcons.bookmarksOutlined,
+                            ),
+                          )
+                        else if (model.rows.isNotEmpty)
+                          _savedAreas(context),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Việc lưu khu vực giúp truy cập nhanh và không tự động bật thông báo đẩy.',
+                          style: AppTypography.secondary,
+                        ),
+                      ],
+                      if (kIsWeb) const FluidFooter(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
     ),
   );
 }

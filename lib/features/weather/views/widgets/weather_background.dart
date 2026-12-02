@@ -16,6 +16,7 @@ class WeatherBackground extends StatefulWidget {
     this.assetOverride,
     this.period,
     this.animate = false,
+    this.webHero = false,
     this.motionFactory,
   });
   final WeatherScene scene;
@@ -25,6 +26,7 @@ class WeatherBackground extends StatefulWidget {
 
   /// Only Main opts into motion. Summaries stay static.
   final bool animate;
+  final bool webHero;
   @visibleForTesting
   final WeatherMotionFactory? motionFactory;
   @override
@@ -46,6 +48,8 @@ class _WeatherBackgroundState extends State<WeatherBackground>
   ScrollPosition? _scroll;
   WeatherMedia get _media => widget.period == null
       ? WeatherMedia.forScene(widget.scene)
+      : widget.webHero
+      ? WeatherMedia.forWebSky(widget.scene, widget.period!)
       : WeatherMedia.forSky(widget.scene, widget.period!);
 
   @override
@@ -53,7 +57,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
+    _foreground = _isVisibleLifecycle(lifecycle);
   }
 
   @override
@@ -68,7 +72,11 @@ class _WeatherBackgroundState extends State<WeatherBackground>
     final media = MediaQuery.maybeOf(context);
     _reduced =
         (media?.disableAnimations ?? false) ||
-        (media?.accessibleNavigation ?? false);
+        (!widget.webHero && (media?.accessibleNavigation ?? false)) ||
+        (widget.webHero &&
+            View.of(
+              context,
+            ).platformDispatcher.accessibilityFeatures.reduceMotion);
     _update();
     _checkVisibility();
   }
@@ -79,6 +87,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
     if (oldWidget.scene != widget.scene ||
         oldWidget.period != widget.period ||
         oldWidget.animate != widget.animate ||
+        oldWidget.webHero != widget.webHero ||
         oldWidget.assetOverride != widget.assetOverride ||
         oldWidget.motionFactory != widget.motionFactory) {
       _update();
@@ -87,9 +96,14 @@ class _WeatherBackgroundState extends State<WeatherBackground>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
+    _foreground = _isVisibleLifecycle(state);
     _update();
   }
+
+  bool _isVisibleLifecycle(AppLifecycleState? state) =>
+      state == null ||
+      state == AppLifecycleState.resumed ||
+      (widget.webHero && state == AppLifecycleState.inactive);
 
   void _checkVisibility() {
     if (_disposed || _checkScheduled) return;
@@ -246,11 +260,11 @@ class _WeatherBackgroundState extends State<WeatherBackground>
           child: ExcludeSemantics(
             child: SkyWeatherMotion(
               scene: widget.scene,
-              active: _wanted && widget.period != null,
+              active: _wanted && widget.period != null && !show,
               child: AnimatedSwitcher(
                 duration: staticOnly
                     ? Duration.zero
-                    : const Duration(milliseconds: 400),
+                    : Duration(milliseconds: widget.webHero ? 620 : 400),
                 child: Image.asset(
                   asset,
                   key: ValueKey(asset),
@@ -295,19 +309,49 @@ class _WeatherBackgroundState extends State<WeatherBackground>
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: media.isNight ? .20 : .38),
-                  Colors.black.withValues(alpha: media.isNight ? .24 : .36),
-                  AppColors.weatherBackdrop.withValues(alpha: .62),
-                ],
-                stops: const [0, .55, 1],
-              ),
+              gradient: widget.webHero
+                  ? const LinearGradient(
+                      colors: [
+                        Color(0xDC071622),
+                        Color(0x8210202C),
+                        Color(0x460B1C28),
+                      ],
+                      stops: [0, .55, 1],
+                    )
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(
+                          alpha: media.isNight ? .20 : .38,
+                        ),
+                        Colors.black.withValues(
+                          alpha: media.isNight ? .24 : .36,
+                        ),
+                        AppColors.weatherBackdrop.withValues(alpha: .62),
+                      ],
+                      stops: const [0, .55, 1],
+                    ),
             ),
           ),
         ),
+        if (widget.webHero)
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x2406111A),
+                    Colors.transparent,
+                    Color(0xA906111A),
+                  ],
+                  stops: [0, .43, 1],
+                ),
+              ),
+            ),
+          ),
         DefaultTextStyle.merge(
           style: const TextStyle(color: Colors.white),
           child: IconTheme.merge(

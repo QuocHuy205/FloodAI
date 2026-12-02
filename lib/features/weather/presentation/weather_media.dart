@@ -43,6 +43,25 @@ class WeatherMedia {
     );
   }
 
+  static WeatherMedia forWebSky(WeatherScene scene, WeatherPeriod period) {
+    final poster = forSky(scene, period);
+    final daytime =
+        period == WeatherPeriod.morning ||
+        period == WeatherPeriod.noon ||
+        period == WeatherPeriod.afternoon;
+    final video = switch (scene) {
+      WeatherScene.partlyCloudy when daytime => 'weather/sun.mp4',
+      WeatherScene.cloudy when daytime =>
+        'assets/weather/motion/cloudy_day.mp4',
+      WeatherScene.overcast ||
+      WeatherScene.storm when daytime => 'weather/clouds.mp4',
+      WeatherScene.partlyCloudyNight =>
+        'assets/weather/motion/partly_night.mp4',
+      _ => null,
+    };
+    return WeatherMedia(poster.poster, isNight: poster.isNight, video: video);
+  }
+
   static WeatherMedia forScene(WeatherScene scene) {
     final (name, night) = switch (scene) {
       WeatherScene.sunny => ('clear_day', false),

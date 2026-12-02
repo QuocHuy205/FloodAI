@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/location/device_location.dart';
 import '../../../../core/theme/app_icons.dart';
@@ -67,8 +68,9 @@ class WeatherLocationControls extends StatelessWidget {
                   onPressed: onManual,
                   child: const Text('Chọn thủ công'),
                 ),
-                if (model.issue == LocationIssue.disabled ||
-                    model.issue == LocationIssue.deniedForever)
+                if (!kIsWeb &&
+                    (model.issue == LocationIssue.disabled ||
+                        model.issue == LocationIssue.deniedForever))
                   TextButton(
                     style: TextButton.styleFrom(foregroundColor: Colors.white),
                     onPressed: model.openSettings,

@@ -1,4 +1,5 @@
 import '../../../../core/theme/app_icons.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/app_surface.dart';
@@ -84,6 +85,8 @@ class CurrentWeatherSection extends StatelessWidget {
               MediaQuery.textScalerOf(context).scale(16) > 24 ||
                   constraints.maxWidth < 280
               ? 1
+              : kIsWeb && constraints.maxWidth >= 720
+              ? 4
               : 2;
           final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
           return Wrap(

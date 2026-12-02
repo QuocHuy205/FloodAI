@@ -1,10 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/fluid_web_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
+import '../../../shared/widgets/fluid_web.dart';
 import '../../community/repositories/community_repository.dart';
 import '../../community/views/widgets/community_post_card.dart';
+import '../../weather/models/weather.dart';
+import '../../weather/presentation/weather_condition.dart';
+import '../../weather/presentation/weather_format.dart';
+import '../../weather/presentation/weather_media.dart';
+import '../../weather/presentation/weather_period.dart';
 import '../../weather/repositories/weather_repository.dart';
 import '../models/area.dart';
 import '../view_models/area_overview_view_model.dart';
@@ -22,6 +30,7 @@ class AreaOverviewView extends StatefulWidget {
     required this.onWeather,
     required this.onCommunity,
     required this.onPost,
+    this.embedded = false,
   });
   final Area area;
   final WeatherRepository weather;
@@ -30,6 +39,7 @@ class AreaOverviewView extends StatefulWidget {
   final VoidCallback onSignIn;
   final ValueChanged<Area> onWeather, onCommunity;
   final ValueChanged<int> onPost;
+  final bool embedded;
   @override
   State<AreaOverviewView> createState() => _AreaOverviewViewState();
 }
@@ -89,6 +99,214 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
       );
   }
 
+  Widget _embedded(BuildContext context, Widget follow) {
+    final data = model.weather.data;
+    final period = weatherPeriod(
+      validAt: data?.validAt,
+      timeZone: data?.timeZone,
+      isDay: data?.isDay,
+    );
+    final poster = WeatherMedia.forSky(
+      weatherScene(
+        data?.code,
+        data?.isDay,
+        validAt: data?.validAt,
+        timeZone: data?.timeZone,
+      ),
+      period,
+    ).poster;
+    final stats = [
+      ('Độ ẩm', WeatherFormat.number(data?.humidity, unit: '%')),
+      (
+        'Gió',
+        WeatherFormat.number(data?.windSpeed, unit: ' km/h', decimals: 1),
+      ),
+      (
+        'Mưa',
+        WeatherFormat.number(data?.precipitation, unit: ' mm', decimals: 1),
+      ),
+    ];
+    return FluidSurface(
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    poster,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x380B1727), Color(0xDB0B1727)],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 44, 20, 18),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.area.name,
+                              style: Theme.of(context).textTheme.headlineSmall
+                                  ?.copyWith(color: Colors.white),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              model.weather.loading && data == null
+                                  ? 'Đang tải thời tiết…'
+                                  : WeatherCondition.label(data?.code),
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (data != null)
+                        Text(
+                          WeatherFormat.temperature(data.temperature),
+                          style: Theme.of(context).textTheme.displaySmall
+                              ?.copyWith(color: Colors.white),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (data != null)
+                        Text(
+                          '${data.source} · ${WeatherFormat.timestamp(data.validAt, data.timeZone)}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      follow,
+                    ],
+                  ),
+                  if (model.weather.error case final error?)
+                    InlineNotice(
+                      message: error.message,
+                      action: model.weather.loading ? null : model.loadWeather,
+                    ),
+                  if (data?.isStale == true)
+                    const InlineNotice(
+                      message: 'Đang hiển thị dữ liệu thời tiết đã lưu.',
+                    ),
+                  if (data != null) ...[
+                    const SizedBox(height: 8),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: FluidColors.hover,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Wrap(
+                          spacing: 22,
+                          runSpacing: 8,
+                          children: [
+                            for (final (label, value) in stats)
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    label,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
+                                  Text(
+                                    value,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => widget.onWeather(widget.area),
+                        icon: const Icon(Icons.wb_cloudy_outlined, size: 18),
+                        label: const Text('Xem dự báo thời tiết'),
+                      ),
+                    ),
+                  ],
+                  const Divider(),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const FluidSectionTitle('Cộng đồng tại khu vực'),
+                      TextButton(
+                        onPressed: () => widget.onCommunity(widget.area),
+                        child: const Text('Xem bảng tin'),
+                      ),
+                    ],
+                  ),
+                  if (model.posts.loading)
+                    const LinearProgressIndicator(minHeight: 2),
+                  if (model.posts.error case final error?)
+                    InlineNotice(
+                      message: error.message,
+                      action: model.posts.loading ? null : model.loadPosts,
+                    ),
+                  if (model.posts.data?.isEmpty == true)
+                    Text(
+                      'Chưa có bài viết công khai.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  for (final post in model.posts.data ?? [])
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        post.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        '${postTypeLabel(post.type)} · ${communityTime(post.observedAt)}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => widget.onPost(post.id),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([
@@ -111,7 +329,9 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
               ? null
               : toggleFollow,
           icon: Icon(
-            saved ? AppIcons.bookmarksOutlined : AppIcons.addLocation,
+            saved
+                ? (kIsWeb ? Icons.bookmark_rounded : AppIcons.bookmarksOutlined)
+                : (kIsWeb ? Icons.bookmark_add_outlined : AppIcons.addLocation),
             size: 20,
           ),
           label: Text(
@@ -125,50 +345,88 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
           ),
         ),
       );
+      if (widget.embedded) return _embedded(context, followControl);
       return Scaffold(
         body: SafeArea(
           bottom: false,
           child: AppContentWidth(
+            webMaxWidth: FluidLayout.maxWidth,
             child: RefreshIndicator(
               onRefresh: model.refresh,
               child: ListView(
                 key: ValueKey('area-overview-${widget.area.id}'),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  Container(
-                    color: AppColors.surface,
-                    padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final stacked =
-                            constraints.maxWidth < 360 ||
-                            MediaQuery.textScalerOf(context).scale(14) > 20;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Row(
-                              children: [
-                                const BackButton(),
-                                Expanded(
-                                  child: Text(
-                                    widget.area.name,
-                                    style: AppTypography.heading,
+                  if (kIsWeb)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        FluidLayout.gutter(MediaQuery.sizeOf(context).width),
+                        20,
+                        FluidLayout.gutter(MediaQuery.sizeOf(context).width),
+                        8,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextButton.icon(
+                            onPressed: () => Navigator.maybePop(context),
+                            icon: const Icon(Icons.arrow_back, size: 18),
+                            label: const Text('Khu vực'),
+                          ),
+                          const SizedBox(height: 10),
+                          FluidPageHeader(
+                            title: widget.area.name,
+                            caption:
+                                'Thời tiết và thông tin cộng đồng tại địa phương.',
+                            actions: [followControl],
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    Container(
+                      color: AppColors.surface,
+                      padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final stacked =
+                              constraints.maxWidth < 360 ||
+                              MediaQuery.textScalerOf(context).scale(14) > 20;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Row(
+                                children: [
+                                  const BackButton(),
+                                  Expanded(
+                                    child: Text(
+                                      widget.area.name,
+                                      style: AppTypography.heading,
+                                    ),
                                   ),
-                                ),
-                                if (!stacked) ...[
-                                  const SizedBox(width: 8),
-                                  followControl,
+                                  if (!stacked) ...[
+                                    const SizedBox(width: 8),
+                                    followControl,
+                                  ],
                                 ],
-                              ],
-                            ),
-                            if (stacked) followControl,
-                          ],
-                        );
-                      },
+                              ),
+                              if (stacked) followControl,
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    padding: EdgeInsets.fromLTRB(
+                      kIsWeb
+                          ? FluidLayout.gutter(MediaQuery.sizeOf(context).width)
+                          : 16,
+                      16,
+                      kIsWeb
+                          ? FluidLayout.gutter(MediaQuery.sizeOf(context).width)
+                          : 16,
+                      32,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -239,6 +497,7 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                           onPressed: () => widget.onCommunity(widget.area),
                           child: const Text('Xem tất cả bài viết'),
                         ),
+                        if (kIsWeb) const FluidFooter(),
                       ],
                     ),
                   ),

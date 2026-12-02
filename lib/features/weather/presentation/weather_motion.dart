@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -16,13 +17,20 @@ abstract class WeatherMotion extends ChangeNotifier {
 }
 
 class AssetWeatherMotion extends WeatherMotion {
-  AssetWeatherMotion(String asset)
-    : _controller = VideoPlayerController.asset(
-        asset,
-        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-      ) {
+  AssetWeatherMotion(String asset) : _controller = _videoController(asset) {
     _controller.addListener(_changed);
   }
+  static VideoPlayerController _videoController(String asset) {
+    final options = VideoPlayerOptions(mixWithOthers: true);
+    // Landscape clips live in web/ so the Android APK does not include them.
+    return kIsWeb && asset.startsWith('weather/')
+        ? VideoPlayerController.networkUrl(
+            Uri.parse(asset),
+            videoPlayerOptions: options,
+          )
+        : VideoPlayerController.asset(asset, videoPlayerOptions: options);
+  }
+
   final VideoPlayerController _controller;
   void _changed() => notifyListeners();
   @override

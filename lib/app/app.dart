@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import '../core/theme/app_theme.dart';
+import '../core/theme/browser_motion.dart';
+import '../core/theme/fluid_web_theme.dart';
 import 'app_dependencies.dart';
 import 'navigation/app_shell.dart';
+import 'navigation/app_web_router.dart';
 
 class FloodAiApp extends StatefulWidget {
   const FloodAiApp({super.key, required this.dependencies});
@@ -16,6 +20,9 @@ class _FloodAiAppState extends State<FloodAiApp> {
   int _shellRevision = 0;
   late int _generation;
   int? _ownerId;
+  late final _webRouter = AppWebRouter(_buildWebShell);
+  VoidCallback? _unwatchBrowserMotion;
+  bool _browserReduceMotion = false;
 
   void _listenToSession() {
     final session = widget.dependencies.session;
@@ -28,6 +35,13 @@ class _FloodAiAppState extends State<FloodAiApp> {
   void initState() {
     super.initState();
     _listenToSession();
+    if (kIsWeb) {
+      _unwatchBrowserMotion = watchBrowserMotion((reduced) {
+        if (mounted && _browserReduceMotion != reduced) {
+          setState(() => _browserReduceMotion = reduced);
+        }
+      });
+    }
   }
 
   @override
@@ -53,20 +67,49 @@ class _FloodAiAppState extends State<FloodAiApp> {
   @override
   void dispose() {
     widget.dependencies.session.removeListener(_sessionChanged);
+    _unwatchBrowserMotion?.call();
+    if (kIsWeb) _webRouter.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'FloodAI',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(),
-    locale: const Locale('vi'),
-    supportedLocales: const [Locale('vi')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    home: AppShell(
-      key: ValueKey((widget.dependencies, _shellRevision)),
-      dependencies: widget.dependencies,
-    ),
+  Widget _buildWebShell(AppWebRouter router) => AppShell(
+    key: ValueKey((widget.dependencies, _shellRevision)),
+    dependencies: widget.dependencies,
+    webRouter: router,
   );
+
+  @override
+  Widget build(BuildContext context) => kIsWeb
+      ? MaterialApp.router(
+          title: 'FloodAI',
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                disableAnimations:
+                    media.disableAnimations || _browserReduceMotion,
+              ),
+              child: child!,
+            );
+          },
+          debugShowCheckedModeBanner: false,
+          theme: buildFluidWebTheme(),
+          locale: const Locale('vi'),
+          supportedLocales: const [Locale('vi'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routeInformationParser: const AppWebRouteParser(),
+          routerDelegate: _webRouter,
+        )
+      : MaterialApp(
+          title: 'FloodAI',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          locale: const Locale('vi'),
+          supportedLocales: const [Locale('vi')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: AppShell(
+            key: ValueKey((widget.dependencies, _shellRevision)),
+            dependencies: widget.dependencies,
+          ),
+        );
 }

@@ -48,6 +48,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Cộng đồng tại khu vực'), findsOneWidget);
       expect(find.byType(AppBottomNavigation), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('tab-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('community-area')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(CommunityView), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('tab-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('Chọn khu vực xem thời tiết'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('tab-4')));
       await tester.pumpAndSettle();
       expect(find.text('Chưa đăng nhập'), findsOneWidget);

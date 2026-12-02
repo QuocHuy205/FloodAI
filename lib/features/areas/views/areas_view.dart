@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import '../../../core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/fluid_web_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
+import '../../../shared/widgets/fluid_web.dart';
 import '../models/area.dart';
 import '../repositories/areas_repository.dart';
 import '../view_models/areas_view_model.dart';
@@ -125,17 +128,21 @@ class _AreasViewState extends State<AreasView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(area.name, style: AppTypography.title),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.followedAreaIds.contains(area.id)
-                        ? 'Đang theo dõi'
-                        : current
-                        ? 'Khu vực hiện tại trên Thời tiết'
-                        : area.code,
-                    style: AppTypography.secondary.copyWith(
-                      color: AppColors.secondaryText,
+                  if (!kIsWeb ||
+                      current ||
+                      widget.followedAreaIds.contains(area.id)) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.followedAreaIds.contains(area.id)
+                          ? 'Đang theo dõi'
+                          : current
+                          ? 'Khu vực hiện tại trên Thời tiết'
+                          : area.code,
+                      style: AppTypography.secondary.copyWith(
+                        color: AppColors.secondaryText,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -157,159 +164,182 @@ class _AreasViewState extends State<AreasView> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model,
-    builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        title: Text(widget.picker ? 'Chọn khu vực' : 'Khu vực'),
-        toolbarHeight: MediaQuery.textScalerOf(context).scale(22) > 32
-            ? 88
-            : 64,
-      ),
-      body: AppContentWidth(
-        child: CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverToBoxAdapter(
-              child: Container(
-                color: AppColors.surface,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Tìm tỉnh, thành phố hoặc xã, phường',
-                      style: AppTypography.label,
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      key: const ValueKey('area-search'),
-                      controller: _search,
-                      decoration: InputDecoration(
-                        hintText: 'Nhập tên khu vực...',
-                        prefixIcon: const Icon(AppIcons.search),
-                        suffixIcon: _search.text.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Xóa từ khóa tìm kiếm',
-                                onPressed: clear,
-                                icon: const Icon(AppIcons.close),
-                              ),
-                      ),
-                      textInputAction: TextInputAction.search,
-                      onChanged: (value) => model.changeQuery(
-                        value,
-                        weatherOnly: widget.weatherOnly,
-                      ),
-                      onSubmitted: (value) =>
-                          model.search(value, weatherOnly: widget.weatherOnly),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      widget.saveMode
-                          ? 'Chọn khu vực muốn theo dõi'
-                          : 'Chọn nơi bạn muốn xem thông tin',
-                      style: AppTypography.secondary,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (widget.selectedArea != null)
+    builder: (context, _) {
+      final results = kIsWeb && widget.selectedArea != null
+          ? model.areas
+                .where((area) => area.id != widget.selectedArea!.id)
+                .toList(growable: false)
+          : model.areas;
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(widget.picker ? 'Chọn khu vực' : 'Khu vực'),
+          toolbarHeight: MediaQuery.textScalerOf(context).scale(22) > 32
+              ? 88
+              : 64,
+        ),
+        body: AppContentWidth(
+          webMaxWidth: 880,
+          child: CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                child: Container(
+                  color: kIsWeb ? FluidColors.background : AppColors.surface,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Đang xem', style: AppTypography.label),
-                      const SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.primary.withValues(alpha: .4),
-                          ),
+                      if (kIsWeb)
+                        FluidPageHeader(
+                          title: widget.saveMode
+                              ? 'Thêm khu vực theo dõi'
+                              : 'Tìm khu vực',
+                          caption:
+                              'Tìm theo tên tỉnh, thành phố, xã hoặc phường.',
+                        )
+                      else
+                        const Text(
+                          'Tìm tỉnh, thành phố hoặc xã, phường',
+                          style: AppTypography.label,
                         ),
-                        child: areaRow(widget.selectedArea!, current: true),
+                      const SizedBox(height: kIsWeb ? 18 : 8),
+                      TextField(
+                        key: const ValueKey('area-search'),
+                        controller: _search,
+                        decoration: InputDecoration(
+                          hintText: 'Nhập tên khu vực...',
+                          prefixIcon: const Icon(AppIcons.search),
+                          suffixIcon: _search.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'Xóa từ khóa tìm kiếm',
+                                  onPressed: clear,
+                                  icon: const Icon(AppIcons.close),
+                                ),
+                        ),
+                        textInputAction: TextInputAction.search,
+                        onChanged: (value) => model.changeQuery(
+                          value,
+                          weatherOnly: widget.weatherOnly,
+                        ),
+                        onSubmitted: (value) => model.search(
+                          value,
+                          weatherOnly: widget.weatherOnly,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        widget.saveMode
+                            ? 'Chọn khu vực muốn theo dõi'
+                            : 'Chọn nơi bạn muốn xem thông tin',
+                        style: AppTypography.secondary,
                       ),
                     ],
                   ),
                 ),
               ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
-                child: Text(
-                  model.query.isEmpty ? 'Danh sách khu vực' : 'Kết quả phù hợp',
-                  style: AppTypography.label,
-                ),
-              ),
-            ),
-            if (model.busy)
-              SliverToBoxAdapter(
-                child: Semantics(
-                  label: 'Đang tìm khu vực',
-                  liveRegion: true,
+              if (widget.selectedArea != null)
+                SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const LinearProgressIndicator(minHeight: 2),
-                        const SizedBox(height: 12),
-                        for (var i = 0; i < 3; i++)
-                          const Padding(
-                            padding: EdgeInsets.only(bottom: 8),
-                            child: SkeletonBlock(height: 72),
+                        const Text('Đang xem', style: AppTypography.label),
+                        const SizedBox(height: 8),
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: AppColors.primary.withValues(alpha: .4),
+                            ),
                           ),
+                          child: areaRow(widget.selectedArea!, current: true),
+                        ),
                       ],
                     ),
                   ),
                 ),
-              )
-            else if (model.error != null)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: AppSurface(
-                    child: DataState(
-                      title: 'Chưa tải được khu vực',
-                      message: model.error!.message,
-                      icon: AppIcons.wifiOffOutlined,
-                      action: model.retry,
-                    ),
-                  ),
-                ),
-              )
-            else if (model.areas.isEmpty)
-              SliverToBoxAdapter(
-                child: DataState(
-                  title: 'Không tìm thấy khu vực phù hợp',
-                  message: widget.weatherOnly && model.query.isEmpty
-                      ? 'Chưa có khu vực được cấu hình tọa độ thời tiết.'
-                      : 'Thử điều chỉnh hoặc xóa từ khóa tìm kiếm.',
-                  icon: AppIcons.searchOff,
-                  action: model.query.isEmpty ? model.retry : clear,
-                  actionLabel: model.query.isEmpty ? 'Thử lại' : 'Xóa từ khóa',
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverList.separated(
-                  itemCount: model.areas.length,
-                  separatorBuilder: (_, i) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) => AppSurface(
-                    padding: EdgeInsets.zero,
-                    child: areaRow(
-                      model.areas[i],
-                      current: widget.selectedArea?.id == model.areas[i].id,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+                  child: Text(
+                    model.query.isEmpty
+                        ? 'Danh sách khu vực'
+                        : 'Kết quả phù hợp',
+                    style: AppTypography.label,
                   ),
                 ),
               ),
-            const SliverBottomInset(spacing: 32),
-          ],
+              if (model.busy)
+                SliverToBoxAdapter(
+                  child: Semantics(
+                    label: 'Đang tìm khu vực',
+                    liveRegion: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        children: [
+                          const LinearProgressIndicator(minHeight: 2),
+                          const SizedBox(height: 12),
+                          for (var i = 0; i < 3; i++)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 8),
+                              child: SkeletonBlock(height: 72),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              else if (model.error != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: AppSurface(
+                      child: DataState(
+                        title: 'Chưa tải được khu vực',
+                        message: model.error!.message,
+                        icon: AppIcons.wifiOffOutlined,
+                        action: model.retry,
+                      ),
+                    ),
+                  ),
+                )
+              else if (model.areas.isEmpty)
+                SliverToBoxAdapter(
+                  child: DataState(
+                    title: 'Không tìm thấy khu vực phù hợp',
+                    message: widget.weatherOnly && model.query.isEmpty
+                        ? 'Chưa có khu vực được cấu hình tọa độ thời tiết.'
+                        : 'Thử điều chỉnh hoặc xóa từ khóa tìm kiếm.',
+                    icon: AppIcons.searchOff,
+                    action: model.query.isEmpty ? model.retry : clear,
+                    actionLabel: model.query.isEmpty
+                        ? 'Thử lại'
+                        : 'Xóa từ khóa',
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverList.separated(
+                    itemCount: results.length,
+                    separatorBuilder: (_, i) => const SizedBox(height: 8),
+                    itemBuilder: (context, i) => AppSurface(
+                      padding: EdgeInsets.zero,
+                      child: areaRow(
+                        results[i],
+                        current: widget.selectedArea?.id == results[i].id,
+                      ),
+                    ),
+                  ),
+                ),
+              const SliverBottomInset(spacing: 32),
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }

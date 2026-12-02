@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../shared/widgets/fluid_controls.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../../weather/presentation/weather_format.dart';
+import '../../../weather/views/widgets/fluid_weather_icon.dart';
 import '../../view_models/followed_areas_view_model.dart';
 
 class FollowedAreaTile extends StatelessWidget {
@@ -40,14 +43,23 @@ class FollowedAreaTile extends StatelessWidget {
                         color: AppColors.primaryContainer,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        WeatherCondition.icon(
-                          weather?.code,
-                          isDay: weather?.isDay,
-                        ),
-                        color: AppColors.primary,
-                        size: 24,
-                      ),
+                      child: kIsWeb
+                          ? Center(
+                              child: FluidWeatherIcon(
+                                code: weather?.code,
+                                isDay: weather?.isDay,
+                                color: AppColors.primary,
+                                size: 24,
+                              ),
+                            )
+                          : Icon(
+                              WeatherCondition.icon(
+                                weather?.code,
+                                isDay: weather?.isDay,
+                              ),
+                              color: AppColors.primary,
+                              size: 24,
+                            ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -107,8 +119,10 @@ class FollowedAreaTile extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(
-                      AppIcons.chevronRight,
+                    Icon(
+                      kIsWeb
+                          ? Icons.chevron_right_rounded
+                          : AppIcons.chevronRight,
                       size: 20,
                       color: AppColors.secondaryText,
                     ),
@@ -117,20 +131,41 @@ class FollowedAreaTile extends StatelessWidget {
               ),
             ),
           ),
-          PopupMenuButton<String>(
-            enabled: !mutating,
-            tooltip: 'Tùy chọn cho ${row.follow.area.name}',
-            icon: const Icon(AppIcons.moreVert, color: AppColors.secondaryText),
-            onSelected: (_) => onRemove(),
-            itemBuilder: (_) => [
-              const PopupMenuItem(
-                value: 'remove',
-                child: Text(
-                  'Bỏ theo dõi',
-                  style: TextStyle(color: AppColors.error),
+          Padding(
+            padding: kIsWeb ? const EdgeInsets.only(right: 8) : EdgeInsets.zero,
+            child: PopupMenuButton<String>(
+              enabled: !mutating,
+              tooltip: 'Tùy chọn cho ${row.follow.area.name}',
+              icon: Icon(kIsWeb ? Icons.more_vert_rounded : AppIcons.moreVert),
+              iconColor: kIsWeb ? null : AppColors.secondaryText,
+              style: kIsWeb ? fluidIconActionStyle() : null,
+              position: kIsWeb ? PopupMenuPosition.under : null,
+              onSelected: (_) => onRemove(),
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'remove',
+                  child: kIsWeb
+                      ? Row(
+                          children: [
+                            Icon(
+                              Icons.bookmark_remove_outlined,
+                              size: 20,
+                              color: AppColors.error,
+                            ),
+                            SizedBox(width: 9),
+                            Text(
+                              'Bỏ theo dõi',
+                              style: TextStyle(color: AppColors.error),
+                            ),
+                          ],
+                        )
+                      : Text(
+                          'Bỏ theo dõi',
+                          style: TextStyle(color: AppColors.error),
+                        ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
