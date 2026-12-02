@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
+import '../../../shared/widgets/fluid_controls.dart';
 
 class ProfilePasswordDialog extends StatefulWidget {
   const ProfilePasswordDialog({super.key, required this.session});
@@ -16,6 +18,7 @@ class _ProfilePasswordDialogState extends State<ProfilePasswordDialog> {
   final _form = GlobalKey<FormState>();
   var _current = '', _next = '';
   bool _saving = false;
+  bool _showCurrent = false, _showNext = false;
   String? _error;
 
   Future<void> _submit() async {
@@ -46,65 +49,110 @@ class _ProfilePasswordDialogState extends State<ProfilePasswordDialog> {
     }
   }
 
+  Widget _visibility(bool visible, String field, VoidCallback toggle) =>
+      IconButton(
+        tooltip: '${visible ? 'Ẩn' : 'Hiện'} $field',
+        onPressed: _saving ? null : toggle,
+        icon: Icon(
+          visible ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          size: 20,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => PopScope<void>(
     canPop: !_saving,
     child: AlertDialog(
       scrollable: true,
-      title: const Text('Đổi mật khẩu'),
-      content: Form(
-        key: _form,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              obscureText: true,
-              maxLength: 128,
-              enabled: !_saving,
-              textInputAction: TextInputAction.next,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Mật khẩu hiện tại',
-                counterText: '',
+      title: kIsWeb
+          ? const FluidDialogHeading(
+              title: 'Đổi mật khẩu',
+              icon: Icons.lock_outline_rounded,
+            )
+          : const Text('Đổi mật khẩu'),
+      content: SizedBox(
+        width: kIsWeb ? 384 : null,
+        child: Form(
+          key: _form,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                obscureText: !_showCurrent,
+                maxLength: 128,
+                enabled: !_saving,
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  labelText: 'Mật khẩu hiện tại',
+                  floatingLabelBehavior: kIsWeb
+                      ? FloatingLabelBehavior.always
+                      : null,
+                  counterText: '',
+                  prefixIcon: kIsWeb
+                      ? const Icon(Icons.lock_outline_rounded, size: 18)
+                      : null,
+                  suffixIcon: kIsWeb
+                      ? _visibility(
+                          _showCurrent,
+                          'mật khẩu hiện tại',
+                          () => setState(() => _showCurrent = !_showCurrent),
+                        )
+                      : null,
+                ),
+                validator: (value) => value?.isNotEmpty == true
+                    ? null
+                    : 'Nhập mật khẩu hiện tại.',
+                onChanged: (value) => _current = value,
               ),
-              validator: (value) =>
-                  value?.isNotEmpty == true ? null : 'Nhập mật khẩu hiện tại.',
-              onChanged: (value) => _current = value,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              obscureText: true,
-              maxLength: 128,
-              enabled: !_saving,
-              textInputAction: TextInputAction.done,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Mật khẩu mới',
-                helperText: 'Từ 12 đến 128 ký tự',
-                counterText: '',
+              const SizedBox(height: 16),
+              TextFormField(
+                obscureText: !_showNext,
+                maxLength: 128,
+                enabled: !_saving,
+                textInputAction: TextInputAction.done,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  labelText: 'Mật khẩu mới',
+                  floatingLabelBehavior: kIsWeb
+                      ? FloatingLabelBehavior.always
+                      : null,
+                  helperText: 'Từ 12 đến 128 ký tự',
+                  counterText: '',
+                  prefixIcon: kIsWeb
+                      ? const Icon(Icons.lock_outline_rounded, size: 18)
+                      : null,
+                  suffixIcon: kIsWeb
+                      ? _visibility(
+                          _showNext,
+                          'mật khẩu mới',
+                          () => setState(() => _showNext = !_showNext),
+                        )
+                      : null,
+                ),
+                validator: (value) => (value?.length ?? 0) >= 12
+                    ? null
+                    : 'Mật khẩu mới cần ít nhất 12 ký tự.',
+                onChanged: (value) => _next = value,
+                onFieldSubmitted: (_) => _submit(),
               ),
-              validator: (value) => (value?.length ?? 0) >= 12
-                  ? null
-                  : 'Mật khẩu mới cần ít nhất 12 ký tự.',
-              onChanged: (value) => _next = value,
-              onFieldSubmitted: (_) => _submit(),
-            ),
-            if (_error case final error?)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    error,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+              if (_error case final error?)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [

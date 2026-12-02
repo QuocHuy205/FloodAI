@@ -1,11 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/fluid_web_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/flood_brand_art.dart';
+import '../../../shared/widgets/fluid_controls.dart';
+import '../../../shared/widgets/fluid_web.dart';
 import '../../areas/view_models/followed_areas_view_model.dart';
 import '../../auth/models/account.dart';
 import '../../flow/view_models/flow_view_models.dart';
@@ -35,20 +39,42 @@ class ProfileView extends StatelessWidget {
 
   static const _appVersion = 'v1.0.0'; // pubspec.yaml version name.
 
-  Future<void> _info(BuildContext context, String title, String message) =>
-      showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(message),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Đóng'),
-            ),
-          ],
+  Future<void> _info(
+    BuildContext context,
+    String title,
+    String message, {
+    IconData icon = Icons.info_outline_rounded,
+  }) {
+    Widget dialog(BuildContext context) => AlertDialog(
+      scrollable: kIsWeb,
+      title: kIsWeb
+          ? FluidDialogHeading(title: title, icon: icon)
+          : Text(title),
+      content: SizedBox(width: kIsWeb ? 384 : null, child: Text(message)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Đóng'),
         ),
+      ],
+    );
+    return kIsWeb
+        ? showFluidDialog<void>(context: context, builder: dialog)
+        : showDialog<void>(context: context, builder: dialog);
+  }
+
+  void _locationSettings(BuildContext context) {
+    if (kIsWeb) {
+      _info(
+        context,
+        'Quyền vị trí',
+        'Mở cài đặt của trang ở cạnh thanh địa chỉ, cho phép Vị trí rồi thử lại trong Thời tiết. Bạn vẫn có thể chọn khu vực thủ công.',
+        icon: Icons.location_on_outlined,
       );
+    } else {
+      openLocationSettings();
+    }
+  }
 
   Future<void> _settings(BuildContext context) => showModalBottomSheet<void>(
     context: context,
@@ -75,7 +101,7 @@ class ProfileView extends StatelessWidget {
                   _ProfileRow(
                     Icons.location_on_outlined,
                     'Quyền vị trí',
-                    onTap: () => open(openLocationSettings),
+                    onTap: () => open(() => _locationSettings(context)),
                   ),
                   _ProfileRow(
                     Icons.settings_ethernet,
@@ -98,17 +124,15 @@ class ProfileView extends StatelessWidget {
     _ProfileRow(
       Icons.location_on_outlined,
       'Quyền vị trí',
-      onTap: openLocationSettings,
+      onTap: () => _locationSettings(context),
     ),
-    if (!guest)
+    if (!guest && !kIsWeb) _notificationRow(context),
+    if (kIsWeb)
       _ProfileRow(
-        Icons.notifications_none_rounded,
-        'Thông báo',
-        onTap: () => _info(
-          context,
-          'Thông báo',
-          'FloodAI hiện chưa gửi thông báo đẩy. Bạn có thể xem dữ liệu mới trong ứng dụng.',
-        ),
+        Icons.storage_outlined,
+        'Nguồn dữ liệu',
+        value: 'Open-Meteo · GloFAS',
+        onTap: () => _dataSources(context),
       ),
     _ProfileRow(
       Icons.info_outline_rounded,
@@ -119,52 +143,116 @@ class ProfileView extends StatelessWidget {
         'FloodAI tổng hợp dự báo thời tiết, lưu lượng sông và ghi nhận từ cộng đồng.',
       ),
     ),
-    _ProfileRow(
-      Icons.storage_outlined,
-      'Nguồn dữ liệu',
-      onTap: () => _info(
-        context,
-        'Nguồn dữ liệu',
-        'Thời tiết từ Open-Meteo. Dự báo lưu lượng sông từ GloFAS qua Open-Meteo. Các ghi nhận Cộng đồng do người dùng chia sẻ.',
-      ),
-    ),
-    if (guest)
+    if (!kIsWeb)
       _ProfileRow(
-        Icons.phone_android_outlined,
+        Icons.storage_outlined,
+        'Nguồn dữ liệu',
+        onTap: () => _dataSources(context),
+      ),
+    if (kIsWeb)
+      _ProfileRow(
+        Icons.settings_ethernet,
+        'Kiểm tra kết nối',
+        onTap: openConnection,
+      ),
+    if (guest || kIsWeb)
+      _ProfileRow(
+        kIsWeb
+            ? Icons.check_circle_outline_rounded
+            : Icons.phone_android_outlined,
         'Phiên bản ứng dụng',
         value: _appVersion,
-        onTap: () =>
-            _info(context, 'Phiên bản ứng dụng', 'FloodAI $_appVersion'),
+        chevron: !kIsWeb,
+        onTap: kIsWeb
+            ? null
+            : () =>
+                  _info(context, 'Phiên bản ứng dụng', 'FloodAI $_appVersion'),
       ),
   ];
 
+  _ProfileRow _notificationRow(BuildContext context) => _ProfileRow(
+    Icons.notifications_none_rounded,
+    'Thông báo',
+    onTap: () => _info(
+      context,
+      'Thông báo',
+      'FloodAI hiện chưa gửi thông báo đẩy. Bạn có thể xem dữ liệu mới trong ứng dụng.',
+      icon: Icons.notifications_none_rounded,
+    ),
+  );
+
+  Future<void> _dataSources(BuildContext context) => _info(
+    context,
+    'Nguồn dữ liệu',
+    'Thời tiết từ Open-Meteo. Dự báo lưu lượng sông từ GloFAS qua Open-Meteo. Các ghi nhận Cộng đồng do người dùng chia sẻ.',
+    icon: Icons.storage_outlined,
+  );
+
   Future<void> _editName(BuildContext context, Account user) async {
     var name = user.displayName;
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Đổi tên hiển thị'),
-        content: TextFormField(
-          initialValue: name,
-          maxLength: 100,
-          onChanged: (value) => name = value,
-          decoration: const InputDecoration(labelText: 'Tên hiển thị'),
+    final form = GlobalKey<FormState>();
+    Widget dialog(BuildContext dialogContext) {
+      void submit() {
+        if (kIsWeb) {
+          if (form.currentState?.validate() != true) return;
+          Navigator.of(dialogContext).pop(name.trim());
+        } else if (name.trim().isNotEmpty) {
+          Navigator.of(dialogContext).pop(name);
+        }
+      }
+
+      return AlertDialog(
+        scrollable: kIsWeb,
+        title: kIsWeb
+            ? const FluidDialogHeading(
+                title: 'Đổi tên hiển thị',
+                icon: Icons.edit_outlined,
+              )
+            : const Text('Đổi tên hiển thị'),
+        content: SizedBox(
+          width: kIsWeb ? 384 : null,
+          child: Form(
+            key: form,
+            child: TextFormField(
+              initialValue: user.displayName,
+              maxLength: 100,
+              autofocus: kIsWeb && FluidLayout.wide(dialogContext),
+              textInputAction: TextInputAction.done,
+              onChanged: (value) => name = value,
+              onFieldSubmitted: kIsWeb ? (_) => submit() : null,
+              validator: kIsWeb
+                  ? (value) => (value ?? '').trim().isEmpty
+                        ? 'Nhập tên hiển thị.'
+                        : null
+                  : null,
+              decoration: const InputDecoration(
+                labelText: 'Tên hiển thị',
+                prefixIcon: kIsWeb
+                    ? Icon(Icons.person_outline_rounded, size: 18)
+                    : null,
+              ),
+            ),
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text('Hủy'),
           ),
-          FilledButton(
-            onPressed: () {
-              if (name.trim().isNotEmpty) Navigator.of(context).pop(name);
-            },
-            child: const Text('Lưu'),
-          ),
+          FilledButton(onPressed: submit, child: const Text('Lưu')),
         ],
-      ),
-    );
-    if (context.mounted && result != null) await model.updateName(result);
+      );
+    }
+
+    final pending = kIsWeb
+        ? showFluidDialog<String>(context: context, builder: dialog)
+        : showDialog<String>(context: context, builder: dialog);
+    final result = await pending;
+    if (context.mounted &&
+        result != null &&
+        (!kIsWeb || result != user.displayName)) {
+      await model.updateName(result);
+    }
   }
 
   Widget _accountCard(BuildContext context, Account user) => Material(
@@ -221,7 +309,31 @@ class ProfileView extends StatelessWidget {
     ),
   );
 
-  List<Widget> _signedIn(BuildContext context, Account user) {
+  _ProfileRow _passwordRow(BuildContext context) => _ProfileRow(
+    Icons.lock_outline_rounded,
+    'Đổi mật khẩu',
+    onTap: model.busy
+        ? null
+        : () {
+            Widget dialog(BuildContext _) =>
+                ProfilePasswordDialog(session: model.session);
+            if (kIsWeb) {
+              showFluidDialog<void>(
+                context: context,
+                barrierDismissible: false,
+                builder: dialog,
+              );
+            } else {
+              showDialog<void>(
+                context: context,
+                barrierDismissible: false,
+                builder: dialog,
+              );
+            }
+          },
+  );
+
+  List<_ProfileRow> _followRows() {
     final areaCount = !areas.loading && areas.error == null
         ? areas.followedIds.length.toString()
         : null;
@@ -232,60 +344,45 @@ class ProfileView extends StatelessWidget {
               .toString()
         : null;
     return [
-      _accountCard(context, user),
-      const _SectionLabel('Theo dõi của tôi'),
-      for (final row in [
-        _ProfileRow(
-          AppIcons.bookmarksOutlined,
-          'Khu vực đang theo dõi',
-          value: areaCount,
-          onTap: openFollowedAreas,
-        ),
-        _ProfileRow(
-          AppIcons.waterOutlined,
-          'Điểm sông ngòi đã lưu',
-          value: flowCount,
-          onTap: openSavedForecasts,
-        ),
-        _ProfileRow(
-          AppIcons.forumOutlined,
-          'Bài viết của tôi',
-          onTap: openMyPosts,
-        ),
-      ])
-        _ProfileMenu(rows: [row]),
-      const _SectionLabel('Tài khoản & cài đặt', top: 22),
-      _ProfileMenu(
-        rows: [
-          _ProfileRow(
-            Icons.lock_outline_rounded,
-            'Đổi mật khẩu',
-            onTap: model.busy
-                ? null
-                : () => showDialog<void>(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (_) =>
-                        ProfilePasswordDialog(session: model.session),
-                  ),
-          ),
-          ..._information(context, guest: false),
-        ],
+      _ProfileRow(
+        AppIcons.bookmarksOutlined,
+        'Khu vực đang theo dõi',
+        value: areaCount,
+        onTap: openFollowedAreas,
       ),
-      const SizedBox(height: 24),
-      _ProfileMenu(
-        rows: [
-          _ProfileRow(
-            Icons.logout_rounded,
-            'Đăng xuất',
-            color: AppColors.error,
-            chevron: false,
-            onTap: model.busy ? null : model.logout,
-          ),
-        ],
+      _ProfileRow(
+        AppIcons.waterOutlined,
+        'Điểm sông ngòi đã lưu',
+        value: flowCount,
+        onTap: openSavedForecasts,
+      ),
+      _ProfileRow(
+        AppIcons.forumOutlined,
+        'Bài viết của tôi',
+        onTap: openMyPosts,
       ),
     ];
   }
+
+  _ProfileRow _logoutRow() => _ProfileRow(
+    Icons.logout_rounded,
+    'Đăng xuất',
+    color: kIsWeb ? FluidColors.error : AppColors.error,
+    chevron: false,
+    onTap: model.busy ? null : model.logout,
+  );
+
+  List<Widget> _signedIn(BuildContext context, Account user) => [
+    _accountCard(context, user),
+    const _SectionLabel('Theo dõi của tôi'),
+    for (final row in _followRows()) _ProfileMenu(rows: [row]),
+    const _SectionLabel('Tài khoản & cài đặt', top: 22),
+    _ProfileMenu(
+      rows: [_passwordRow(context), ..._information(context, guest: false)],
+    ),
+    const SizedBox(height: 24),
+    _ProfileMenu(rows: [_logoutRow()]),
+  ];
 
   List<Widget> _guest(BuildContext context) => [
     if (model.session.restoreError != null)
@@ -334,44 +431,212 @@ class ProfileView extends StatelessWidget {
     _ProfileMenu(rows: _information(context, guest: true)),
   ];
 
+  Widget _webProfile(BuildContext context, Account? user) => FluidContent(
+    child: ListView(
+      padding: const EdgeInsets.only(
+        top: 30,
+        bottom: 16,
+      ).withBottomInsetOf(context),
+      children: [
+        const FluidPageHeader(title: 'Cá nhân'),
+        const SizedBox(height: 24),
+        if (model.session.restoreError != null) ...[
+          const InlineNotice(message: 'Chưa thể khôi phục phiên đăng nhập.'),
+          const SizedBox(height: 16),
+        ],
+        AppResponsiveColumns(
+          breakpoint: 760,
+          mainFlex: 5,
+          asideFlex: 7,
+          gap: 24,
+          main: user == null ? _webGuest() : _webAccount(context, user),
+          aside: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (user != null) ...[
+                _WebSettingsGroup(
+                  title: 'Tài khoản và bảo mật',
+                  rows: [_passwordRow(context), _notificationRow(context)],
+                ),
+                const SizedBox(height: 16),
+              ],
+              _WebSettingsGroup(
+                title: 'Hệ thống và dữ liệu',
+                rows: _information(context, guest: user == null),
+              ),
+            ],
+          ),
+        ),
+        const FluidFooter(),
+      ],
+    ),
+  );
+
+  Widget _webGuest() => FluidSurface(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const FluidSectionTitle('Chưa đăng nhập'),
+        const SizedBox(height: 8),
+        const Text(
+          'Đăng nhập để đồng bộ khu vực, điểm dự báo đã lưu và tham gia cộng đồng.',
+          style: TextStyle(color: FluidColors.secondary),
+        ),
+        const SizedBox(height: 18),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            FilledButton(
+              key: const ValueKey('profile-login'),
+              onPressed: onSignIn,
+              child: const Text('Đăng nhập'),
+            ),
+            FilledButton.tonal(
+              key: const ValueKey('profile-register'),
+              onPressed: onRegister,
+              style: fluidTonalButtonStyle(),
+              child: const Text('Đăng ký'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _webAccount(BuildContext context, Account user) {
+    final initials = user.displayName
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .take(2)
+        .map((word) => word.characters.first.toUpperCase())
+        .join();
+    return FluidSurface(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                ExcludeSemantics(
+                  child: CircleAvatar(
+                    backgroundColor: FluidColors.primary,
+                    foregroundColor: Colors.white,
+                    radius: 25,
+                    child: initials.isEmpty
+                        ? const Icon(Icons.person_outline_rounded, size: 23)
+                        : Text(
+                            initials,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SelectableText(
+                        user.displayName,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      SelectableText(
+                        user.email,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: FluidColors.secondary,
+                        ),
+                      ),
+                      if (user.isAdmin)
+                        const Text(
+                          'Quản trị viên',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: FluidColors.secondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FluidIconAction(
+                  label: 'Đổi tên hiển thị',
+                  icon: Icons.edit_outlined,
+                  onPressed: model.busy ? null : () => _editName(context, user),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 1, indent: 20, endIndent: 20),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 15, 20, 4),
+            child: Semantics(
+              header: true,
+              child: const Text(
+                'Theo dõi của tôi',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: FluidColors.secondary,
+                ),
+              ),
+            ),
+          ),
+          ..._followRows(),
+          const Divider(height: 1, indent: 20, endIndent: 20),
+          _logoutRow(),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([model, model.session, areas, flows]),
     builder: (context, _) {
       final user = model.session.user;
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Cá nhân'),
-          titleTextStyle: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-          ),
-          actions: [
-            IconButton(
-              onPressed: () => _settings(context),
-              tooltip: 'Cài đặt',
-              icon: const Icon(Icons.settings_outlined, size: 27),
-            ),
-            const SizedBox(width: 10),
-          ],
-        ),
+        appBar: kIsWeb
+            ? null
+            : AppBar(
+                title: const Text('Cá nhân'),
+                titleTextStyle: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontSize: 26, fontWeight: FontWeight.w700),
+                actions: [
+                  IconButton(
+                    onPressed: () => _settings(context),
+                    tooltip: 'Cài đặt',
+                    icon: const Icon(Icons.settings_outlined, size: 27),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+              ),
         body: model.session.restoring
             ? const Center(child: CircularProgressIndicator())
             : AsyncBody(
                 model: model,
-                child: AppContentWidth(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(
-                      18,
-                      8,
-                      18,
-                      26,
-                    ).withBottomInsetOf(context),
-                    children: user == null
-                        ? _guest(context)
-                        : _signedIn(context, user),
-                  ),
-                ),
+                child: kIsWeb
+                    ? _webProfile(context, user)
+                    : AppContentWidth(
+                        webMaxWidth: 620,
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(
+                            18,
+                            8,
+                            18,
+                            26,
+                          ).withBottomInsetOf(context),
+                          children: user == null
+                              ? _guest(context)
+                              : _signedIn(context, user),
+                        ),
+                      ),
               ),
       );
     },
@@ -425,6 +690,34 @@ class _ProfileMenu extends StatelessWidget {
   );
 }
 
+class _WebSettingsGroup extends StatelessWidget {
+  const _WebSettingsGroup({required this.title, required this.rows});
+
+  final String title;
+  final List<_ProfileRow> rows;
+
+  @override
+  Widget build(BuildContext context) => FluidSurface(
+    padding: const EdgeInsets.only(bottom: 7),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 17, 20, 13),
+          child: Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        for (final row in rows) ...[const Divider(height: 1), row],
+      ],
+    ),
+  );
+}
+
 class _ProfileRow extends StatelessWidget {
   const _ProfileRow(
     this.icon,
@@ -443,48 +736,69 @@ class _ProfileRow extends StatelessWidget {
   final bool chevron;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 46),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            children: [
-              Icon(icon, size: 22, color: color ?? AppColors.primary),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(fontSize: 14, color: color),
+  Widget build(BuildContext context) {
+    final valueText = value == null
+        ? null
+        : Text(
+            value!,
+            textAlign: kIsWeb ? TextAlign.end : null,
+            style: AppTypography.secondary.copyWith(
+              color: kIsWeb ? FluidColors.secondary : AppColors.secondaryText,
+              fontSize: 13,
+            ),
+          );
+    return InkWell(
+      onTap: onTap,
+      hoverColor: kIsWeb ? FluidColors.hover : null,
+      focusColor: kIsWeb ? FluidColors.soft : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: kIsWeb ? 20 : 14),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: kIsWeb ? 50 : 46),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: kIsWeb ? 18 : 22,
+                  color:
+                      color ??
+                      (kIsWeb ? FluidColors.primary : AppColors.primary),
                 ),
-              ),
-              if (value != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  value!,
-                  style: AppTypography.secondary.copyWith(
-                    color: AppColors.secondaryText,
-                    fontSize: 13,
+                const SizedBox(width: kIsWeb ? 12 : 15),
+                Expanded(
+                  flex: kIsWeb ? 2 : 1,
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: color,
+                      fontWeight: kIsWeb ? FontWeight.w500 : null,
+                    ),
                   ),
                 ),
+                if (valueText != null) ...[
+                  const SizedBox(width: 8),
+                  if (kIsWeb) Expanded(child: valueText) else valueText,
+                ],
+                if (chevron) ...[
+                  const SizedBox(width: kIsWeb ? 8 : 5),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: kIsWeb
+                        ? FluidColors.primary
+                        : AppColors.secondaryText,
+                    size: kIsWeb ? 18 : 21,
+                  ),
+                ],
               ],
-              if (chevron) ...[
-                const SizedBox(width: 5),
-                const Icon(
-                  Icons.chevron_right,
-                  color: AppColors.secondaryText,
-                  size: 21,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _GuestArt extends StatelessWidget {

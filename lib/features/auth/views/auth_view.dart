@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/fluid_web_theme.dart';
 import '../view_models/auth_view_model.dart';
 import 'auth_hero.dart';
+import 'web_auth_layout.dart';
 
 class AuthView extends StatefulWidget {
   const AuthView({
@@ -32,6 +35,8 @@ class AuthView extends StatefulWidget {
   }) {
     final duration = reduceMotion
         ? Duration.zero
+        : kIsWeb
+        ? FluidLayout.pageMotion
         : const Duration(milliseconds: 210);
     return PageRouteBuilder<String>(
       settings: RouteSettings(name: register ? _registerRoute : _loginRoute),
@@ -44,7 +49,7 @@ class AuthView extends StatefulWidget {
         hasPreviousAuthPage: hasPreviousAuthPage,
       ),
       transitionsBuilder: (context, animation, _, child) {
-        if (reduceMotion || MediaQuery.disableAnimationsOf(context)) {
+        if (kIsWeb || reduceMotion || MediaQuery.disableAnimationsOf(context)) {
           return child;
         }
         final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
@@ -220,6 +225,24 @@ class _AuthViewState extends State<AuthView> {
     String? helper,
     Widget? suffix,
   }) {
+    if (kIsWeb) {
+      return InputDecoration(
+        hintText: switch (label) {
+          'Email' => 'you@example.com',
+          'Tên hiển thị' => 'Nhập tên hiển thị',
+          _ => 'Nhập mật khẩu',
+        },
+        hintStyle: const TextStyle(color: FluidColors.secondary, fontSize: 14),
+        helperText: helper,
+        helperMaxLines: 3,
+        errorMaxLines: 3,
+        counterText: '',
+        constraints: const BoxConstraints(minHeight: 50),
+        prefixIcon: Icon(icon, size: 18),
+        prefixIconColor: FluidColors.secondary,
+        suffixIcon: suffix,
+      );
+    }
     const radius = BorderRadius.all(Radius.circular(16));
     return InputDecoration(
       labelText: label,
@@ -268,6 +291,25 @@ class _AuthViewState extends State<AuthView> {
     );
   }
 
+  Widget _labeledField(String label, Widget field) => kIsWeb
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ExcludeSemantics(
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Semantics(label: label, child: field),
+          ],
+        )
+      : field;
+
   Widget _fields(bool busy, Duration motion) => AutofillGroup(
     onDisposeAction: AutofillContextAction.cancel,
     child: Form(
@@ -276,94 +318,103 @@ class _AuthViewState extends State<AuthView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_register) ...[
-            TextFormField(
-              key: const ValueKey('auth-name'),
-              controller: _name,
-              focusNode: _nameFocus,
-              enabled: !busy,
-              maxLength: 100,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.nickname],
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              style: AppTypography.body,
-              decoration: _decoration('Tên hiển thị', Icons.person_outline),
-              validator: _validateName,
-              forceErrorText: _hasFieldError('displayName')
-                  ? 'Kiểm tra tên hiển thị, tối đa 100 ký tự.'
-                  : null,
-              onChanged: _edited,
-              onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+            _labeledField(
+              'Tên hiển thị',
+              TextFormField(
+                key: const ValueKey('auth-name'),
+                controller: _name,
+                focusNode: _nameFocus,
+                enabled: !busy,
+                maxLength: 100,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.nickname],
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                style: AppTypography.body,
+                decoration: _decoration('Tên hiển thị', Icons.person_outline),
+                validator: _validateName,
+                forceErrorText: _hasFieldError('displayName')
+                    ? 'Kiểm tra tên hiển thị, tối đa 100 ký tự.'
+                    : null,
+                onChanged: _edited,
+                onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
-          TextFormField(
-            key: const ValueKey('auth-email'),
-            controller: _email,
-            focusNode: _emailFocus,
-            enabled: !busy,
-            maxLength: 254,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            autofillHints: _register
-                ? const [AutofillHints.email]
-                : const [AutofillHints.username, AutofillHints.email],
-            autocorrect: false,
-            enableSuggestions: false,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            style: AppTypography.body,
-            decoration: _decoration('Email', Icons.mail_outline_rounded),
-            validator: _validateEmail,
-            forceErrorText: _hasFieldError('email')
-                ? 'Kiểm tra lại địa chỉ email.'
-                : null,
-            onChanged: _edited,
-            onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+          _labeledField(
+            'Email',
+            TextFormField(
+              key: const ValueKey('auth-email'),
+              controller: _email,
+              focusNode: _emailFocus,
+              enabled: !busy,
+              maxLength: 254,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: _register
+                  ? const [AutofillHints.email]
+                  : const [AutofillHints.username, AutofillHints.email],
+              autocorrect: false,
+              enableSuggestions: false,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              style: AppTypography.body,
+              decoration: _decoration('Email', Icons.mail_outline_rounded),
+              validator: _validateEmail,
+              forceErrorText: _hasFieldError('email')
+                  ? 'Kiểm tra lại địa chỉ email.'
+                  : null,
+              onChanged: _edited,
+              onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            key: const ValueKey('auth-password'),
-            controller: _password,
-            focusNode: _passwordFocus,
-            enabled: !busy,
-            maxLength: 128,
-            obscureText: !_showPassword,
-            keyboardType: TextInputType.visiblePassword,
-            textInputAction: TextInputAction.done,
-            autofillHints: _register
-                ? const [AutofillHints.newPassword]
-                : const [AutofillHints.password],
-            autocorrect: false,
-            enableSuggestions: false,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            style: AppTypography.body,
-            decoration: _decoration(
-              'Mật khẩu',
-              Icons.lock_outline_rounded,
-              helper: _register ? 'Mật khẩu từ 12 đến 128 ký tự' : null,
-              suffix: IconButton(
-                tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
-                onPressed: busy
-                    ? null
-                    : () => setState(() => _showPassword = !_showPassword),
-                icon: AnimatedSwitcher(
-                  duration: motion,
-                  child: Icon(
-                    _showPassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    key: ValueKey(_showPassword),
-                    size: 22,
+          _labeledField(
+            'Mật khẩu',
+            TextFormField(
+              key: const ValueKey('auth-password'),
+              controller: _password,
+              focusNode: _passwordFocus,
+              enabled: !busy,
+              maxLength: 128,
+              obscureText: !_showPassword,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.done,
+              autofillHints: _register
+                  ? const [AutofillHints.newPassword]
+                  : const [AutofillHints.password],
+              autocorrect: false,
+              enableSuggestions: false,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              style: AppTypography.body,
+              decoration: _decoration(
+                'Mật khẩu',
+                Icons.lock_outline_rounded,
+                helper: _register ? 'Mật khẩu từ 12 đến 128 ký tự' : null,
+                suffix: IconButton(
+                  tooltip: _showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu',
+                  onPressed: busy
+                      ? null
+                      : () => setState(() => _showPassword = !_showPassword),
+                  icon: AnimatedSwitcher(
+                    duration: motion,
+                    child: Icon(
+                      _showPassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      key: ValueKey(_showPassword),
+                      size: kIsWeb ? 18 : 22,
+                    ),
                   ),
                 ),
               ),
+              validator: _validatePassword,
+              forceErrorText: _hasFieldError('password')
+                  ? 'Kiểm tra lại độ dài mật khẩu.'
+                  : null,
+              onChanged: _edited,
+              onFieldSubmitted: (_) => _submit(),
             ),
-            validator: _validatePassword,
-            forceErrorText: _hasFieldError('password')
-                ? 'Kiểm tra lại độ dài mật khẩu.'
-                : null,
-            onChanged: _edited,
-            onFieldSubmitted: (_) => _submit(),
           ),
         ],
       ),
@@ -375,12 +426,12 @@ class _AuthViewState extends State<AuthView> {
     onPressed: busy ? null : _submit,
     style: FilledButton.styleFrom(
       minimumSize: const Size.fromHeight(52),
-      shape: const StadiumBorder(),
+      shape: kIsWeb ? null : const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       textStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w700),
       disabledBackgroundColor: AppColors.primaryContainer,
       disabledForegroundColor: AppColors.primary,
-      elevation: 1,
+      elevation: kIsWeb ? 0 : 1,
     ),
     child: Row(
       children: [
@@ -404,13 +455,18 @@ class _AuthViewState extends State<AuthView> {
             ),
           ),
         ),
-        const SizedBox(width: 22, child: Icon(Icons.chevron_right, size: 22)),
+        const SizedBox(
+          width: 22,
+          child: kIsWeb ? null : Icon(Icons.chevron_right, size: 22),
+        ),
       ],
     ),
   );
 
   Widget _footer(bool busy) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+    padding: kIsWeb
+        ? EdgeInsets.zero
+        : const EdgeInsets.fromLTRB(16, 16, 16, 20),
     child: Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -429,6 +485,66 @@ class _AuthViewState extends State<AuthView> {
       ],
     ),
   );
+
+  Widget _webBody(
+    BuildContext context,
+    bool busy,
+    String? feedback,
+    Duration motion,
+  ) {
+    return WebAuthLayout(
+      form: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: busy ? null : () => Navigator.maybePop(context),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              label: const Text('Quay lại'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Semantics(
+            header: true,
+            child: Text(
+              _register ? 'Tạo tài khoản' : 'Đăng nhập',
+              key: const ValueKey('auth-heading'),
+              style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                fontSize: 34,
+                letterSpacing: -.8,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          _fields(busy, motion),
+          _animateSize(
+            feedback == null
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: _AuthFeedback(
+                      text: feedback,
+                      error: widget.model.error != null,
+                    ),
+                  ),
+            motion,
+          ),
+          const SizedBox(height: 20),
+          _submitButton(busy, motion == Duration.zero),
+          const SizedBox(height: 12),
+          const Divider(),
+          TextButton(
+            key: const ValueKey('auth-guest'),
+            onPressed: busy ? null : _leaveAuth,
+            child: const Text('Tiếp tục với tư cách khách'),
+          ),
+          _footer(busy),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -460,139 +576,163 @@ class _AuthViewState extends State<AuthView> {
               if (didPop && model.error != null) model.clearFeedback();
             },
             child: Scaffold(
-              body: Stack(
-                children: [
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: MediaQuery.paddingOf(context).top,
-                    child: const ColoredBox(color: AuthHero.sky),
-                  ),
-                  SafeArea(
-                    child: LayoutBuilder(
-                      builder: (context, viewport) => SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: 480,
-                              minHeight: viewport.maxHeight,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    AuthHero(
-                                      height: heroHeight,
-                                      compact: compact,
-                                      register: _register,
-                                      onBack: busy
-                                          ? null
-                                          : () => Navigator.maybePop(context),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.xl,
-                                      ),
-                                      child: Column(
+              body: kIsWeb
+                  ? _webBody(context, busy, feedback, motion)
+                  : Stack(
+                      children: [
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          height: MediaQuery.paddingOf(context).top,
+                          child: const ColoredBox(color: AuthHero.sky),
+                        ),
+                        SafeArea(
+                          child: LayoutBuilder(
+                            builder: (context, viewport) => SingleChildScrollView(
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: 480,
+                                    minHeight: viewport.maxHeight,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          Semantics(
-                                            header: true,
-                                            child: Text(
-                                              _register
-                                                  ? 'Đăng ký'
-                                                  : 'Đăng nhập',
-                                              key: const ValueKey(
-                                                'auth-heading',
-                                              ),
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .headlineLarge!
-                                                  .copyWith(
-                                                    fontSize: short ? 28 : 31,
-                                                    height: 1.18,
-                                                    letterSpacing: -.7,
+                                          AuthHero(
+                                            height: heroHeight,
+                                            compact: compact,
+                                            register: _register,
+                                            onBack: busy
+                                                ? null
+                                                : () => Navigator.maybePop(
+                                                    context,
                                                   ),
+                                          ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: AppSpacing.xl,
                                             ),
-                                          ),
-                                          const SizedBox(height: AppSpacing.sm),
-                                          Text(
-                                            _register
-                                                ? 'Tạo tài khoản để lưu khu vực và tham gia Cộng đồng.'
-                                                : 'Truy cập tài khoản để theo dõi và quản lý khu vực của bạn.',
-                                            style: AppTypography.body.copyWith(
-                                              color: AppColors.secondaryText,
-                                              fontSize: 15,
-                                              height: 1.4,
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            height: compact
-                                                ? 16
-                                                : _register
-                                                ? 18
-                                                : 30,
-                                          ),
-                                          _fields(busy, motion),
-                                          _animateSize(
-                                            feedback == null
-                                                ? const SizedBox(
-                                                    width: double.infinity,
-                                                  )
-                                                : Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          top: AppSpacing.md,
-                                                        ),
-                                                    child: _AuthFeedback(
-                                                      text: feedback,
-                                                      error:
-                                                          model.error != null,
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: [
+                                                Semantics(
+                                                  header: true,
+                                                  child: Text(
+                                                    _register
+                                                        ? 'Đăng ký'
+                                                        : 'Đăng nhập',
+                                                    key: const ValueKey(
+                                                      'auth-heading',
                                                     ),
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .headlineLarge!
+                                                        .copyWith(
+                                                          fontSize: short
+                                                              ? 28
+                                                              : 31,
+                                                          height: 1.18,
+                                                          letterSpacing: -.7,
+                                                        ),
                                                   ),
-                                            motion,
-                                          ),
-                                          SizedBox(
-                                            height: compact || _register
-                                                ? 20
-                                                : 36,
-                                          ),
-                                          _submitButton(busy, reduceMotion),
-                                          const SizedBox(height: AppSpacing.xs),
-                                          TextButton(
-                                            key: const ValueKey('auth-guest'),
-                                            onPressed: busy ? null : _leaveAuth,
-                                            style: TextButton.styleFrom(
-                                              foregroundColor:
-                                                  AppColors.secondaryText,
-                                            ),
-                                            child: const Text(
-                                              'Tiếp tục với tư cách khách',
+                                                ),
+                                                const SizedBox(
+                                                  height: AppSpacing.sm,
+                                                ),
+                                                Text(
+                                                  _register
+                                                      ? 'Tạo tài khoản để lưu khu vực và tham gia Cộng đồng.'
+                                                      : 'Truy cập tài khoản để theo dõi và quản lý khu vực của bạn.',
+                                                  style: AppTypography.body
+                                                      .copyWith(
+                                                        color: AppColors
+                                                            .secondaryText,
+                                                        fontSize: 15,
+                                                        height: 1.4,
+                                                      ),
+                                                ),
+                                                SizedBox(
+                                                  height: compact
+                                                      ? 16
+                                                      : _register
+                                                      ? 18
+                                                      : 30,
+                                                ),
+                                                _fields(busy, motion),
+                                                _animateSize(
+                                                  feedback == null
+                                                      ? const SizedBox(
+                                                          width:
+                                                              double.infinity,
+                                                        )
+                                                      : Padding(
+                                                          padding:
+                                                              const EdgeInsets.only(
+                                                                top: AppSpacing
+                                                                    .md,
+                                                              ),
+                                                          child: _AuthFeedback(
+                                                            text: feedback,
+                                                            error:
+                                                                model.error !=
+                                                                null,
+                                                          ),
+                                                        ),
+                                                  motion,
+                                                ),
+                                                SizedBox(
+                                                  height: compact || _register
+                                                      ? 20
+                                                      : 36,
+                                                ),
+                                                _submitButton(
+                                                  busy,
+                                                  reduceMotion,
+                                                ),
+                                                const SizedBox(
+                                                  height: AppSpacing.xs,
+                                                ),
+                                                TextButton(
+                                                  key: const ValueKey(
+                                                    'auth-guest',
+                                                  ),
+                                                  onPressed: busy
+                                                      ? null
+                                                      : _leaveAuth,
+                                                  style: TextButton.styleFrom(
+                                                    foregroundColor:
+                                                        AppColors.secondaryText,
+                                                  ),
+                                                  child: const Text(
+                                                    'Tiếp tục với tư cách khách',
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ],
+                                      _footer(busy),
+                                    ],
+                                  ),
                                 ),
-                                _footer(busy),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ),
           );
         },
