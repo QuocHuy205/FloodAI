@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/fluid_web_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/fluid_web.dart';
@@ -126,6 +127,83 @@ class _ConnectionViewState extends State<ConnectionView> {
     super.dispose();
   }
 
+  Widget _mobileStatus(BuildContext context) {
+    final model = widget.model;
+    final (title, icon, color) = switch ((
+      model.busy,
+      model.error,
+      model.healthy,
+    )) {
+      (true, _, _) => (
+        'Đang kiểm tra…',
+        Icons.sync_rounded,
+        MobileColors.primary,
+      ),
+      (false, Object(), _) => (
+        'Chưa kết nối được',
+        Icons.wifi_off_rounded,
+        MobileColors.error,
+      ),
+      (false, null, true) => (
+        'Kết nối ổn định',
+        Icons.check_circle_outline_rounded,
+        Colors.teal,
+      ),
+      (false, null, false) => (
+        'Máy chủ phản hồi bất thường',
+        Icons.warning_amber_rounded,
+        MobileColors.warning,
+      ),
+      _ => ('Chưa kiểm tra', Icons.wifi_rounded, MobileColors.primary),
+    };
+    return ListView(
+      padding: const EdgeInsets.all(16).withBottomInsetOf(context),
+      children: [
+        AppSurface(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: color.withValues(alpha: .10),
+                    foregroundColor: color,
+                    child: Icon(icon, size: 22),
+                  ),
+                  title: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: _checkedAt != null && !model.busy
+                      ? Text(
+                          WeatherFormat.timestamp(
+                            _checkedAt!,
+                            'Asia/Ho_Chi_Minh',
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text('Kiểm tra phản hồi của máy chủ FloodAI.'),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: model.busy ? null : _check,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(
+                  model.error == null ? 'Kiểm tra kết nối' : 'Thử lại',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
@@ -133,6 +211,8 @@ class _ConnectionViewState extends State<ConnectionView> {
       appBar: kIsWeb ? null : AppBar(title: const Text('Kiểm tra kết nối')),
       body: kIsWeb
           ? _webStatus(context)
+          : isFloodMobile
+          ? _mobileStatus(context)
           : AsyncBody(
               model: widget.model,
               child: ListView(

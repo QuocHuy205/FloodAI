@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/flood_brand_art.dart';
 
 class AuthHero extends StatelessWidget {
@@ -20,6 +21,7 @@ class AuthHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isFloodMobile) return _mobile(context);
     final back = IconButton(
       onPressed: onBack,
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -164,4 +166,78 @@ class AuthHero extends StatelessWidget {
       ),
     );
   }
+
+  Widget _mobile(BuildContext context) => SizedBox(
+    height: compact
+        ? 94 +
+              MediaQuery.textScalerOf(context).scale(32) +
+              MediaQuery.paddingOf(context).top
+        : height + MediaQuery.paddingOf(context).top,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/weather/posters/mobile_partly_day.jpg',
+          fit: BoxFit.cover,
+          alignment: const Alignment(.15, -.23),
+          cacheWidth: 720,
+          excludeFromSemantics: true,
+        ),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0x55233D55), Color(0xA91B3E55)],
+            ),
+          ),
+        ),
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              18,
+              compact ? 5 : 10,
+              18,
+              compact ? 8 : 19,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                IconButton(
+                  onPressed: onBack,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  icon: const Icon(Icons.arrow_back_rounded, size: 21),
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0x35CBE6F7),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(48, 48),
+                  ),
+                ),
+                Row(
+                  children: [
+                    const FloodBrandMark(size: 39),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'FloodAI',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

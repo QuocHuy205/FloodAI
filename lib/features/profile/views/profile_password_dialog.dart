@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/session/session_controller.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/fluid_controls.dart';
 
 class ProfilePasswordDialog extends StatefulWidget {
@@ -69,6 +70,11 @@ class _ProfilePasswordDialogState extends State<ProfilePasswordDialog> {
               title: 'Đổi mật khẩu',
               icon: Icons.lock_outline_rounded,
             )
+          : isFloodMobile
+          ? const Text(
+              'Đổi mật khẩu',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            )
           : const Text('Đổi mật khẩu'),
       content: SizedBox(
         width: kIsWeb ? 384 : null,
@@ -90,10 +96,10 @@ class _ProfilePasswordDialogState extends State<ProfilePasswordDialog> {
                       ? FloatingLabelBehavior.always
                       : null,
                   counterText: '',
-                  prefixIcon: kIsWeb
+                  prefixIcon: kIsWeb || isFloodMobile
                       ? const Icon(Icons.lock_outline_rounded, size: 18)
                       : null,
-                  suffixIcon: kIsWeb
+                  suffixIcon: kIsWeb || isFloodMobile
                       ? _visibility(
                           _showCurrent,
                           'mật khẩu hiện tại',
@@ -121,10 +127,10 @@ class _ProfilePasswordDialogState extends State<ProfilePasswordDialog> {
                       : null,
                   helperText: 'Từ 12 đến 128 ký tự',
                   counterText: '',
-                  prefixIcon: kIsWeb
+                  prefixIcon: kIsWeb || isFloodMobile
                       ? const Icon(Icons.lock_outline_rounded, size: 18)
                       : null,
-                  suffixIcon: kIsWeb
+                  suffixIcon: kIsWeb || isFloodMobile
                       ? _visibility(
                           _showNext,
                           'mật khẩu mới',

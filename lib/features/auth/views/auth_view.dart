@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/fluid_web_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../view_models/auth_view_model.dart';
 import 'auth_hero.dart';
 import 'web_auth_layout.dart';
@@ -225,14 +226,17 @@ class _AuthViewState extends State<AuthView> {
     String? helper,
     Widget? suffix,
   }) {
-    if (kIsWeb) {
+    if (kIsWeb || isFloodMobile) {
       return InputDecoration(
         hintText: switch (label) {
-          'Email' => 'you@example.com',
+          'Email' => isFloodMobile ? 'ten@email.com' : 'you@example.com',
           'Tên hiển thị' => 'Nhập tên hiển thị',
           _ => 'Nhập mật khẩu',
         },
-        hintStyle: const TextStyle(color: FluidColors.secondary, fontSize: 14),
+        hintStyle: TextStyle(
+          color: isFloodMobile ? MobileColors.secondary : FluidColors.secondary,
+          fontSize: 14,
+        ),
         helperText: helper,
         helperMaxLines: 3,
         errorMaxLines: 3,
@@ -291,15 +295,15 @@ class _AuthViewState extends State<AuthView> {
     );
   }
 
-  Widget _labeledField(String label, Widget field) => kIsWeb
+  Widget _labeledField(String label, Widget field) => kIsWeb || isFloodMobile
       ? Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ExcludeSemantics(
               child: Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 14,
+                style: TextStyle(
+                  fontSize: isFloodMobile ? 13 : 14,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -431,7 +435,7 @@ class _AuthViewState extends State<AuthView> {
       textStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w700),
       disabledBackgroundColor: AppColors.primaryContainer,
       disabledForegroundColor: AppColors.primary,
-      elevation: kIsWeb ? 0 : 1,
+      elevation: kIsWeb || isFloodMobile ? 0 : 1,
     ),
     child: Row(
       children: [
@@ -455,9 +459,11 @@ class _AuthViewState extends State<AuthView> {
             ),
           ),
         ),
-        const SizedBox(
+        SizedBox(
           width: 22,
-          child: kIsWeb ? null : Icon(Icons.chevron_right, size: 22),
+          child: kIsWeb || isFloodMobile
+              ? null
+              : const Icon(Icons.chevron_right, size: 22),
         ),
       ],
     ),
@@ -546,6 +552,99 @@ class _AuthViewState extends State<AuthView> {
     );
   }
 
+  Widget _mobileBody(
+    BuildContext context,
+    bool busy,
+    String? feedback,
+    Duration motion,
+    bool compact,
+  ) {
+    final height = (MediaQuery.sizeOf(context).height * .29).clamp(
+      168.0,
+      263.0,
+    );
+    final safe = MediaQuery.paddingOf(context);
+    final heroHeight = (compact ? 119.0 : height) + safe.top;
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ColoredBox(
+              color: const Color(0xFF244963),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AuthHero(
+                    height: height,
+                    compact: compact,
+                    register: _register,
+                    onBack: busy ? null : () => Navigator.maybePop(context),
+                  ),
+                  Container(
+                    constraints: BoxConstraints(
+                      minHeight: (viewport.maxHeight - heroHeight).clamp(
+                        0,
+                        double.infinity,
+                      ),
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(27),
+                      ),
+                    ),
+                    padding: EdgeInsets.fromLTRB(20, 23, 20, 12 + safe.bottom),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            _register ? 'Tạo tài khoản' : 'Đăng nhập',
+                            key: const ValueKey('auth-heading'),
+                            style: Theme.of(context).textTheme.headlineLarge
+                                ?.copyWith(fontSize: 28, letterSpacing: -.5),
+                          ),
+                        ),
+                        const SizedBox(height: 19),
+                        _fields(busy, motion),
+                        _animateSize(
+                          feedback == null
+                              ? const SizedBox.shrink()
+                              : Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: _AuthFeedback(
+                                    text: feedback,
+                                    error: widget.model.error != null,
+                                  ),
+                                ),
+                          motion,
+                        ),
+                        const SizedBox(height: 19),
+                        _submitButton(busy, motion == Duration.zero),
+                        const SizedBox(height: 6),
+                        TextButton(
+                          key: const ValueKey('auth-guest'),
+                          onPressed: busy ? null : _leaveAuth,
+                          child: const Text('Tiếp tục với tư cách khách'),
+                        ),
+                        const Divider(),
+                        _footer(busy),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final reduceMotion = _reduceMotion(context);
@@ -560,7 +659,11 @@ class _AuthViewState extends State<AuthView> {
     final short = screenHeight < 740;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppSystemUi.light,
+      value: isFloodMobile
+          ? AppSystemUi.light.copyWith(
+              statusBarIconBrightness: Brightness.light,
+            )
+          : AppSystemUi.light,
       child: ListenableBuilder(
         listenable: model,
         builder: (context, _) {
@@ -578,6 +681,8 @@ class _AuthViewState extends State<AuthView> {
             child: Scaffold(
               body: kIsWeb
                   ? _webBody(context, busy, feedback, motion)
+                  : isFloodMobile
+                  ? _mobileBody(context, busy, feedback, motion, compact)
                   : Stack(
                       children: [
                         Positioned(

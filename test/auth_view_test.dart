@@ -79,7 +79,7 @@ void main() {
     });
     await tester.enterText(control('email'), 'guest@example.com');
     await tapControl(tester, 'switch');
-    expect(heading(tester), 'Đăng ký');
+    expect(heading(tester), 'Tạo tài khoản');
     expect(editable(tester, 'email').controller.text, 'guest@example.com');
     await tester.enterText(control('name'), 'Người kiểm thử');
     await tester.enterText(control('password'), 'too-short');
@@ -196,7 +196,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tapControl(tester, 'switch');
-    expect(heading(tester), 'Đăng ký');
+    expect(heading(tester), 'Tạo tài khoản');
     await tester.ensureVisible(control('email'));
     await tester.tap(control('email'));
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);
