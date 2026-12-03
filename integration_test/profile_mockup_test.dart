@@ -150,8 +150,8 @@ void main() {
     await press(find.byType(BackButton));
     await press(find.text('Điểm sông ngòi đã lưu'));
     expect(tester.widget<AppBottomNavigation>(nav).selectedIndex, 3);
-    final saved = find.widgetWithText(FilterChip, 'Đang theo dõi');
-    expect(tester.widget<FilterChip>(saved).selected, isTrue);
+    expect(find.text('Danh mục sông ngòi'), findsOneWidget);
+    expect(find.widgetWithText(InputChip, 'Đang theo dõi'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

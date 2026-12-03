@@ -299,7 +299,7 @@ void main() {
     },
   );
   testWidgets(
-    'shell keeps navigation on GloFAS detail at large text, and selecting never follows',
+    'Android opens a forecast first and preserves it across the catalog at large text',
     (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -337,6 +337,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('tab-3')));
       await tester.pumpAndSettle();
+      expect(find.text('Nông Sơn'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('flow-interactive-plot')),
+        findsOneWidget,
+      );
+      final catalog = find.byKey(const ValueKey('mobile-flow-catalog'));
+      await tester.tap(catalog);
+      await tester.pumpAndSettle();
+      expect(find.text('Danh mục sông ngòi'), findsOneWidget);
       await tester.runAsync(
         () => captureFlow(captureKey, 'glofas-catalog-large-text'),
       );
@@ -344,14 +353,17 @@ void main() {
       await tester.tap(find.text('Nông Sơn'));
       await tester.pumpAndSettle();
       expect(find.byType(AppBottomNavigation), findsOneWidget);
-      expect(find.text('Ngày đáng chú ý nhất'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('flow-interactive-plot')),
+        findsOneWidget,
+      );
       await tester.runAsync(
         () => captureFlow(captureKey, 'glofas-detail-large-text'),
       );
       await tester.drag(find.byType(ListView).last, const Offset(0, -1800));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Nguồn và cập nhật'),
+        find.text('Mức tham chiếu dòng chảy'),
         500,
         scrollable: find
             .descendant(
@@ -361,8 +373,13 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Nguồn và cập nhật'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      expect(find.text('Mức tham chiếu dòng chảy'), findsOneWidget);
+      await tester.tap(catalog);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Danh mục sông ngòi'), findsNothing);
+      await tester.tap(catalog);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Điểm chờ xác minh'));
       await tester.tap(find.text('Điểm chờ xác minh'));
@@ -375,7 +392,7 @@ void main() {
       await tester.runAsync(
         () => captureFlow(captureKey, 'glofas-unsupported-large-text'),
       );
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(catalog);
       await tester.pumpAndSettle();
       responseStatus = 503;
       await tester.ensureVisible(find.text('Nông Sơn'));
@@ -388,12 +405,9 @@ void main() {
       responseStatus = 200;
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
-      expect(find.text('Ngày đáng chú ý nhất'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
+      expect(find.text('Mức tham chiếu dòng chảy'), findsOneWidget);
       responseStatus = 422;
-      await tester.ensureVisible(find.text('Nông Sơn'));
-      await tester.tap(find.text('Nông Sơn'));
+      await tester.tap(find.byTooltip('Làm mới dự báo'));
       await tester.pumpAndSettle();
       expect(find.text('Điểm này chưa hỗ trợ dự báo'), findsOneWidget);
       expect(requests.every((r) => r.method == 'GET'), true);

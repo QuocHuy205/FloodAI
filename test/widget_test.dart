@@ -6,6 +6,7 @@ import 'package:flood_ai/app/app_dependencies.dart';
 import 'package:flood_ai/core/config/app_config.dart';
 import 'package:flood_ai/core/network/api_client.dart';
 import 'package:flood_ai/features/community/views/community_view.dart';
+import 'package:flood_ai/features/flow/views/widgets/flow_panels.dart';
 import 'package:flood_ai/features/weather/repositories/weather_selection_store.dart';
 import 'package:flood_ai/shared/widgets/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
@@ -137,7 +138,7 @@ void main() {
     await tester.tap(tab(3));
     await tester.pump();
     expect(selected(), 3);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(FlowLoading), findsOneWidget);
     locations.complete(flowReply([flowLocationJson()]));
     await tester.pumpAndSettle();
     expect(find.text('Nông Sơn'), findsOneWidget);

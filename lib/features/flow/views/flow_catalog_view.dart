@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../areas/models/area.dart';
@@ -9,6 +10,7 @@ import '../../areas/views/areas_view.dart';
 import '../models/flow.dart';
 import '../view_models/flow_view_models.dart';
 import 'flow_detail_view.dart';
+import 'flow_mobile_workspace.dart';
 import 'flow_web_workspace.dart';
 import 'widgets/flow_follow_button.dart';
 
@@ -55,6 +57,14 @@ class _FlowCatalogViewState extends State<FlowCatalogView> {
   Widget build(BuildContext context) => kIsWeb
       ? FlowWebWorkspace(
           model: widget.model,
+          follows: widget.follows,
+          areas: widget.areas,
+          onSignIn: widget.onSignIn,
+          savedOnly: widget.savedOnly,
+        )
+      : isFloodMobile
+      ? FlowMobileWorkspace(
+          catalog: widget.model,
           follows: widget.follows,
           areas: widget.areas,
           onSignIn: widget.onSignIn,
