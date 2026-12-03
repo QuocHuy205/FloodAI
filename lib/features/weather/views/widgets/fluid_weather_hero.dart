@@ -172,27 +172,9 @@ class _FluidWeatherHeroState extends State<FluidWeatherHero> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      spacing: 12,
-                      runSpacing: 7,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          'Số liệu lúc ${WeatherFormat.timestamp(current.validAt, current.timeZone)}',
-                          style: _observationStyle.copyWith(fontSize: 12),
-                        ),
-                        const Text(
-                          'Hình ảnh minh họa thời tiết, không phải camera trực tiếp.',
-                          style: TextStyle(
-                            color: Color(0xFFF0F5F8),
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
+                  Text(
+                    'Số liệu lúc ${WeatherFormat.timestamp(current.validAt, current.timeZone)}',
+                    style: _observationStyle.copyWith(fontSize: 12),
                   ),
                   SizedBox(height: wide ? 36 : 24),
                   _HeroMetrics(current: current, rain: widget.rain),

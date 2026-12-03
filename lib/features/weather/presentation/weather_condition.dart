@@ -1,4 +1,5 @@
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/mobile_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/weather.dart';
@@ -54,8 +55,8 @@ abstract final class WeatherCondition {
     96 || 99 => 'Dông kèm mưa đá',
     _ => 'Chưa có thông tin thời tiết',
   };
-  static IconData icon(int? code, {bool? isDay}) => kIsWeb
-      ? _webIcon(code, isDay)
+  static IconData icon(int? code, {bool? isDay}) => kIsWeb || isFloodMobile
+      ? _materialIcon(code, isDay)
       : switch (code) {
           0 || 1 =>
             isDay == null
@@ -82,7 +83,8 @@ abstract final class WeatherCondition {
           95 || 96 || 99 => AppIcons.thunderstormOutlined,
           _ => AppIcons.helpOutline,
         };
-  static IconData _webIcon(int? code, bool? isDay) => switch (code) {
+  static IconData _materialIcon(int? code, bool? isDay) => switch (code) {
+    0 || 1 when !kIsWeb && isDay == null => Icons.circle_outlined,
     0 => isDay == false ? Icons.nights_stay_outlined : Icons.wb_sunny_outlined,
     1 => isDay == false ? Icons.nights_stay_outlined : Icons.wb_cloudy_outlined,
     2 || 3 => Icons.cloud_outlined,

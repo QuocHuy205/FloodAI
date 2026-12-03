@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -252,23 +253,63 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Mưa trong 15 phút'), findsOneWidget);
         expect(
           find.byKey(const ValueKey('current-temperature')),
           findsOneWidget,
         );
+        final scroll = find
+            .descendant(
+              of: find.byKey(const PageStorageKey('weather-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.text('Mưa trong 15 phút'),
+          120,
+          scrollable: scroll,
+        );
+        expect(find.text('Mưa trong 15 phút'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Nguồn dữ liệu thời tiết'),
           240,
-          scrollable: find
-              .descendant(
-                of: find.byKey(const PageStorageKey('weather-scroll')),
-                matching: find.byType(Scrollable),
-              )
-              .first,
+          scrollable: scroll,
           maxScrolls: 40,
         );
         await tester.pumpAndSettle();
+        await tester.tap(find.text('Nguồn dữ liệu thời tiết'));
+        await tester.pumpAndSettle();
+        final copySource = find.ancestor(
+          of: find.text('Sao chép địa chỉ nguồn'),
+          matching: find.byWidgetPredicate((widget) => widget is TextButton),
+        );
+        await tester.scrollUntilVisible(copySource, 120, scrollable: scroll);
+        await tester.pumpAndSettle();
+        expect(find.byType(SelectableText), findsNothing);
+        expect(find.text('Giờ Việt Nam (UTC+7)'), findsOneWidget);
+        expect(copySource.hitTestable(), findsOneWidget);
+        if (size.width == 320 && scale == 2) {
+          String? copied;
+          final messenger = tester.binding.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(SystemChannels.platform, (
+            call,
+          ) async {
+            if (call.method == 'Clipboard.setData') {
+              copied =
+                  (call.arguments as Map<Object?, Object?>)['text'] as String?;
+            }
+            return null;
+          });
+          addTearDown(
+            () => messenger.setMockMethodCallHandler(
+              SystemChannels.platform,
+              null,
+            ),
+          );
+          await tester.tap(copySource);
+          await tester.pumpAndSettle();
+          expect(copied, 'https://open-meteo.com');
+          expect(find.text('Đã sao chép địa chỉ nguồn.'), findsOneWidget);
+        }
         expect(find.byType(AppBottomNavigation), findsOneWidget);
         expect(
           tester.getBottomRight(find.byType(AppBottomNavigation)).dy,

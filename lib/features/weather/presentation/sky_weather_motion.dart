@@ -10,10 +10,12 @@ class SkyWeatherMotion extends StatefulWidget {
     required this.scene,
     required this.active,
     required this.child,
+    this.precipitationOnly = false,
   });
   final WeatherScene scene;
   final bool active;
   final Widget child;
+  final bool precipitationOnly;
 
   @override
   State<SkyWeatherMotion> createState() => SkyWeatherMotionState();
@@ -71,8 +73,10 @@ class SkyWeatherMotionState extends State<SkyWeatherMotion>
   }
 
   void _sync() {
+    final profile = SkyMotionProfile.forScene(widget.scene);
     final wanted =
-        widget.active && SkyMotionProfile.forScene(widget.scene).hasMotion;
+        widget.active &&
+        (widget.precipitationOnly ? profile.rain > 0 : profile.hasMotion);
     if (wanted && !_clock.isAnimating) {
       _clock.repeat();
     } else if (!wanted) {
@@ -89,27 +93,33 @@ class SkyWeatherMotionState extends State<SkyWeatherMotion>
   @override
   Widget build(BuildContext context) {
     final profile = SkyMotionProfile.forScene(widget.scene);
-    if (!widget.active || !profile.hasMotion) return widget.child;
+    if (!widget.active ||
+        (widget.precipitationOnly ? profile.rain == 0 : !profile.hasMotion)) {
+      return widget.child;
+    }
     return RepaintBoundary(
       child: ClipRect(
         child: LayoutBuilder(
           builder: (context, box) => Stack(
             fit: StackFit.expand,
             children: [
-              AnimatedBuilder(
-                animation: _clock,
-                child: widget.child,
-                builder: (context, child) {
-                  final wave = _clock.value * math.pi * 2;
-                  return Transform.translate(
-                    offset: Offset(
-                      math.sin(wave) * box.maxWidth * .012,
-                      math.sin(wave * 2) * box.maxHeight * .003,
-                    ),
-                    child: Transform.scale(scale: 1.04, child: child),
-                  );
-                },
-              ),
+              if (widget.precipitationOnly)
+                widget.child
+              else
+                AnimatedBuilder(
+                  animation: _clock,
+                  child: widget.child,
+                  builder: (context, child) {
+                    final wave = _clock.value * math.pi * 2;
+                    return Transform.translate(
+                      offset: Offset(
+                        math.sin(wave) * box.maxWidth * .012,
+                        math.sin(wave * 2) * box.maxHeight * .003,
+                      ),
+                      child: Transform.scale(scale: 1.04, child: child),
+                    );
+                  },
+                ),
               if (profile.rain > 0)
                 IgnorePointer(
                   child: CustomPaint(

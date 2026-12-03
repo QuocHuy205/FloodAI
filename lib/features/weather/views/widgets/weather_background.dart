@@ -17,6 +17,7 @@ class WeatherBackground extends StatefulWidget {
     this.period,
     this.animate = false,
     this.webHero = false,
+    this.mobileSky = false,
     this.motionFactory,
   });
   final WeatherScene scene;
@@ -27,6 +28,7 @@ class WeatherBackground extends StatefulWidget {
   /// Only Main opts into motion. Summaries stay static.
   final bool animate;
   final bool webHero;
+  final bool mobileSky;
   @visibleForTesting
   final WeatherMotionFactory? motionFactory;
   @override
@@ -50,6 +52,8 @@ class _WeatherBackgroundState extends State<WeatherBackground>
       ? WeatherMedia.forScene(widget.scene)
       : widget.webHero
       ? WeatherMedia.forWebSky(widget.scene, widget.period!)
+      : widget.mobileSky
+      ? WeatherMedia.forMobileSky(widget.scene, widget.period!)
       : WeatherMedia.forSky(widget.scene, widget.period!);
 
   @override
@@ -88,6 +92,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
         oldWidget.period != widget.period ||
         oldWidget.animate != widget.animate ||
         oldWidget.webHero != widget.webHero ||
+        oldWidget.mobileSky != widget.mobileSky ||
         oldWidget.assetOverride != widget.assetOverride ||
         oldWidget.motionFactory != widget.motionFactory) {
       _update();
@@ -264,7 +269,11 @@ class _WeatherBackgroundState extends State<WeatherBackground>
               child: AnimatedSwitcher(
                 duration: staticOnly
                     ? Duration.zero
-                    : Duration(milliseconds: widget.webHero ? 620 : 400),
+                    : Duration(
+                        milliseconds: widget.webHero || widget.mobileSky
+                            ? 620
+                            : 400,
+                      ),
                 child: Image.asset(
                   asset,
                   key: ValueKey(asset),
@@ -292,13 +301,18 @@ class _WeatherBackgroundState extends State<WeatherBackground>
                   builder: (_, opacity, child) =>
                       Opacity(opacity: opacity, child: child),
                   duration: const Duration(milliseconds: 350),
-                  child: ClipRect(
-                    child: FittedBox(
-                      fit: BoxFit.cover,
-                      child: SizedBox(
-                        width: player.size.width,
-                        height: player.size.height,
-                        child: player.view(),
+                  child: SkyWeatherMotion(
+                    scene: widget.scene,
+                    active: widget.mobileSky && _wanted,
+                    precipitationOnly: true,
+                    child: ClipRect(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        child: SizedBox(
+                          width: player.size.width,
+                          height: player.size.height,
+                          child: player.view(),
+                        ),
                       ),
                     ),
                   ),

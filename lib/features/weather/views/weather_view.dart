@@ -4,6 +4,7 @@ import '../../../core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../areas/models/area.dart';
@@ -22,6 +23,7 @@ import 'widgets/weather_loading.dart';
 import 'widgets/weather_source.dart';
 import 'package:flutter/foundation.dart';
 import 'fluid_weather_view.dart';
+import 'mobile_weather_view.dart';
 
 class WeatherView extends StatelessWidget {
   const WeatherView({
@@ -70,6 +72,13 @@ class WeatherView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => kIsWeb
       ? FluidWeatherView(
+          model: model,
+          location: location,
+          onSelect: () => select(context),
+          today: () => today,
+        )
+      : isFloodMobile
+      ? MobileWeatherView(
           model: model,
           location: location,
           onSelect: () => select(context),

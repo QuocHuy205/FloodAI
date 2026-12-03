@@ -62,6 +62,33 @@ class WeatherMedia {
     return WeatherMedia(poster.poster, isNight: poster.isNight, video: video);
   }
 
+  static WeatherMedia forMobileSky(WeatherScene scene, WeatherPeriod period) {
+    final poster = forSky(scene, period);
+    final daylight = switch (period) {
+      WeatherPeriod.morning ||
+      WeatherPeriod.noon ||
+      WeatherPeriod.afternoon => true,
+      _ => false,
+    };
+    final clip = switch (scene) {
+      WeatherScene.partlyCloudy when daylight => 'mobile_partly_day',
+      WeatherScene.cloudy ||
+      WeatherScene.overcast ||
+      WeatherScene.drizzle ||
+      WeatherScene.rainy ||
+      WeatherScene.heavyRain ||
+      WeatherScene.storm when daylight => 'mobile_overcast_day',
+      WeatherScene.partlyCloudyNight ||
+      WeatherScene.cloudyNight => 'mobile_cloudy_night',
+      _ => null,
+    };
+    return WeatherMedia(
+      clip == null ? poster.poster : 'assets/weather/posters/$clip.jpg',
+      isNight: poster.isNight,
+      video: clip == null ? null : 'assets/weather/motion/$clip.mp4',
+    );
+  }
+
   static WeatherMedia forScene(WeatherScene scene) {
     final (name, night) = switch (scene) {
       WeatherScene.sunny => ('clear_day', false),
