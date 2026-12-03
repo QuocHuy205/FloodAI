@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/browser_motion.dart';
 import '../core/theme/fluid_web_theme.dart';
+import '../core/theme/mobile_theme.dart';
 import 'app_dependencies.dart';
 import 'navigation/app_shell.dart';
 import 'navigation/app_web_router.dart';
@@ -103,7 +104,7 @@ class _FloodAiAppState extends State<FloodAiApp> {
       : MaterialApp(
           title: 'FloodAI',
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
+          theme: isFloodMobile ? buildMobileTheme() : buildTheme(),
           locale: const Locale('vi'),
           supportedLocales: const [Locale('vi')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,

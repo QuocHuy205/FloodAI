@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/mobile_theme.dart';
 
 class AppBottomNavigation extends StatelessWidget {
   const AppBottomNavigation({
@@ -36,8 +37,19 @@ class AppBottomNavigation extends StatelessWidget {
     Icons.person_outline_rounded,
   ];
 
-  static IconData destinationIcon(int index) =>
-      kIsWeb ? _webIcons[index] : destinations[index].$1;
+  static const _androidIcons = [
+    Icons.wb_sunny_outlined,
+    Icons.bookmark_border_rounded,
+    Icons.forum_outlined,
+    Icons.water_rounded,
+    Icons.person_outline_rounded,
+  ];
+
+  static IconData destinationIcon(int index) => kIsWeb
+      ? _webIcons[index]
+      : isFloodMobile
+      ? _androidIcons[index]
+      : destinations[index].$1;
 
   static const _barHeight = 72.0;
   static const _pillHeight = 30.0;
@@ -52,8 +64,12 @@ class AppBottomNavigation extends StatelessWidget {
     }
 
     final reduceMotion =
-        this.reduceMotion || MediaQuery.disableAnimationsOf(context);
-    final sideMargin = MediaQuery.sizeOf(context).width < 380 ? 14.0 : 16.0;
+        this.reduceMotion ||
+        MediaQuery.disableAnimationsOf(context) ||
+        (isFloodMobile && MobileMotion.reduced(context));
+    final sideMargin = MediaQuery.sizeOf(context).width < 380
+        ? (isFloodMobile ? 12.0 : 14.0)
+        : 16.0;
     final labelStyle = Theme.of(context).textTheme.labelSmall!.copyWith(
       letterSpacing: 0,
       fontWeight: MediaQuery.boldTextOf(context)
@@ -78,10 +94,12 @@ class AppBottomNavigation extends StatelessWidget {
                   role: SemanticsRole.tabBar,
                   child: Material(
                     key: const ValueKey('bottom-navigation-surface'),
-                    color: AppColors.surface,
+                    color: isFloodMobile
+                        ? const Color(0xFCFFFFFF)
+                        : AppColors.surface,
                     surfaceTintColor: Colors.transparent,
                     shadowColor: AppColors.text.withValues(alpha: .22),
-                    elevation: 3,
+                    elevation: isFloodMobile ? 5 : 3,
                     shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.all(
                         Radius.circular(AppRadii.surface * 2),
@@ -93,10 +111,10 @@ class AppBottomNavigation extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         Positioned(
-                          top: _pillTop,
+                          top: isFloodMobile ? 6 : _pillTop,
                           left: 0,
                           right: 0,
-                          height: _pillHeight,
+                          height: isFloodMobile ? 60 : _pillHeight,
                           child: _SlidingPill(
                             selectedIndex: selectedIndex,
                             reduceMotion: reduceMotion,
@@ -164,19 +182,25 @@ class _SlidingPill extends StatelessWidget {
             offset: Offset(selectedIndex * direction, 0),
             duration: reduceMotion
                 ? Duration.zero
+                : isFloodMobile
+                ? MobileMotion.indicator
                 : AppBottomNavigation._slideDuration,
             curve: Curves.easeOutCubic,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: isFloodMobile ? 2 : AppSpacing.xs,
+              ),
               child: Center(
                 child: SizedBox(
                   key: ValueKey('bottom-navigation-pill'),
-                  width: 52,
-                  height: AppBottomNavigation._pillHeight,
+                  width: isFloodMobile ? double.infinity : 52,
+                  height: isFloodMobile ? 60 : AppBottomNavigation._pillHeight,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: AppColors.primaryContainer,
-                      shape: StadiumBorder(),
+                      color: isFloodMobile
+                          ? MobileColors.soft
+                          : AppColors.primaryContainer,
+                      shape: const StadiumBorder(),
                     ),
                   ),
                 ),
@@ -250,7 +274,7 @@ class _Destination extends StatelessWidget {
                 builder: (context, value, _) {
                   final color = Color.lerp(
                     AppColors.inactive,
-                    AppColors.primary,
+                    isFloodMobile ? MobileColors.pressed : AppColors.primary,
                     value,
                   );
                   return Column(
@@ -269,7 +293,7 @@ class _Destination extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(height: isFloodMobile ? 3 : AppSpacing.xs),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1),
                         child: SizedBox(
@@ -281,7 +305,10 @@ class _Destination extends StatelessWidget {
                               label,
                               maxLines: 1,
                               softWrap: false,
-                              style: labelStyle.copyWith(color: color),
+                              style: labelStyle.copyWith(
+                                color: color,
+                                fontSize: isFloodMobile ? 11 : null,
+                              ),
                             ),
                           ),
                         ),

@@ -29,6 +29,7 @@ import '../../features/profile/views/profile_view.dart';
 import '../../features/weather/view_models/weather_view_model.dart';
 import '../../features/weather/views/weather_view.dart';
 import '../../core/theme/fluid_web_theme.dart';
+import '../../core/theme/mobile_theme.dart';
 import 'app_web_router.dart';
 import 'floating_web_navigation.dart';
 
@@ -446,6 +447,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
               ],
             );
             if (!web) {
+              if (isFloodMobile) {
+                return FluidPageTransition(
+                  index: selected,
+                  duration: MobileMotion.tab,
+                  reducedMotion:
+                      _platformReduceMotion || MobileMotion.reduced(context),
+                  child: pages,
+                );
+              }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [Expanded(child: pages)],

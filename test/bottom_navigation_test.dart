@@ -62,7 +62,7 @@ void main() {
     await tester.tap(tab(1));
     await tester.pump();
     expect(pillX(), closeTo(interruptedX, .01));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 280));
     expect(pillX(), closeTo(tabX(1), .01));
     await tester.tap(tab(1));
     expect(selections, [4, 1]);
@@ -113,8 +113,8 @@ void main() {
 
     await pumpWithInsets(keyboard: false);
     final bar = tester.getRect(find.byKey(surface));
-    expect(bar.left, 14);
-    expect(bar.right, 306);
+    expect(bar.left, 12);
+    expect(bar.right, 308);
     expect(bar.height, 72);
     expect(bar.bottom, 640 - 24 - 8);
     expect(tester.getBottomLeft(find.byKey(const ValueKey('content'))).dy, 640);

@@ -1,6 +1,7 @@
 import '../../core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/mobile_theme.dart';
 
 class DataState extends StatelessWidget {
   const DataState({
@@ -18,6 +19,53 @@ class DataState extends StatelessWidget {
   final bool onPhoto;
   @override
   Widget build(BuildContext context) {
+    if (isFloodMobile && !onPhoto) {
+      return Semantics(
+        liveRegion: true,
+        child: Card(
+          color: MobileColors.surface,
+          elevation: 0,
+          margin: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: MobileColors.soft,
+                      foregroundColor: MobileColors.primary,
+                      child: Icon(icon, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: AppTypography.title),
+                          const SizedBox(height: 3),
+                          Text(message, style: AppTypography.secondary),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (action != null) ...[
+                  const SizedBox(height: 10),
+                  TextButton(onPressed: action, child: Text(actionLabel)),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final color = onPhoto ? Colors.white : AppColors.text;
     return Semantics(
       liveRegion: true,
@@ -116,7 +164,11 @@ class SkeletonBlock extends StatelessWidget {
       height: height,
       width: width,
       decoration: BoxDecoration(
-        color: onPhoto ? Colors.white.withValues(alpha: .16) : AppColors.border,
+        color: onPhoto
+            ? Colors.white.withValues(alpha: .16)
+            : isFloodMobile
+            ? MobileColors.border
+            : AppColors.border,
         borderRadius: BorderRadius.circular(12),
       ),
     ),

@@ -349,11 +349,13 @@ class FluidPageTransition extends StatefulWidget {
     required this.index,
     required this.reducedMotion,
     required this.child,
+    this.duration = FluidLayout.pageMotion,
   });
 
   final int index;
   final bool reducedMotion;
   final Widget child;
+  final Duration duration;
 
   @override
   State<FluidPageTransition> createState() => _FluidPageTransitionState();
@@ -363,7 +365,7 @@ class _FluidPageTransitionState extends State<FluidPageTransition>
     with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(
     vsync: this,
-    duration: FluidLayout.pageMotion,
+    duration: widget.duration,
     value: 1,
   );
 
