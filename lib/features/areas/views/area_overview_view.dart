@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/fluid_web_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/fluid_web.dart';
@@ -30,6 +31,7 @@ class AreaOverviewView extends StatefulWidget {
     required this.onWeather,
     required this.onCommunity,
     required this.onPost,
+    this.onCompose,
     this.embedded = false,
   });
   final Area area;
@@ -37,6 +39,7 @@ class AreaOverviewView extends StatefulWidget {
   final CommunityRepository community;
   final FollowedAreasViewModel followed;
   final VoidCallback onSignIn;
+  final VoidCallback? onCompose;
   final ValueChanged<Area> onWeather, onCommunity;
   final ValueChanged<int> onPost;
   final bool embedded;
@@ -322,7 +325,14 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
         child: TextButton.icon(
           key: const ValueKey('overview-follow'),
           style: TextButton.styleFrom(
-            backgroundColor: saved ? AppColors.primaryContainer : null,
+            backgroundColor: isFloodMobile
+                ? saved
+                      ? MobileColors.primary
+                      : MobileColors.soft
+                : saved
+                ? AppColors.primaryContainer
+                : null,
+            foregroundColor: isFloodMobile && saved ? Colors.white : null,
           ),
           onPressed:
               follows.session.restoring || follows.loading || follows.mutating
@@ -385,7 +395,9 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                     )
                   else
                     Container(
-                      color: AppColors.surface,
+                      color: isFloodMobile
+                          ? MobileColors.background
+                          : AppColors.surface,
                       padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
@@ -448,10 +460,28 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                           onOpen: () => widget.onWeather(widget.area),
                         ),
                         const SizedBox(height: 24),
-                        const Text(
-                          'Cộng đồng tại khu vực',
-                          style: AppTypography.heading,
-                        ),
+                        if (isFloodMobile)
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            children: [
+                              const Text(
+                                'Cộng đồng tại khu vực',
+                                style: AppTypography.heading,
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    widget.onCommunity(widget.area),
+                                child: const Text('Xem tất cả bài viết'),
+                              ),
+                            ],
+                          )
+                        else
+                          const Text(
+                            'Cộng đồng tại khu vực',
+                            style: AppTypography.heading,
+                          ),
                         const SizedBox(height: 8),
                         const Text(
                           'Thông tin cộng đồng đã được duyệt nội dung; chưa xác minh khoa học.',
@@ -477,14 +507,47 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                         if (model.posts.data?.isEmpty == true &&
                             !model.posts.loading &&
                             model.posts.error == null)
-                          const AppSurface(
-                            child: DataState(
-                              title: 'Chưa có bài viết công khai',
-                              message:
-                                  'Các bài viết đã được duyệt tại khu vực sẽ xuất hiện ở đây.',
-                              icon: AppIcons.forumOutlined,
+                          if (isFloodMobile)
+                            Card(
+                              margin: EdgeInsets.zero,
+                              elevation: 0,
+                              color: MobileColors.surface,
+                              child: Padding(
+                                padding: const EdgeInsets.all(18),
+                                child: Column(
+                                  children: [
+                                    const Icon(
+                                      Icons.chat_bubble_outline_rounded,
+                                      color: MobileColors.primary,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    const Text(
+                                      'Chưa có bài viết công khai',
+                                      style: AppTypography.label,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    if (widget.onCompose != null)
+                                      TextButton.icon(
+                                        onPressed: widget.onCompose,
+                                        icon: const Icon(
+                                          Icons.edit_note_rounded,
+                                          size: 20,
+                                        ),
+                                        label: const Text('Gửi ghi nhận'),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            const AppSurface(
+                              child: DataState(
+                                title: 'Chưa có bài viết công khai',
+                                message:
+                                    'Các bài viết đã được duyệt tại khu vực sẽ xuất hiện ở đây.',
+                                icon: AppIcons.forumOutlined,
+                              ),
                             ),
-                          ),
                         for (final post in model.posts.data ?? []) ...[
                           CommunityPostCard(
                             post: post,
@@ -493,14 +556,17 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                           ),
                           const SizedBox(height: 12),
                         ],
-                        OutlinedButton(
-                          onPressed: () => widget.onCommunity(widget.area),
-                          child: const Text('Xem tất cả bài viết'),
-                        ),
+                        if (!isFloodMobile)
+                          OutlinedButton(
+                            onPressed: () => widget.onCommunity(widget.area),
+                            child: const Text('Xem tất cả bài viết'),
+                          ),
                         if (kIsWeb) const FluidFooter(),
                       ],
                     ),
                   ),
+                  if (isFloodMobile)
+                    SizedBox(height: MediaQuery.paddingOf(context).bottom),
                 ],
               ),
             ),

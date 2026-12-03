@@ -4,6 +4,7 @@ import '../../../core/navigation/leave_guard.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/fluid_web.dart';
@@ -217,6 +218,9 @@ class _PostDetailsViewState extends State<PostDetailsView> {
               onRefresh: refresh,
               child: CustomScrollView(
                 key: ValueKey('post-detail-scroll-${widget.postId}'),
+                keyboardDismissBehavior: isFloodMobile
+                    ? ScrollViewKeyboardDismissBehavior.onDrag
+                    : ScrollViewKeyboardDismissBehavior.manual,
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverPadding(
@@ -278,11 +282,13 @@ class _PostDetailsViewState extends State<PostDetailsView> {
                               'Bình luận',
                               style: AppTypography.heading,
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Đã tải ${comments.comments.length} bình luận công khai',
-                              style: AppTypography.secondary,
-                            ),
+                            if (!isFloodMobile) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                'Đã tải ${comments.comments.length} bình luận công khai',
+                                style: AppTypography.secondary,
+                              ),
+                            ],
                             if (comments.loading)
                               const Padding(
                                 padding: EdgeInsets.only(top: 12),
@@ -302,13 +308,26 @@ class _PostDetailsViewState extends State<PostDetailsView> {
                             if (comments.comments.isEmpty &&
                                 !comments.loading &&
                                 comments.error == null)
-                              const Padding(
-                                padding: EdgeInsets.only(top: 12),
-                                child: Text(
-                                  'Chưa có bình luận công khai.',
-                                  style: AppTypography.body,
+                              if (isFloodMobile)
+                                const Card(
+                                  margin: EdgeInsets.only(top: 10),
+                                  elevation: 0,
+                                  color: MobileColors.surface,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(14),
+                                    child: Center(
+                                      child: Text('Chưa có bình luận'),
+                                    ),
+                                  ),
+                                )
+                              else
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 12),
+                                  child: Text(
+                                    'Chưa có bình luận công khai.',
+                                    style: AppTypography.body,
+                                  ),
                                 ),
-                              ),
                           ],
                         ),
                       ),

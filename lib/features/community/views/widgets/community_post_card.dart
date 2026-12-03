@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/fluid_web_theme.dart';
+import '../../../../core/theme/mobile_theme.dart';
 import '../../../../shared/widgets/app_surface.dart';
 import '../../../../shared/widgets/fluid_controls.dart';
 import '../../../../shared/widgets/fluid_web.dart';
@@ -31,6 +32,7 @@ class CommunityPostCard extends StatelessWidget {
     this.onReport,
     this.feed = false,
     this.areaLabel,
+    this.onPhoto,
   });
   final CommunityPost post;
   final CommunityRepository repository;
@@ -38,6 +40,113 @@ class CommunityPostCard extends StatelessWidget {
   final VoidCallback? onReport;
   final bool feed;
   final String? areaLabel;
+  final VoidCallback? onPhoto;
+
+  Widget _mobileCard(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    const corners = BorderRadius.all(Radius.circular(18));
+    return Material(
+      color: MobileColors.surface,
+      borderRadius: corners,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        excludeFromSemantics: true,
+        onTap: onOpen,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 8, 2),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: MobilePostByline(post: post, area: areaLabel),
+                  ),
+                  if (onReport != null)
+                    PopupMenuButton<String>(
+                      tooltip: 'Tùy chọn bài viết ${post.id}',
+                      icon: const Icon(Icons.more_horiz_rounded),
+                      onSelected: (_) => onReport!(),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(
+                          value: 'report',
+                          child: Text('Báo cáo bài viết'),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            InkWell(
+              key: ValueKey('post-preview-${post.id}'),
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      post.title,
+                      style: theme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      post.content,
+                      style: theme.bodyMedium?.copyWith(
+                        color: MobileColors.secondary,
+                        height: 1.45,
+                      ),
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (post.media.isNotEmpty)
+              PostPhoto(
+                key: ValueKey('photo-${post.id}-${post.media.first.id}'),
+                repository: repository,
+                postId: post.id,
+                mediaId: post.media.first.id,
+                flushEdges: true,
+                onOpen: onPhoto,
+              ),
+            if (feed)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 2, 8, 2),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      post.publishedAt == null
+                          ? 'Chưa có giờ xuất bản'
+                          : 'Xuất bản ${communityTime(post.publishedAt!)}',
+                      style: theme.bodySmall?.copyWith(
+                        color: MobileColors.secondary,
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: onOpen,
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 18,
+                      ),
+                      label: const Text('Bình luận'),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _webFeed(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -171,6 +280,8 @@ class CommunityPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => kIsWeb && feed
       ? _webFeed(context)
+      : isFloodMobile
+      ? _mobileCard(context)
       : AppSurface(
           padding: EdgeInsets.zero,
           child: Material(
@@ -294,4 +405,84 @@ class CommunityPostCard extends StatelessWidget {
             ),
           ),
         );
+}
+
+class MobilePostByline extends StatelessWidget {
+  const MobilePostByline({super.key, required this.post, this.area});
+
+  final CommunityPost post;
+  final String? area;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final initials = post.author.displayName
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .take(2)
+        .map((word) => word.characters.first.toUpperCase())
+        .join();
+    return Row(
+      children: [
+        ExcludeSemantics(
+          child: CircleAvatar(
+            radius: 17,
+            foregroundColor: MobileColors.pressed,
+            backgroundColor: MobileColors.soft,
+            child: initials.isEmpty
+                ? const Icon(Icons.person_outline_rounded, size: 19)
+                : Text(
+                    initials,
+                    style: theme.labelMedium?.copyWith(
+                      color: MobileColors.pressed,
+                    ),
+                  ),
+          ),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 7,
+                runSpacing: 3,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(post.author.displayName, style: theme.titleSmall),
+                  DecoratedBox(
+                    decoration: const ShapeDecoration(
+                      color: MobileColors.soft,
+                      shape: StadiumBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 3,
+                      ),
+                      child: Text(
+                        postTypeLabel(post.type),
+                        style: theme.labelSmall?.copyWith(
+                          color: MobileColors.pressed,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  if (area != null) area!,
+                  'Ghi nhận ${communityTime(post.observedAt)}',
+                ].join(' · '),
+                style: theme.bodySmall?.copyWith(color: MobileColors.secondary),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

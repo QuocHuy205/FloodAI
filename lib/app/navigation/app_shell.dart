@@ -312,6 +312,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     followed: followed,
     onSignIn: openAuthentication,
     onPost: (id) => openAreaPost(area, id),
+    onCompose: isFloodMobile
+        ? () async {
+            await selectTab(2);
+            if (!mounted || tab != 2 || _composing) return;
+            ++_areaPostVersion;
+            navigators[2].currentState?.popUntil((route) => route.isFirst);
+            unawaited(community.select(area.id, name: area.name, area: area));
+            await compose();
+          }
+        : null,
     onWeather: (selected) {
       navigators[0].currentState?.popUntil((route) => route.isFirst);
       weatherLocation.selectManual(selected);

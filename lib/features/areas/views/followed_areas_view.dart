@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/fluid_web.dart';
@@ -11,6 +12,7 @@ import '../repositories/areas_repository.dart';
 import '../view_models/followed_areas_view_model.dart';
 import 'areas_view.dart';
 import 'fluid_area_discovery.dart';
+import 'mobile_area_directory.dart';
 import 'widgets/followed_area_tile.dart';
 
 class FollowedAreasView extends StatelessWidget {
@@ -152,6 +154,23 @@ class FollowedAreasView extends StatelessWidget {
               buildPreview: buildPreview,
               initialArea: initialArea,
               onLocate: onLocate,
+            )
+          : isFloodMobile
+          ? MobileAreaDirectory(
+              model: model,
+              repository: repository,
+              initialArea: initialArea,
+              onLocate: onLocate,
+              onSignIn: onSignIn,
+              onAdd: () => _add(context),
+              onOpen: onOpenArea,
+              onRemove: (area) => _remove(context, area.id, area.name),
+              onExplore: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      AreasView(repository: repository, onOpenArea: onOpenArea),
+                ),
+              ),
             )
           : SafeArea(
               bottom: false,

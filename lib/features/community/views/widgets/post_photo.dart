@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/mobile_theme.dart';
 import '../../../../shared/widgets/data_state.dart';
 import '../../repositories/community_repository.dart';
 import '../../view_models/post_photo_view_model.dart';
@@ -14,11 +15,13 @@ class PostPhoto extends StatefulWidget {
     required this.mediaId,
     this.thumbnail = true,
     this.onOpen,
+    this.flushEdges = false,
   });
   final CommunityRepository repository;
   final int postId, mediaId;
   final bool thumbnail;
   final VoidCallback? onOpen;
+  final bool flushEdges;
   @override
   State<PostPhoto> createState() => _PostPhotoState();
 }
@@ -84,7 +87,10 @@ class _PostPhotoState extends State<PostPhoto> {
       ),
     );
     final rendered = widget.thumbnail && !kIsWeb
-        ? AspectRatio(aspectRatio: 16 / 9, child: image)
+        ? AspectRatio(
+            aspectRatio: isFloodMobile && widget.flushEdges ? 1.25 : 16 / 9,
+            child: image,
+          )
         : image;
     if (widget.onOpen == null) return rendered;
     return GestureDetector(
@@ -97,6 +103,13 @@ class _PostPhotoState extends State<PostPhoto> {
             bottom: 8,
             child: FilledButton.icon(
               onPressed: widget.onOpen,
+              style: isFloodMobile
+                  ? FilledButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      backgroundColor: const Color(0xED142630),
+                    )
+                  : null,
               icon: const Icon(AppIcons.zoomIn, size: 20),
               label: const Text('Xem ảnh lớn'),
             ),
@@ -113,7 +126,12 @@ class _PostPhotoState extends State<PostPhoto> {
       final photo = model.error != null
           ? failure()
           : model.bytes == null
-          ? kIsWeb && widget.thumbnail
+          ? isFloodMobile && widget.thumbnail
+                ? AspectRatio(
+                    aspectRatio: widget.flushEdges ? 1.25 : 16 / 9,
+                    child: const SkeletonBlock(height: 160),
+                  )
+                : kIsWeb && widget.thumbnail
                 ? const SkeletonBlock(height: 160)
                 : const AspectRatio(
                     aspectRatio: 16 / 9,
@@ -121,7 +139,7 @@ class _PostPhotoState extends State<PostPhoto> {
                   )
           : picture();
       return ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(widget.flushEdges ? 0 : 12),
         child: kIsWeb && widget.thumbnail
             ? LayoutBuilder(
                 builder: (_, constraints) => SizedBox(

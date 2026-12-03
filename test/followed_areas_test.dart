@@ -452,6 +452,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.textContaining('số 6'),
         300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const ValueKey('followed-areas-scroll')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
         maxScrolls: 40,
       );
       await tester.pumpAndSettle();

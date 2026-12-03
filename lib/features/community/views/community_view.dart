@@ -5,6 +5,7 @@ import '../../../core/session/session_controller.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/fluid_web_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/fluid_controls.dart';
@@ -16,6 +17,7 @@ import '../models/community.dart';
 import '../view_models/community_view_model.dart';
 import '../repositories/community_repository.dart';
 import 'post_details_view.dart';
+import 'post_image_view.dart';
 import 'report_post_dialog.dart';
 import 'widgets/community_post_card.dart';
 import 'widgets/community_header.dart';
@@ -227,7 +229,7 @@ class CommunityView extends StatelessWidget {
             actionLabel: 'Chọn khu vực',
           ),
         ),
-      if (!kIsWeb && model.areaName != null)
+      if (!kIsWeb && !isFloodMobile && model.areaName != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Text('Khu vực: ${model.areaName}', style: AppTypography.label),
@@ -261,7 +263,7 @@ class CommunityView extends StatelessWidget {
                 ? 'Bài viết sẽ xuất hiện sau khi được duyệt.'
                 : 'Thử chọn loại thông tin khác hoặc tải lại.',
             icon: AppIcons.forumOutlined,
-            action: model.refresh,
+            action: isFloodMobile ? null : model.refresh,
           ),
         ),
     ],
@@ -280,6 +282,17 @@ class CommunityView extends StatelessWidget {
             ? model.areaName
             : 'Trong phạm vi khu vực đã chọn',
         onReport: () => report(context, post.id),
+        onPhoto: isFloodMobile && post.media.isNotEmpty
+            ? () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PostImageView(
+                    postId: post.id,
+                    mediaId: post.media.first.id,
+                    repository: repository,
+                  ),
+                ),
+              )
+            : null,
         onOpen: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => PostDetailsView(
@@ -309,7 +322,7 @@ class CommunityView extends StatelessWidget {
           onPressed: model.busy || model.loadingMore ? null : model.next,
           child: const Text('Tải thêm'),
         ),
-      if (!kIsWeb && model.posts.isNotEmpty)
+      if (!kIsWeb && !isFloodMobile && model.posts.isNotEmpty)
         const Padding(
           padding: EdgeInsets.only(top: 16),
           child: Text(
@@ -389,7 +402,7 @@ class CommunityView extends StatelessWidget {
       ),
     ),
     SliverPadding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+      padding: EdgeInsets.fromLTRB(16, isFloodMobile ? 0 : 24, 16, 0),
       sliver: SliverToBoxAdapter(child: _status(context)),
     ),
     SliverPadding(
@@ -404,11 +417,31 @@ class CommunityView extends StatelessWidget {
     ),
   ];
 
+  Widget _mobileComposeButton(BuildContext context) => PositionedDirectional(
+    end: 18,
+    bottom: MediaQuery.paddingOf(context).bottom + 12,
+    child: FloatingActionButton.extended(
+      key: const ValueKey('community-compose'),
+      heroTag: null,
+      backgroundColor: MobileColors.primary,
+      foregroundColor: Colors.white,
+      elevation: 3,
+      shape: const StadiumBorder(),
+      onPressed: session.restoring
+          ? null
+          : session.user == null
+          ? onSignIn
+          : onCompose,
+      icon: const Icon(Icons.edit_square, size: 21),
+      label: const Text('Đăng bài'),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([model, session]),
-    builder: (context, _) => Scaffold(
-      body: SafeArea(
+    builder: (context, _) {
+      final body = SafeArea(
         bottom: false,
         child: AppContentWidth(
           webMaxWidth: FluidLayout.maxWidth,
@@ -427,13 +460,21 @@ class CommunityView extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   ...kIsWeb ? _webSlivers(context) : _nativeSlivers(context),
-                  const SliverBottomInset(),
+                  SliverBottomInset(spacing: isFloodMobile ? 72 : 0),
                 ],
               ),
             ),
           ),
         ),
-      ),
-    ),
+      );
+      return Scaffold(
+        body: isFloodMobile
+            ? Stack(
+                fit: StackFit.expand,
+                children: [body, _mobileComposeButton(context)],
+              )
+            : body,
+      );
+    },
   );
 }

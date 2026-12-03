@@ -3,6 +3,7 @@ import '../../../core/navigation/leave_guard.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../areas/models/area.dart';
@@ -261,13 +262,22 @@ class _PostComposerViewState extends State<PostComposerView> {
       },
       child: Scaffold(
         appBar: AppBar(
-          leading: BackButton(onPressed: back),
+          leading: isFloodMobile
+              ? IconButton(
+                  tooltip: 'Đóng',
+                  onPressed: back,
+                  icon: const Icon(Icons.close_rounded),
+                )
+              : BackButton(onPressed: back),
           title: const Text('Đăng bài'),
         ),
         body: AppContentWidth(
           child: Form(
             key: form,
             child: ListView(
+              keyboardDismissBehavior: isFloodMobile
+                  ? ScrollViewKeyboardDismissBehavior.onDrag
+                  : ScrollViewKeyboardDismissBehavior.manual,
               padding: const EdgeInsets.fromLTRB(
                 16,
                 16,
@@ -275,22 +285,37 @@ class _PostComposerViewState extends State<PostComposerView> {
                 32,
               ).withBottomInsetOf(context),
               children: [
-                const Text(
-                  'Chia sẻ tình hình bạn trực tiếp quan sát tại địa phương để mọi người tham khảo.',
-                  style: AppTypography.body,
-                ),
-                const SizedBox(height: 24),
+                if (!isFloodMobile) ...[
+                  const Text(
+                    'Chia sẻ tình hình bạn trực tiếp quan sát tại địa phương để mọi người tham khảo.',
+                    style: AppTypography.body,
+                  ),
+                  const SizedBox(height: 24),
+                ],
                 FormField<Area>(
                   validator: (_) => area == null ? 'Chọn khu vực.' : null,
                   builder: (state) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text('Khu vực', style: AppTypography.label),
-                      OutlinedButton.icon(
-                        onPressed: locked ? null : chooseArea,
-                        icon: const Icon(AppIcons.locationOnOutlined),
-                        label: Text(area?.name ?? 'Chọn khu vực'),
-                      ),
+                      if (isFloodMobile)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            style: TextButton.styleFrom(
+                              backgroundColor: MobileColors.surface,
+                            ),
+                            onPressed: locked ? null : chooseArea,
+                            icon: const Icon(Icons.location_on_outlined),
+                            label: Text(area?.name ?? 'Chọn khu vực'),
+                          ),
+                        )
+                      else
+                        OutlinedButton.icon(
+                          onPressed: locked ? null : chooseArea,
+                          icon: const Icon(AppIcons.locationOnOutlined),
+                          label: Text(area?.name ?? 'Chọn khu vực'),
+                        ),
                       if (state.hasError)
                         Text(
                           state.errorText!,
@@ -299,7 +324,7 @@ class _PostComposerViewState extends State<PostComposerView> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: isFloodMobile ? 12 : 16),
                 FormField<PostType>(
                   validator: (_) =>
                       type == null ? 'Chọn loại thông tin.' : null,
@@ -316,6 +341,20 @@ class _PostComposerViewState extends State<PostComposerView> {
                             ChoiceChip(
                               label: Text(choice.label),
                               selected: type == choice,
+                              side: isFloodMobile ? BorderSide.none : null,
+                              showCheckmark: isFloodMobile ? false : null,
+                              shape: isFloodMobile
+                                  ? const StadiumBorder()
+                                  : null,
+                              backgroundColor: isFloodMobile
+                                  ? MobileColors.surface
+                                  : null,
+                              selectedColor: isFloodMobile
+                                  ? MobileColors.primary
+                                  : null,
+                              labelStyle: isFloodMobile && type == choice
+                                  ? const TextStyle(color: Colors.white)
+                                  : null,
                               onSelected: locked
                                   ? null
                                   : (_) => setState(() {
@@ -341,6 +380,13 @@ class _PostComposerViewState extends State<PostComposerView> {
                   maxLength: 160,
                   decoration: InputDecoration(
                     labelText: 'Tiêu đề',
+                    hintText: isFloodMobile
+                        ? 'Tóm tắt tình hình tại khu vực'
+                        : null,
+                    floatingLabelBehavior: isFloodMobile
+                        ? FloatingLabelBehavior.always
+                        : null,
+                    fillColor: isFloodMobile ? MobileColors.surface : null,
                     errorText: errorFor('title'),
                   ),
                   onChanged: (_) => setState(() => changed = true),
@@ -352,10 +398,18 @@ class _PostComposerViewState extends State<PostComposerView> {
                   key: const ValueKey('post-content'),
                   controller: content,
                   enabled: !locked,
+                  minLines: isFloodMobile ? 3 : null,
                   maxLines: 5,
                   maxLength: 5000,
                   decoration: InputDecoration(
                     labelText: 'Nội dung',
+                    hintText: isFloodMobile
+                        ? 'Mô tả những gì bạn trực tiếp quan sát'
+                        : null,
+                    floatingLabelBehavior: isFloodMobile
+                        ? FloatingLabelBehavior.always
+                        : null,
+                    fillColor: isFloodMobile ? MobileColors.surface : null,
                     errorText: errorFor('content'),
                   ),
                   onChanged: (_) => setState(() => changed = true),
@@ -409,12 +463,19 @@ class _PostComposerViewState extends State<PostComposerView> {
                   }),
                 ),
                 const SizedBox(height: 16),
-                const AppSurface(
-                  child: Text(
-                    'Bài viết và ảnh chỉ công khai sau khi được quản trị viên duyệt.',
+                if (isFloodMobile)
+                  const Text(
+                    'Bài viết sẽ hiển thị công khai sau khi được kiểm duyệt.',
+                    textAlign: TextAlign.center,
                     style: AppTypography.secondary,
+                  )
+                else
+                  const AppSurface(
+                    child: Text(
+                      'Bài viết và ảnh chỉ công khai sau khi được quản trị viên duyệt.',
+                      style: AppTypography.secondary,
+                    ),
                   ),
-                ),
                 if (widget.model.error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
@@ -441,13 +502,18 @@ class _PostComposerViewState extends State<PostComposerView> {
                 if (widget.model.busy) const LinearProgressIndicator(),
                 FilledButton(
                   key: const ValueKey('post-submit'),
+                  style: isFloodMobile
+                      ? FilledButton.styleFrom(shape: const StadiumBorder())
+                      : null,
                   onPressed:
                       widget.model.busy || widget.model.uncertain || picking
                       ? null
                       : submit,
                   child: Text(
                     widget.model.createdPost == null
-                        ? 'Gửi duyệt'
+                        ? isFloodMobile
+                              ? 'Gửi bài'
+                              : 'Gửi duyệt'
                         : 'Thử tải lại ảnh',
                   ),
                 ),

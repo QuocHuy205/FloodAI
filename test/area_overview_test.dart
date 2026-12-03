@@ -229,6 +229,7 @@ void main() {
       );
       expect(find.text('Bài viết 23'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const ValueKey('post-preview-23')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('post-preview-23')));
       await tester.pumpAndSettle();
       expect(find.text('Bài viết'), findsOneWidget);

@@ -3,6 +3,7 @@ import '../../../core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/fluid_web_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/fluid_web.dart';
@@ -94,78 +95,111 @@ class _AreasViewState extends State<AreasView> {
     model.search('', weatherOnly: widget.weatherOnly);
   }
 
-  Widget areaRow(Area area, {bool current = false}) => Material(
-    color: AppColors.surface,
-    borderRadius: BorderRadius.circular(16),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      key: ValueKey('area-result-${area.id}'),
-      onTap: widget.followedAreaIds.contains(area.id)
-          ? null
-          : () => choose(area),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: current
-                    ? AppColors.primaryContainer
-                    : AppColors.surfaceSecondary,
-                shape: BoxShape.circle,
+  Widget areaRow(Area area, {bool current = false}) {
+    if (isFloodMobile) {
+      final saved = widget.followedAreaIds.contains(area.id);
+      final selected = current || saved;
+      return Material(
+        color: selected ? MobileColors.soft : MobileColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          key: ValueKey('area-result-${area.id}'),
+          selected: selected,
+          leading: Icon(
+            selected ? Icons.location_on_rounded : Icons.location_on_outlined,
+            color: MobileColors.primary,
+          ),
+          title: Text(area.name),
+          subtitle: saved
+              ? const Text('Đang theo dõi')
+              : current
+              ? const Text('Đang xem')
+              : null,
+          trailing: Icon(
+            selected ? Icons.check_rounded : Icons.chevron_right_rounded,
+            color: MobileColors.primary,
+          ),
+          onTap: saved ? null : () => choose(area),
+        ),
+      );
+    }
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('area-result-${area.id}'),
+        onTap: widget.followedAreaIds.contains(area.id)
+            ? null
+            : () => choose(area),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: current
+                      ? AppColors.primaryContainer
+                      : AppColors.surfaceSecondary,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  AppIcons.locationOnOutlined,
+                  size: 22,
+                  color: AppColors.primary,
+                ),
               ),
-              child: const Icon(
-                AppIcons.locationOnOutlined,
-                size: 22,
-                color: AppColors.primary,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(area.name, style: AppTypography.title),
-                  if (!kIsWeb ||
-                      current ||
-                      widget.followedAreaIds.contains(area.id)) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.followedAreaIds.contains(area.id)
-                          ? 'Đang theo dõi'
-                          : current
-                          ? 'Khu vực hiện tại trên Thời tiết'
-                          : area.code,
-                      style: AppTypography.secondary.copyWith(
-                        color: AppColors.secondaryText,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(area.name, style: AppTypography.title),
+                    if (!kIsWeb ||
+                        current ||
+                        widget.followedAreaIds.contains(area.id)) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.followedAreaIds.contains(area.id)
+                            ? 'Đang theo dõi'
+                            : current
+                            ? 'Khu vực hiện tại trên Thời tiết'
+                            : area.code,
+                        style: AppTypography.secondary.copyWith(
+                          color: AppColors.secondaryText,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            if (current || widget.followedAreaIds.contains(area.id))
-              const Icon(
-                AppIcons.check,
-                color: AppColors.primary,
-                semanticLabel: 'Đang chọn',
-              )
-            else
-              const Icon(AppIcons.chevronRight, color: AppColors.secondaryText),
-          ],
+              const SizedBox(width: 8),
+              if (current || widget.followedAreaIds.contains(area.id))
+                const Icon(
+                  AppIcons.check,
+                  color: AppColors.primary,
+                  semanticLabel: 'Đang chọn',
+                )
+              else
+                const Icon(
+                  AppIcons.chevronRight,
+                  color: AppColors.secondaryText,
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model,
     builder: (context, _) {
-      final results = kIsWeb && widget.selectedArea != null
+      final results = (kIsWeb || isFloodMobile) && widget.selectedArea != null
           ? model.areas
                 .where((area) => area.id != widget.selectedArea!.id)
                 .toList(growable: false)
@@ -184,7 +218,11 @@ class _AreasViewState extends State<AreasView> {
             slivers: [
               SliverToBoxAdapter(
                 child: Container(
-                  color: kIsWeb ? FluidColors.background : AppColors.surface,
+                  color: kIsWeb
+                      ? FluidColors.background
+                      : isFloodMobile
+                      ? MobileColors.background
+                      : AppColors.surface,
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,7 +235,7 @@ class _AreasViewState extends State<AreasView> {
                           caption:
                               'Tìm theo tên tỉnh, thành phố, xã hoặc phường.',
                         )
-                      else
+                      else if (!isFloodMobile)
                         const Text(
                           'Tìm tỉnh, thành phố hoặc xã, phường',
                           style: AppTypography.label,
@@ -208,6 +246,9 @@ class _AreasViewState extends State<AreasView> {
                         controller: _search,
                         decoration: InputDecoration(
                           hintText: 'Nhập tên khu vực...',
+                          fillColor: isFloodMobile
+                              ? MobileColors.surface
+                              : null,
                           prefixIcon: const Icon(AppIcons.search),
                           suffixIcon: _search.text.isEmpty
                               ? null
@@ -227,13 +268,15 @@ class _AreasViewState extends State<AreasView> {
                           weatherOnly: widget.weatherOnly,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        widget.saveMode
-                            ? 'Chọn khu vực muốn theo dõi'
-                            : 'Chọn nơi bạn muốn xem thông tin',
-                        style: AppTypography.secondary,
-                      ),
+                      if (!isFloodMobile || widget.saveMode) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          widget.saveMode
+                              ? 'Chọn khu vực muốn theo dõi'
+                              : 'Chọn nơi bạn muốn xem thông tin',
+                          style: AppTypography.secondary,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -306,7 +349,10 @@ class _AreasViewState extends State<AreasView> {
                     ),
                   ),
                 )
-              else if (model.areas.isEmpty)
+              else if ((isFloodMobile ? results : model.areas).isEmpty &&
+                  !(isFloodMobile &&
+                      model.query.isEmpty &&
+                      widget.selectedArea != null))
                 SliverToBoxAdapter(
                   child: DataState(
                     title: 'Không tìm thấy khu vực phù hợp',
@@ -326,13 +372,15 @@ class _AreasViewState extends State<AreasView> {
                   sliver: SliverList.separated(
                     itemCount: results.length,
                     separatorBuilder: (_, i) => const SizedBox(height: 8),
-                    itemBuilder: (context, i) => AppSurface(
-                      padding: EdgeInsets.zero,
-                      child: areaRow(
-                        results[i],
-                        current: widget.selectedArea?.id == results[i].id,
-                      ),
-                    ),
+                    itemBuilder: (context, i) => isFloodMobile
+                        ? areaRow(results[i])
+                        : AppSurface(
+                            padding: EdgeInsets.zero,
+                            child: areaRow(
+                              results[i],
+                              current: widget.selectedArea?.id == results[i].id,
+                            ),
+                          ),
                   ),
                 ),
               const SliverBottomInset(spacing: 32),
