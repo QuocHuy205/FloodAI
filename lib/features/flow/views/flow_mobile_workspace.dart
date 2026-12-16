@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
+import '../../../shared/widgets/mobile_sheet.dart';
 import '../../areas/models/area.dart';
 import '../../areas/repositories/areas_repository.dart';
 import '../../areas/views/areas_view.dart';
@@ -12,7 +13,6 @@ import '../models/flow.dart';
 import '../view_models/flow_view_models.dart';
 import 'widgets/flow_follow_button.dart';
 import 'widgets/flow_mobile_forecast.dart';
-import 'widgets/flow_panels.dart';
 
 class FlowMobileWorkspace extends StatefulWidget {
   const FlowMobileWorkspace({
@@ -154,29 +154,83 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
   FlowBasin? _basin(String? code) =>
       _availableBasins.where((basin) => basin.code == code).firstOrNull;
 
-  Future<void> _pickPoint({bool pickBasin = false}) async {
+  Future<void> _pickPoint() async {
     if (_choosing) return;
     _choosing = true;
     try {
-      var code = _forecast?.location.basinCode;
-      if (code == null || pickBasin) {
-        final basin = await _showChoices(
-          context,
-          'Chọn lưu vực',
-          _availableBasins,
-          label: (item) => item.name,
-          selected: (item) => item.code == code,
-        );
-        if (!mounted || basin == null) return;
-        code = basin.code;
-      }
-      final point = await _showChoices(
+      var code =
+          _forecast?.location.basinCode ?? _availableBasins.firstOrNull?.code;
+      final pointsHeading = GlobalKey();
+      final point = await showMobileSheet<FlowLocation>(
         context,
-        'Chọn điểm dự báo',
-        _availablePoints.where((item) => item.basinCode == code).toList(),
-        label: (item) => item.name,
-        subtitle: _locationStatus,
-        selected: (item) => item.code == _forecast?.location.code,
+        builder: (sheetContext) => StatefulBuilder(
+          builder: (context, setSheetState) {
+            final points = _availablePoints.where(
+              (item) => item.basinCode == code,
+            );
+            return MobileSheetContent(
+              title: const Text('Chọn lưu vực và điểm dự báo'),
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Lưu vực', style: MobileSpec.metadata),
+                  for (final basin in _availableBasins) ...[
+                    const Divider(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(basin.name),
+                      selected: code == basin.code,
+                      trailing: Icon(
+                        code == basin.code
+                            ? Icons.check_rounded
+                            : Icons.chevron_right_rounded,
+                      ),
+                      onTap: () {
+                        setSheetState(() => code = basin.code);
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (pointsHeading.currentContext case final target?) {
+                            Scrollable.ensureVisible(
+                              target,
+                              duration: MobileMotion.reduced(target)
+                                  ? Duration.zero
+                                  : MobileMotion.tab,
+                            );
+                          }
+                        });
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  Text(
+                    'Điểm dự báo',
+                    key: pointsHeading,
+                    style: MobileSpec.metadata,
+                  ),
+                  if (points.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text('Chưa có điểm dự báo phù hợp.'),
+                    ),
+                  for (final item in points) ...[
+                    const Divider(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(item.name),
+                      subtitle: Text(_locationStatus(item)),
+                      selected: _forecast?.location.code == item.code,
+                      trailing: Icon(
+                        _forecast?.location.code == item.code
+                            ? Icons.check_rounded
+                            : Icons.chevron_right_rounded,
+                      ),
+                      onTap: () => Navigator.of(sheetContext).pop(item),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
+        ),
       );
       if (mounted && point != null) _select(point);
     } finally {
@@ -199,9 +253,11 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
       final basin = _basin(point?.basinCode);
       final disabled = _availableBasins.isEmpty;
       final busy = model?.busy ?? catalog.busy;
-      final data = model?.error?.statusCode == 422
-          ? null
-          : model?.data ?? _lastSnapshot;
+      // An explicit unsupported response supersedes any cached forecast.
+      // Temporary failures keep the last result from this exact point.
+      final data = point?.supported == true && model?.error?.statusCode != 422
+          ? model?.data ?? _lastSnapshot
+          : null;
       final catalogText =
           MediaQuery.sizeOf(context).width >= 350 &&
           MediaQuery.textScalerOf(context).scale(14) <= 19;
@@ -237,9 +293,9 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
             key: const PageStorageKey('mobile-flow-forecast'),
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
-              16,
+              MobileSpec.margin,
               6,
-              16,
+              MobileSpec.margin,
               20,
             ).withBottomInsetOf(context),
             children: [
@@ -252,9 +308,7 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
                     _ForecastSelector(
                       value: basin?.name ?? 'Chọn lưu vực',
                       hint: 'Chọn lưu vực',
-                      onPressed: disabled
-                          ? null
-                          : () => _pickPoint(pickBasin: true),
+                      onPressed: disabled ? null : _pickPoint,
                     ),
                     _ForecastSelector(
                       value: point?.name ?? 'Chọn điểm dự báo',
@@ -275,7 +329,7 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
                 const SizedBox(height: 14),
               ],
               if (busy && data == null)
-                const FlowLoading()
+                const _MobileForecastSkeleton()
               else if (point == null)
                 MobileFlowPanel(
                   padding: EdgeInsets.zero,
@@ -333,6 +387,32 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
   );
 }
 
+class _MobileForecastSkeleton extends StatelessWidget {
+  const _MobileForecastSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Đang tải dự báo',
+    liveRegion: true,
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SkeletonBlock(height: 18, width: 148),
+        SizedBox(height: 12),
+        SkeletonBlock(height: 42, width: 155),
+        SizedBox(height: 8),
+        SkeletonBlock(height: 14, width: 180),
+        SizedBox(height: 22),
+        SkeletonBlock(height: 218, width: double.infinity),
+        SizedBox(height: 12),
+        SkeletonBlock(height: 38, width: double.infinity),
+        SizedBox(height: 18),
+        SkeletonBlock(height: 18, width: 208),
+      ],
+    ),
+  );
+}
+
 class _ForecastSelector extends StatelessWidget {
   const _ForecastSelector({
     required this.value,
@@ -350,18 +430,30 @@ class _ForecastSelector extends StatelessWidget {
     message: hint,
     child: OutlinedButton(
       style: OutlinedButton.styleFrom(
-        backgroundColor: selected ? MobileColors.primary : MobileColors.surface,
-        foregroundColor: selected ? Colors.white : MobileColors.pressed,
+        backgroundColor: MobileSpec.secondarySurface,
+        foregroundColor: selected ? MobileSpec.selectedText : MobileSpec.ink,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-        side: BorderSide.none,
-        shape: const StadiumBorder(),
+        side: const BorderSide(color: MobileSpec.divider),
+        shape: MobileSpec.controlShape,
       ),
       onPressed: onPressed,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Flexible(child: Text(value)),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  hint == 'Chọn lưu vực' ? 'Lưu vực' : 'Điểm dự báo',
+                  style: MobileSpec.metadata,
+                ),
+                Text(value),
+              ],
+            ),
+          ),
           const SizedBox(width: 5),
           const Icon(Icons.keyboard_arrow_down_rounded, size: 17),
         ],
@@ -417,6 +509,7 @@ class _MobileFlowCatalogState extends State<_MobileFlowCatalog> {
     final model = widget.model;
     final selected = await showModalBottomSheet<String>(
       context: context,
+      useRootNavigator: true,
       useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
@@ -511,7 +604,11 @@ class _MobileFlowCatalogState extends State<_MobileFlowCatalog> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Danh mục sông ngòi'),
+      title: ValueListenableBuilder<bool>(
+        valueListenable: widget.savedFilter,
+        builder: (context, saved, _) =>
+            Text(saved ? 'Điểm dự báo đã lưu' : 'Danh mục sông ngòi'),
+      ),
       actions: [
         IconButton(
           tooltip: 'Bộ lọc',
@@ -760,63 +857,3 @@ class _MobileFlowCatalogState extends State<_MobileFlowCatalog> {
     ),
   );
 }
-
-Future<T?> _showChoices<T>(
-  BuildContext context,
-  String title,
-  List<T> values, {
-  required String Function(T) label,
-  required bool Function(T) selected,
-  String Function(T)? subtitle,
-}) => showModalBottomSheet<T>(
-  context: context,
-  useSafeArea: true,
-  isScrollControlled: true,
-  showDragHandle: true,
-  sheetAnimationStyle: MobileMotion.reduced(context)
-      ? AnimationStyle.noAnimation
-      : null,
-  builder: (context) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .68,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            if (values.isEmpty)
-              const Text('Chưa có điểm dự báo phù hợp.')
-            else
-              Flexible(
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: values.length,
-                  itemBuilder: (context, index) {
-                    final item = values[index];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(label(item)),
-                      subtitle: subtitle == null ? null : Text(subtitle(item)),
-                      selected: selected(item),
-                      trailing: Icon(
-                        selected(item)
-                            ? Icons.check_rounded
-                            : Icons.chevron_right_rounded,
-                      ),
-                      onTap: () => Navigator.pop(context, item),
-                    );
-                  },
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  ),
-);

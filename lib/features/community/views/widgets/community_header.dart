@@ -25,109 +25,49 @@ class CommunityHeader extends StatelessWidget {
   Widget _mobile(BuildContext context) {
     final theme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(
+        MobileSpec.margin,
+        16,
+        MobileSpec.margin,
+        6,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final headline = Text('Cộng đồng', style: theme.headlineMedium);
-              final actions = Row(
+          Row(
+            children: [
+              Expanded(child: Text('Cộng đồng', style: theme.headlineMedium)),
+              if (onMine != null)
+                IconButton(
+                  tooltip: 'Bài viết của tôi',
+                  onPressed: onMine,
+                  icon: const Icon(Icons.article_outlined, size: 21),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('community-area'),
+              onPressed: onArea,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                padding: EdgeInsets.zero,
+              ),
+              icon: const Icon(Icons.location_on_outlined, size: 19),
+              label: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
-                    child: TextButton.icon(
-                      key: const ValueKey('community-area'),
-                      onPressed: onArea,
-                      style: TextButton.styleFrom(
-                        backgroundColor: MobileColors.surface,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                      ),
-                      icon: const Icon(Icons.location_on_outlined, size: 19),
-                      label: Text(
-                        areaName == null
-                            ? 'Chọn khu vực'
-                            : 'Khu vực: $areaName',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                  if (onMine != null) ...[
-                    const SizedBox(width: 6),
-                    IconButton(
-                      tooltip: 'Bài của tôi',
-                      onPressed: onMine,
-                      style: IconButton.styleFrom(
-                        backgroundColor: MobileColors.surface,
-                      ),
-                      icon: const Icon(Icons.article_outlined, size: 21),
-                    ),
-                  ],
-                ],
-              );
-              if (constraints.maxWidth < 350 ||
-                  MediaQuery.textScalerOf(context).scale(14) > 19) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [headline, const SizedBox(height: 6), actions],
-                );
-              }
-              return Row(
-                children: [
-                  headline,
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: actions,
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: 10),
-          DecoratedBox(
-            decoration: const ShapeDecoration(
-              color: Color(0xFFEBF0F5),
-              shape: StadiumBorder(),
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(
-                children: [
-                  for (final filter in <PostType?>[null, ...PostType.values])
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: ChoiceChip(
-                        key: ValueKey(
-                          'community-type-${filter?.value ?? 'ALL'}',
-                        ),
-                        label: Text(filter?.label ?? 'Tất cả'),
-                        selected: type == filter,
-                        showCheckmark: false,
-                        side: BorderSide.none,
-                        backgroundColor: Colors.transparent,
-                        selectedColor: MobileColors.surface,
-                        shape: const StadiumBorder(),
-                        labelStyle: theme.labelMedium?.copyWith(
-                          color: type == filter
-                              ? MobileColors.pressed
-                              : MobileColors.secondary,
-                          fontWeight: type == filter
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        onSelected: (_) => onType(filter),
-                      ),
-                    ),
+                  Flexible(child: Text(areaName ?? 'Chọn khu vực')),
+                  const SizedBox(width: 6),
+                  const Icon(Icons.expand_more_rounded, size: 18),
                 ],
               ),
             ),
           ),
+          const SizedBox(height: 10),
+          _MobileFeedTabs(selected: type, onSelected: onType),
           const SizedBox(height: 10),
           const Row(
             children: [
@@ -258,4 +198,80 @@ class CommunityHeader extends StatelessWidget {
             ),
           ),
         );
+}
+
+class _MobileFeedTabs extends StatefulWidget {
+  const _MobileFeedTabs({required this.selected, required this.onSelected});
+  final PostType? selected;
+  final ValueChanged<PostType?> onSelected;
+
+  @override
+  State<_MobileFeedTabs> createState() => _MobileFeedTabsState();
+}
+
+class _MobileFeedTabsState extends State<_MobileFeedTabs>
+    with TickerProviderStateMixin {
+  static const _types = <PostType?>[null, ...PostType.values];
+  late TabController _controller;
+  bool? _reduced;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduced = MobileMotion.reduced(context);
+    if (_reduced == reduced) return;
+    if (_reduced != null) _controller.dispose();
+    _reduced = reduced;
+    _controller = TabController(
+      length: _types.length,
+      initialIndex: _types.indexOf(widget.selected),
+      vsync: this,
+      animationDuration: reduced ? Duration.zero : MobileMotion.indicator,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _MobileFeedTabs oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final index = _types.indexOf(widget.selected);
+    if (index == _controller.index) return;
+    _controller.animateTo(
+      index,
+      curve: MobileMotion.ease,
+      duration: MobileMotion.reduced(context)
+          ? Duration.zero
+          : MobileMotion.indicator,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TabBar(
+    controller: _controller,
+    isScrollable: true,
+    tabAlignment: TabAlignment.start,
+    padding: EdgeInsets.zero,
+    labelPadding: const EdgeInsetsDirectional.only(end: 16),
+    labelStyle: MobileSpec.label,
+    labelColor: MobileSpec.ink,
+    unselectedLabelColor: MobileSpec.muted,
+    indicatorColor: MobileColors.primary,
+    dividerColor: MobileSpec.divider,
+    onTap: (index) {
+      widget.onSelected(_types[index]);
+    },
+    tabs: [
+      for (final filter in _types)
+        Tab(
+          key: ValueKey('community-type-${filter?.value ?? 'ALL'}'),
+          height: 48,
+          text: filter?.label ?? 'Tất cả',
+        ),
+    ],
+  );
 }

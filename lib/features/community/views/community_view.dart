@@ -63,11 +63,15 @@ class CommunityView extends StatelessWidget {
       return;
     }
     final owner = session.user!.id, generation = session.generation;
-    final dialog = kIsWeb ? showFluidDialog<bool> : showDialog<bool>;
+    final dialog = kIsWeb
+        ? showFluidDialog<bool>
+        : isFloodMobile
+        ? showMobileReport
+        : showDialog<bool>;
     final sent = await dialog(
       context: context,
       barrierDismissible: false,
-      useRootNavigator: false,
+      useRootNavigator: isFloodMobile,
       builder: (_) => ReportPostDialog(
         postId: postId,
         repository: repository,
@@ -271,7 +275,8 @@ class CommunityView extends StatelessWidget {
 
   Widget _posts() => SliverList.separated(
     itemCount: model.posts.length,
-    separatorBuilder: (_, _) => const SizedBox(height: 12),
+    separatorBuilder: (_, _) =>
+        isFloodMobile ? const Divider() : const SizedBox(height: 12),
     itemBuilder: (context, index) {
       final post = model.posts[index];
       return CommunityPostCard(
@@ -283,7 +288,7 @@ class CommunityView extends StatelessWidget {
             : 'Trong phạm vi khu vực đã chọn',
         onReport: () => report(context, post.id),
         onPhoto: isFloodMobile && post.media.isNotEmpty
-            ? () => Navigator.of(context).push(
+            ? () => Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute<void>(
                   builder: (_) => PostImageView(
                     postId: post.id,
@@ -402,11 +407,18 @@ class CommunityView extends StatelessWidget {
       ),
     ),
     SliverPadding(
-      padding: EdgeInsets.fromLTRB(16, isFloodMobile ? 0 : 24, 16, 0),
+      padding: EdgeInsets.fromLTRB(
+        isFloodMobile ? MobileSpec.margin : 16,
+        isFloodMobile ? 0 : 24,
+        isFloodMobile ? MobileSpec.margin : 16,
+        0,
+      ),
       sliver: SliverToBoxAdapter(child: _status(context)),
     ),
     SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: isFloodMobile ? MobileSpec.margin : 16,
+      ),
       sliver: _posts(),
     ),
     SliverToBoxAdapter(
@@ -417,23 +429,29 @@ class CommunityView extends StatelessWidget {
     ),
   ];
 
-  Widget _mobileComposeButton(BuildContext context) => PositionedDirectional(
-    end: 18,
-    bottom: MediaQuery.paddingOf(context).bottom + 12,
-    child: FloatingActionButton.extended(
-      key: const ValueKey('community-compose'),
-      heroTag: null,
-      backgroundColor: MobileColors.primary,
-      foregroundColor: Colors.white,
-      elevation: 3,
-      shape: const StadiumBorder(),
-      onPressed: session.restoring
-          ? null
-          : session.user == null
-          ? onSignIn
-          : onCompose,
-      icon: const Icon(Icons.edit_square, size: 21),
-      label: const Text('Đăng bài'),
+  Widget _mobileComposeButton(BuildContext context) => Padding(
+    padding: EdgeInsetsDirectional.only(
+      end: MobileSpec.margin,
+      top: 4,
+      bottom: MediaQuery.paddingOf(context).bottom + 8,
+    ),
+    child: Align(
+      alignment: AlignmentDirectional.centerEnd,
+      child: FloatingActionButton.extended(
+        key: const ValueKey('community-compose'),
+        heroTag: null,
+        backgroundColor: MobileColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 3,
+        shape: MobileSpec.controlShape,
+        onPressed: session.restoring
+            ? null
+            : session.user == null
+            ? onSignIn
+            : onCompose,
+        icon: const Icon(Icons.edit_square, size: 21),
+        label: const Text('Đăng bài'),
+      ),
     ),
   );
 
@@ -455,12 +473,12 @@ class CommunityView extends StatelessWidget {
               onRefresh: model.refresh,
               child: CustomScrollView(
                 key: ValueKey(
-                  'community-scroll-${model.areaId}-${model.type?.value}',
+                  'community-scroll-${model.areaId}${isFloodMobile ? '' : '-${model.type?.value}'}',
                 ),
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   ...kIsWeb ? _webSlivers(context) : _nativeSlivers(context),
-                  SliverBottomInset(spacing: isFloodMobile ? 72 : 0),
+                  if (!isFloodMobile) const SliverBottomInset(),
                 ],
               ),
             ),
@@ -469,9 +487,12 @@ class CommunityView extends StatelessWidget {
       );
       return Scaffold(
         body: isFloodMobile
-            ? Stack(
-                fit: StackFit.expand,
-                children: [body, _mobileComposeButton(context)],
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: body),
+                  _mobileComposeButton(context),
+                ],
               )
             : body,
       );

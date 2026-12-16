@@ -38,17 +38,24 @@ class AuthView extends StatefulWidget {
         ? Duration.zero
         : kIsWeb
         ? FluidLayout.pageMotion
+        : isFloodMobile
+        ? MobileMotion.route
         : const Duration(milliseconds: 210);
     return PageRouteBuilder<String>(
       settings: RouteSettings(name: register ? _registerRoute : _loginRoute),
       transitionDuration: duration,
       reverseTransitionDuration: duration,
-      pageBuilder: (_, _, _) => AuthView(
-        model: model,
-        register: register,
-        initialEmail: initialEmail,
-        hasPreviousAuthPage: hasPreviousAuthPage,
-      ),
+      pageBuilder: (_, _, _) {
+        final view = AuthView(
+          model: model,
+          register: register,
+          initialEmail: initialEmail,
+          hasPreviousAuthPage: hasPreviousAuthPage,
+        );
+        return isFloodMobile
+            ? Theme(data: buildMobileTheme(), child: view)
+            : view;
+      },
       transitionsBuilder: (context, animation, _, child) {
         if (kIsWeb || reduceMotion || MediaQuery.disableAnimationsOf(context)) {
           return child;
@@ -243,7 +250,13 @@ class _AuthViewState extends State<AuthView> {
         counterText: '',
         constraints: const BoxConstraints(minHeight: 50),
         prefixIcon: Icon(icon, size: 18),
-        prefixIconColor: FluidColors.secondary,
+        prefixIconColor: isFloodMobile
+            ? WidgetStateColor.resolveWith(
+                (states) => states.contains(WidgetState.focused)
+                    ? MobileColors.primary
+                    : MobileColors.secondary,
+              )
+            : FluidColors.secondary,
         suffixIcon: suffix,
       );
     }

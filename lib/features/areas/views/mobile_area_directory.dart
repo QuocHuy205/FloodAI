@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
@@ -21,12 +22,14 @@ class MobileAreaDirectory extends StatefulWidget {
     required this.onRemove,
     this.initialArea,
     this.onLocate,
+    this.onOpenWeather,
   });
 
   final FollowedAreasViewModel model;
   final AreasRepository repository;
   final VoidCallback onSignIn, onAdd, onExplore;
   final ValueChanged<Area> onOpen, onRemove;
+  final ValueChanged<Area>? onOpenWeather;
   final Area? Function()? initialArea;
   final Future<Area?> Function()? onLocate;
 
@@ -100,7 +103,12 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    MobileSpec.margin,
+                    18,
+                    MobileSpec.margin,
+                    0,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -131,7 +139,7 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                           textInputAction: TextInputAction.search,
                           onSubmitted: _directory.search,
                           decoration: InputDecoration(
-                            hintText: 'Tìm tỉnh, thành phố, xã hoặc phường',
+                            hintText: 'Tìm khu vực',
                             prefixIcon: const Icon(Icons.search_rounded),
                             suffixIcon: _query.text.isEmpty
                                 ? null
@@ -143,7 +151,6 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                                     },
                                     icon: const Icon(Icons.close_rounded),
                                   ),
-                            fillColor: MobileColors.surface,
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -151,8 +158,10 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                           const SkeletonBlock(height: 84)
                         else if (!model.signedIn)
                           Material(
-                            color: MobileColors.soft,
-                            borderRadius: BorderRadius.circular(16),
+                            color: MobileSpec.secondarySurface,
+                            borderRadius: BorderRadius.circular(
+                              MobileSpec.fieldRadius,
+                            ),
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
                               child: Wrap(
@@ -222,7 +231,9 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                 ),
                 if (model.signedIn)
                   SliverPadding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: MobileSpec.margin,
+                    ),
                     sliver: SliverList.list(
                       children: [
                         for (final row in saved)
@@ -234,6 +245,10 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                               current: current?.id == row.follow.area.id,
                               mutating: model.mutating,
                               onOpen: () => widget.onOpen(row.follow.area),
+                              onWeather: widget.onOpenWeather == null
+                                  ? null
+                                  : () =>
+                                        widget.onOpenWeather!(row.follow.area),
                               onRetry: () => model.retryWeather(row),
                               onRemove: () => widget.onRemove(row.follow.area),
                             ),
@@ -242,7 +257,12 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                     ),
                   ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(
+                    MobileSpec.margin,
+                    12,
+                    MobileSpec.margin,
+                    4,
+                  ),
                   sliver: SliverToBoxAdapter(
                     child: Wrap(
                       spacing: 8,
@@ -293,35 +313,29 @@ class _MobileAreaDirectoryState extends State<MobileAreaDirectory> {
                         final follow = model.signedIn
                             ? TextButton(
                                 onPressed: ready
-                                    ? () => model.follow(area.id)
+                                    ? () async {
+                                        if (await model.follow(area.id) &&
+                                            mounted) {
+                                          await HapticFeedback.selectionClick();
+                                        }
+                                      }
                                     : null,
-                                style: TextButton.styleFrom(
-                                  backgroundColor: MobileColors.soft,
-                                ),
                                 child: const Text('Theo dõi'),
                               )
                             : null;
                         final stackAction =
                             follow != null &&
                             MediaQuery.textScalerOf(context).scale(14) > 20;
-                        final shape = RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(index == 0 ? 16 : 3),
-                            bottom: Radius.circular(
-                              index == preview.length - 1 ? 16 : 3,
-                            ),
-                          ),
-                        );
                         return Padding(
                           key: ValueKey(area.id),
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Material(
                             color: MobileColors.surface,
-                            shape: shape,
-                            clipBehavior: Clip.antiAlias,
                             child: Column(
                               children: [
+                                const Divider(),
                                 ListTile(
+                                  contentPadding: EdgeInsets.zero,
                                   leading: const Icon(
                                     Icons.location_on_outlined,
                                     color: MobileColors.primary,

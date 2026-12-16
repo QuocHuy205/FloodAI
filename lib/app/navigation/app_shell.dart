@@ -10,6 +10,7 @@ import '../app_dependencies.dart';
 import '../../features/areas/models/area.dart';
 import '../../features/areas/views/area_overview_view.dart';
 import '../../shared/widgets/app_bottom_navigation.dart';
+import '../../shared/widgets/mobile_sheet.dart';
 import '../../features/areas/views/followed_areas_view.dart';
 import '../../features/areas/view_models/followed_areas_view_model.dart';
 import '../../features/auth/view_models/auth_view_model.dart';
@@ -43,6 +44,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final _selectedTab = ValueNotifier(0);
+  final _topIsRoot = List.generate(5, (_) => ValueNotifier(true));
   final _savedForecastsOnly = ValueNotifier(false);
   final _navigationRaised = ValueNotifier(false);
   final _webTabRaised = List.filled(5, false);
@@ -61,6 +63,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     for (var i = 0; i < navigators.length; i++)
       Navigator(
         key: navigators[i],
+        observers: isFloodMobile
+            ? [
+                _TabTopObserver((first) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) _topIsRoot[i].value = first;
+                  });
+                }),
+              ]
+            : const [],
         onGenerateRoute: (_) =>
             MaterialPageRoute<void>(builder: (_) => root(i)),
       ),
@@ -131,6 +142,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
     widget.dependencies.session.removeListener(_openRequestedWebAuth);
     _selectedTab.dispose();
+    for (final routeVisibility in _topIsRoot) {
+      routeVisibility.dispose();
+    }
     _savedForecastsOnly.dispose();
     _navigationRaised.dispose();
     weatherLocation.dispose();
@@ -250,7 +264,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       return;
     }
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    _composing = true;
+    setState(() => _composing = true);
     final owner = session.user!.id, generation = session.generation;
     final selected = community.selectedArea;
     final composer = PostComposerViewModel(
@@ -258,19 +272,22 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ownerIsCurrent: () =>
           session.user?.id == owner && session.generation == generation,
     );
-    await navigators[2].currentState!.push(
-      MaterialPageRoute<bool>(
-        builder: (_) => PostComposerView(
-          model: composer,
-          areas: widget.dependencies.areas,
-          gallery: widget.dependencies.gallery,
-          initialArea: selected,
-          registerLeaveGuard: (guard) => _confirmLeave = guard,
-          onMine: openMine,
+    try {
+      await navigators[2].currentState!.push(
+        MaterialPageRoute<bool>(
+          builder: (_) => PostComposerView(
+            model: composer,
+            areas: widget.dependencies.areas,
+            gallery: widget.dependencies.gallery,
+            initialArea: selected,
+            registerLeaveGuard: (guard) => _confirmLeave = guard,
+            onMine: openMine,
+          ),
         ),
-      ),
-    );
-    _composing = false;
+      );
+    } finally {
+      if (mounted) setState(() => _composing = false);
+    }
   }
 
   void openAreaPost(Area area, int postId) {
@@ -304,6 +321,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     );
   }
 
+  void openAreaWeather(Area area) {
+    navigators[0].currentState?.popUntil((route) => route.isFirst);
+    weatherLocation.selectManual(area);
+    _setTab(0);
+  }
+
   Widget _areaOverview(Area area, {bool embedded = false}) => AreaOverviewView(
     area: area,
     embedded: embedded,
@@ -322,11 +345,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             await compose();
           }
         : null,
-    onWeather: (selected) {
-      navigators[0].currentState?.popUntil((route) => route.isFirst);
-      weatherLocation.selectManual(selected);
-      _setTab(0);
-    },
+    onWeather: openAreaWeather,
     onCommunity: (selected) {
       ++_areaPostVersion;
       navigators[2].currentState?.popUntil((route) => route.isFirst);
@@ -361,19 +380,25 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     return null;
   }
 
-  Widget root(int index) => switch (index) {
-    0 => WeatherView(
+  Widget _weatherRoot() {
+    final view = WeatherView(
       model: weather,
       areas: widget.dependencies.areas,
       location: weatherLocation,
       onRivers: () => selectTab(3),
-    ),
+    );
+    return isFloodMobile ? Theme(data: buildMobileTheme(), child: view) : view;
+  }
+
+  Widget root(int index) => switch (index) {
+    0 => _weatherRoot(),
     1 => FollowedAreasView(
       model: followed,
       repository: widget.dependencies.areas,
       weatherRepository: widget.dependencies.weather,
       onSignIn: openAuthentication,
       onOpenArea: openArea,
+      onOpenWeather: openAreaWeather,
       buildPreview: (area) => _areaOverview(area, embedded: true),
       initialArea: () => weather.area,
       onLocate: _locateArea,
@@ -417,6 +442,16 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       openLocationSettings:
           widget.dependencies.deviceLocation.openPermissionSettings,
       openConnection: () {
+        if (isFloodMobile) {
+          showMobileSheet<void>(
+            context,
+            builder: (_) => ConnectionView(
+              model: ConnectionViewModel(widget.dependencies.api),
+              inSheet: true,
+            ),
+          );
+          return;
+        }
         navigators[4].currentState!.push(
           MaterialPageRoute<void>(
             builder: (_) => ConnectionView(
@@ -431,6 +466,8 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final web = widget.webRouter != null;
     final showTop = web && FluidLayout.wide(context);
+    final shellVisible =
+        !isFloodMobile || (ModalRoute.isCurrentOf(context) ?? true);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppSystemUi.light,
       child: Scaffold(
@@ -450,7 +487,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                       }
                     },
                     child: TickerMode(
-                      enabled: selected == i,
+                      enabled: selected == i && shellVisible,
                       child: _tabNavigators[i],
                     ),
                   ),
@@ -520,13 +557,32 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
             ? null
             : ValueListenableBuilder<int>(
                 valueListenable: _selectedTab,
-                builder: (context, selected, _) => AppBottomNavigation(
-                  selectedIndex: selected,
-                  onSelected: selectTab,
-                  reduceMotion: _platformReduceMotion,
-                ),
+                builder: (context, selected, _) {
+                  final navigation = AppBottomNavigation(
+                    selectedIndex: selected,
+                    onSelected: selectTab,
+                    reduceMotion: _platformReduceMotion,
+                  );
+                  if (!isFloodMobile) return navigation;
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: _topIsRoot[selected],
+                    child: navigation,
+                    builder: (_, first, child) =>
+                        first && !_composing ? child! : const SizedBox.shrink(),
+                  );
+                },
               ),
       ),
     );
+  }
+}
+
+class _TabTopObserver extends NavigatorObserver {
+  _TabTopObserver(this.onChanged);
+  final ValueChanged<bool> onChanged;
+
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
+    onChanged(topRoute.isFirst);
   }
 }

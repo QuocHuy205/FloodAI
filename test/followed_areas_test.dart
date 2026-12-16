@@ -375,10 +375,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('area-result-1')));
     await tester.pumpAndSettle();
     expect(saved, true);
-    expect(
-      find.textContaining('— · Chưa có thông tin thời tiết'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Chưa có thông tin thời tiết'), findsOneWidget);
     await tester.tap(find.byTooltip('Tùy chọn cho Khu vực 1'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bỏ theo dõi'));
@@ -390,7 +387,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('followed-area-1')));
     await tester.pumpAndSettle();
     expect(find.text('Cộng đồng tại khu vực'), findsOneWidget);
-    expect(find.byType(AppBottomNavigation), findsOneWidget);
+    expect(find.byType(AppBottomNavigation), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     h.dispose();

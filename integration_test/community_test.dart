@@ -328,7 +328,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chờ duyệt'), findsOneWidget);
       await capture(tester, 'community-pending-fixture');
-      expect(find.byType(AppBottomNavigation), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       fixture.dispose();

@@ -104,7 +104,7 @@ class _FloodAiAppState extends State<FloodAiApp> {
       : MaterialApp(
           title: 'FloodAI',
           debugShowCheckedModeBanner: false,
-          theme: isFloodMobile ? buildMobileTheme() : buildTheme(),
+          theme: isFloodMobile ? buildModernMobileTheme() : buildTheme(),
           locale: const Locale('vi'),
           supportedLocales: const [Locale('vi')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,

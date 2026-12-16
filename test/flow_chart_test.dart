@@ -77,6 +77,46 @@ void main() {
     expect(flowLevelLabel(unknown), 'Chưa đủ thông tin');
   });
   testWidgets(
+    'compact chart shows and selects the last day at 320 logical pixels',
+    (tester) async {
+      final data = FlowForecast.fromJson(flowForecastJson());
+      final plot = find.byKey(const ValueKey('flow-interactive-plot'));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 288,
+                child: FlowChart(
+                  compact: true,
+                  days: data.days,
+                  selectedDate: data.days.first.date,
+                  showComparisons: true,
+                  reference: data.reference,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(plot).width, 288);
+      await tester.tapAt(tester.getTopRight(plot) + const Offset(-21, 130));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<FluidChartTooltip>(find.byType(FluidChartTooltip)).day,
+        same(data.days.last),
+      );
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const ValueKey('flow-day-7')))
+            .selected,
+        true,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets(
     'selection synchronizes chart, bar, detail and comparison switch',
     (tester) async {
       final data = FlowForecast.fromJson(flowForecastJson());

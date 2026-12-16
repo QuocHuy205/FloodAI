@@ -6,7 +6,6 @@ import 'package:flood_ai/app/app_dependencies.dart';
 import 'package:flood_ai/core/config/app_config.dart';
 import 'package:flood_ai/core/network/api_client.dart';
 import 'package:flood_ai/features/community/views/community_view.dart';
-import 'package:flood_ai/features/flow/views/widgets/flow_panels.dart';
 import 'package:flood_ai/features/weather/repositories/weather_selection_store.dart';
 import 'package:flood_ai/shared/widgets/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +18,7 @@ import 'support/flow_fixtures.dart';
 
 void main() {
   testWidgets(
-    'one bottom bar survives area picker, detail and authentication',
+    'Android hides navigation on subroutes and restores weather after Back',
     (tester) async {
       final dependencies = AppDependencies(
         ApiClient(
@@ -38,7 +37,7 @@ void main() {
       await tester.tap(find.text('Chọn khu vực xem thời tiết'));
       await tester.pumpAndSettle();
       expect(find.text('Chọn khu vực'), findsOneWidget);
-      expect(find.byType(AppBottomNavigation), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('tab-1')));
@@ -48,6 +47,11 @@ void main() {
       await tester.tap(find.text('Khu vực 1').first);
       await tester.pumpAndSettle();
       expect(find.text('Cộng đồng tại khu vực'), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.byType(AppBottomNavigation), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('tab-2')));
       await tester.pumpAndSettle();
@@ -66,7 +70,7 @@ void main() {
       expect(find.byType(AppBottomNavigation), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('tab-1')));
       await tester.pumpAndSettle();
-      expect(find.text('Cộng đồng tại khu vực'), findsOneWidget);
+      expect(find.text('Khám phá khu vực'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       dependencies.dispose();
@@ -116,9 +120,8 @@ void main() {
     await tester.tap(find.text('Chọn khu vực xem thời tiết'));
     await tester.pumpAndSettle();
     final areaList = find.byType(Scrollable).first;
-    const surface = ValueKey('bottom-navigation-surface');
-    final bar = tester.getRect(find.byKey(surface));
-    expect(tester.getRect(areaList).bottom, greaterThan(bar.bottom));
+    expect(find.byType(AppBottomNavigation), findsNothing);
+    final viewport = tester.getRect(areaList);
 
     await tester.drag(areaList, const Offset(0, -650));
     await tester.pumpAndSettle();
@@ -127,8 +130,11 @@ void main() {
     expect(before, greaterThan(0));
     position.jumpTo(position.maxScrollExtent);
     await tester.pumpAndSettle();
-    expect(tester.getRect(find.text('Khu vực 30')).bottom, lessThan(bar.top));
-    position.jumpTo(before);
+    expect(
+      tester.getRect(find.text('Khu vực 30')).bottom,
+      lessThan(viewport.bottom),
+    );
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
     await select(1);
@@ -138,7 +144,13 @@ void main() {
     await tester.tap(tab(3));
     await tester.pump();
     expect(selected(), 3);
-    expect(find.byType(FlowLoading), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics && widget.properties.label == 'Đang tải dự báo',
+      ),
+      findsOneWidget,
+    );
     locations.complete(flowReply([flowLocationJson()]));
     await tester.pumpAndSettle();
     expect(find.text('Nông Sơn'), findsOneWidget);
@@ -157,8 +169,7 @@ void main() {
       );
     }
     await tester.pumpAndSettle();
-    expect(find.text('Chọn khu vực'), findsOneWidget);
-    expect(tester.state<ScrollableState>(areaList).position.pixels, before);
+    expect(find.text('Chọn khu vực xem thời tiết'), findsOneWidget);
     expect(calls, firstVisitCalls);
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =

@@ -61,7 +61,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     expect(result, findsWidgets);
-    expect(find.byType(AppBottomNavigation), findsOneWidget);
+    expect(find.byType(AppBottomNavigation), findsNothing);
     await capture(tester, 'followed-catalog-live');
     await tester.pumpWidget(const SizedBox());
     live.dispose();

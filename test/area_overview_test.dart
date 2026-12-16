@@ -233,20 +233,20 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('post-preview-23')));
       await tester.pumpAndSettle();
       expect(find.text('Bài viết'), findsOneWidget);
-      expect(
-        tester
-            .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
-            .selectedIndex,
-        2,
-      );
       expect(find.text('Nội dung đầy đủ của bài viết 23'), findsOneWidget);
-      expect(find.byType(AppBottomNavigation), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Xem tất cả bài viết'));
       await tester.tap(find.text('Xem tất cả bài viết'));
       await tester.pumpAndSettle();
-      expect(find.text('Khu vực: Khu vực 1'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('community-area')),
+          matching: find.text('Khu vực 1'),
+        ),
+        findsOneWidget,
+      );
       expect(
         tester
             .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))

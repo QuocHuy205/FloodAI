@@ -10,6 +10,7 @@ import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../../../shared/widgets/flood_brand_art.dart';
 import '../../../shared/widgets/fluid_controls.dart';
+import '../../../shared/widgets/mobile_sheet.dart';
 import '../../../shared/widgets/fluid_web.dart';
 import '../../areas/view_models/followed_areas_view_model.dart';
 import '../../auth/models/account.dart';
@@ -72,6 +73,8 @@ class ProfileView extends StatelessWidget {
         'Mở cài đặt của trang ở cạnh thanh địa chỉ, cho phép Vị trí rồi thử lại trong Thời tiết. Bạn vẫn có thể chọn khu vực thủ công.',
         icon: Icons.location_on_outlined,
       );
+    } else if (isFloodMobile) {
+      _mobilePermissions(context);
     } else {
       openLocationSettings();
     }
@@ -121,6 +124,7 @@ class ProfileView extends StatelessWidget {
   List<_ProfileRow> _information(
     BuildContext context, {
     required bool guest,
+    bool includeVersion = true,
   }) => [
     _ProfileRow(
       Icons.location_on_outlined,
@@ -138,11 +142,13 @@ class ProfileView extends StatelessWidget {
     _ProfileRow(
       Icons.info_outline_rounded,
       'Giới thiệu FloodAI',
-      onTap: () => _info(
-        context,
-        'Giới thiệu FloodAI',
-        'FloodAI tổng hợp dự báo thời tiết, lưu lượng sông và ghi nhận từ cộng đồng.',
-      ),
+      onTap: () => isFloodMobile
+          ? _mobileSources(context)
+          : _info(
+              context,
+              'Giới thiệu FloodAI',
+              'FloodAI tổng hợp dự báo thời tiết, lưu lượng sông và ghi nhận từ cộng đồng.',
+            ),
     ),
     if (!kIsWeb)
       _ProfileRow(
@@ -156,7 +162,7 @@ class ProfileView extends StatelessWidget {
         'Kiểm tra kết nối',
         onTap: openConnection,
       ),
-    if (guest || kIsWeb)
+    if (includeVersion && (guest || kIsWeb))
       _ProfileRow(
         kIsWeb
             ? Icons.check_circle_outline_rounded
@@ -174,19 +180,101 @@ class ProfileView extends StatelessWidget {
   _ProfileRow _notificationRow(BuildContext context) => _ProfileRow(
     Icons.notifications_none_rounded,
     'Thông báo',
-    onTap: () => _info(
-      context,
-      'Thông báo',
-      'FloodAI hiện chưa gửi thông báo đẩy. Bạn có thể xem dữ liệu mới trong ứng dụng.',
-      icon: Icons.notifications_none_rounded,
+    onTap: () => isFloodMobile
+        ? _mobilePermissions(context)
+        : _info(
+            context,
+            'Thông báo',
+            'FloodAI hiện chưa gửi thông báo đẩy. Bạn có thể xem dữ liệu mới trong ứng dụng.',
+            icon: Icons.notifications_none_rounded,
+          ),
+  );
+
+  Future<void> _dataSources(BuildContext context) => isFloodMobile
+      ? _mobileSources(context)
+      : _info(
+          context,
+          'Nguồn dữ liệu',
+          'Thời tiết từ Open-Meteo. Dự báo lưu lượng sông từ GloFAS qua Open-Meteo. Các ghi nhận Cộng đồng do người dùng chia sẻ.',
+          icon: Icons.storage_outlined,
+        );
+
+  Future<void> _mobilePermissions(
+    BuildContext context,
+  ) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: const Text('Quyền vị trí và thông báo')),
+        body: ListView(
+          padding: const EdgeInsets.all(MobileSpec.margin),
+          children: [
+            const Text('Quyền vị trí', style: MobileSpec.title),
+            const SizedBox(height: 8),
+            const Text(
+              'Vị trí thiết bị giúp tìm khu vực dự báo gần bạn. Bạn có thể chọn khu vực thủ công.',
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.location_on_outlined),
+              title: const Text('Mở cài đặt vị trí'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: openLocationSettings,
+            ),
+            const Divider(),
+            const SizedBox(height: 18),
+            const Text('Thông báo', style: MobileSpec.title),
+            const SizedBox(height: 8),
+            const Text(
+              'FloodAI hiện chưa gửi thông báo đẩy. Bạn có thể xem dữ liệu mới trong ứng dụng.',
+            ),
+          ],
+        ),
+      ),
     ),
   );
 
-  Future<void> _dataSources(BuildContext context) => _info(
-    context,
-    'Nguồn dữ liệu',
-    'Thời tiết từ Open-Meteo. Dự báo lưu lượng sông từ GloFAS qua Open-Meteo. Các ghi nhận Cộng đồng do người dùng chia sẻ.',
-    icon: Icons.storage_outlined,
+  Future<void> _mobileSources(
+    BuildContext context,
+  ) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: const Text('Nguồn dữ liệu và giới thiệu')),
+        body: ListView(
+          padding: const EdgeInsets.all(MobileSpec.margin),
+          children: [
+            for (final (heading, description) in const [
+              (
+                'Dự báo thời tiết',
+                'Dữ liệu dự báo lấy từ Open-Meteo. Thời điểm cập nhật và nguồn hiển thị trên màn Thời tiết.',
+              ),
+              (
+                'Dự báo sông ngòi',
+                'Dữ liệu lưu lượng mô hình GloFAS qua Open-Meteo. Các mức tham chiếu mô tả xu hướng của mô hình.',
+              ),
+              (
+                'Ghi nhận cộng đồng',
+                'Thông tin do người dùng chia sẻ và được kiểm duyệt trước khi công khai.',
+              ),
+              (
+                'Giới thiệu FloodAI',
+                'FloodAI tổng hợp dự báo thời tiết, lưu lượng sông và ghi nhận từ cộng đồng.',
+              ),
+            ]) ...[
+              Text(heading, style: MobileSpec.title),
+              const SizedBox(height: 6),
+              Text(description),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 16),
+            ],
+            const Text(
+              'Phiên bản ứng dụng $_appVersion',
+              style: MobileSpec.metadata,
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 
   Future<void> _editName(BuildContext context, Account user) async {
@@ -202,53 +290,62 @@ class ProfileView extends StatelessWidget {
         }
       }
 
-      return AlertDialog(
-        scrollable: kIsWeb || isFloodMobile,
-        title: kIsWeb
-            ? const FluidDialogHeading(
-                title: 'Đổi tên hiển thị',
-                icon: Icons.edit_outlined,
-              )
-            : const Text('Đổi tên hiển thị'),
-        content: SizedBox(
-          width: kIsWeb ? 384 : null,
-          child: Form(
-            key: form,
-            child: TextFormField(
-              initialValue: user.displayName,
-              maxLength: 100,
-              autofocus: kIsWeb && FluidLayout.wide(dialogContext),
-              textInputAction: TextInputAction.done,
-              onChanged: (value) => name = value,
-              onFieldSubmitted: kIsWeb || isFloodMobile
-                  ? (_) => submit()
+      final title = kIsWeb
+          ? const FluidDialogHeading(
+              title: 'Đổi tên hiển thị',
+              icon: Icons.edit_outlined,
+            )
+          : const Text('Đổi tên hiển thị');
+      final content = SizedBox(
+        width: kIsWeb ? 384 : null,
+        child: Form(
+          key: form,
+          child: TextFormField(
+            initialValue: user.displayName,
+            maxLength: 100,
+            autofocus: kIsWeb && FluidLayout.wide(dialogContext),
+            textInputAction: TextInputAction.done,
+            onChanged: (value) => name = value,
+            onFieldSubmitted: kIsWeb || isFloodMobile ? (_) => submit() : null,
+            validator: kIsWeb || isFloodMobile
+                ? (value) =>
+                      (value ?? '').trim().isEmpty ? 'Nhập tên hiển thị.' : null
+                : null,
+            decoration: InputDecoration(
+              labelText: 'Tên hiển thị',
+              prefixIcon: kIsWeb || isFloodMobile
+                  ? const Icon(Icons.person_outline_rounded, size: 18)
                   : null,
-              validator: kIsWeb || isFloodMobile
-                  ? (value) => (value ?? '').trim().isEmpty
-                        ? 'Nhập tên hiển thị.'
-                        : null
-                  : null,
-              decoration: InputDecoration(
-                labelText: 'Tên hiển thị',
-                prefixIcon: kIsWeb || isFloodMobile
-                    ? const Icon(Icons.person_outline_rounded, size: 18)
-                    : null,
-              ),
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(onPressed: submit, child: const Text('Lưu')),
-        ],
+      );
+      final actions = <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(onPressed: submit, child: const Text('Lưu')),
+      ];
+      if (isFloodMobile) {
+        return MobileSheetContent(
+          title: title,
+          content: content,
+          actions: actions,
+        );
+      }
+      return AlertDialog(
+        scrollable: kIsWeb,
+        title: title,
+        content: content,
+        actions: actions,
       );
     }
 
     final pending = kIsWeb
         ? showFluidDialog<String>(context: context, builder: dialog)
+        : isFloodMobile
+        ? showMobileSheet<String>(context, builder: dialog)
         : showDialog<String>(context: context, builder: dialog);
     final result = await pending;
     if (context.mounted &&
@@ -324,6 +421,12 @@ class ProfileView extends StatelessWidget {
               showFluidDialog<void>(
                 context: context,
                 barrierDismissible: false,
+                builder: dialog,
+              );
+            } else if (isFloodMobile) {
+              showMobileSheet<void>(
+                context,
+                dismissible: false,
                 builder: dialog,
               );
             } else {
@@ -502,23 +605,27 @@ class ProfileView extends StatelessWidget {
     child: ListView(
       key: const PageStorageKey('mobile-profile-scroll'),
       padding: const EdgeInsets.fromLTRB(
-        16,
+        MobileSpec.margin,
         12,
-        16,
+        MobileSpec.margin,
         24,
       ).withBottomInsetOf(context),
       children: [
         if (user == null) ...[
           if (model.session.restoreError != null)
             const InlineNotice(message: 'Chưa thể khôi phục phiên đăng nhập.'),
-          AppSurface(
-            padding: const EdgeInsets.all(18),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Row(
                   children: [
-                    FloodBrandMark(size: 39),
+                    Icon(
+                      Icons.person_outline_rounded,
+                      size: 26,
+                      color: MobileSpec.muted,
+                    ),
                     SizedBox(width: 10),
                     Expanded(
                       child: Text('Chưa đăng nhập', style: AppTypography.title),
@@ -546,27 +653,29 @@ class ProfileView extends StatelessWidget {
             ),
           ),
         ] else ...[
-          AppSurface(
-            padding: const EdgeInsets.all(15),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(
               children: [
                 ExcludeSemantics(
                   child: CircleAvatar(
-                    radius: 25,
-                    backgroundColor: MobileColors.soft,
+                    radius: 22,
+                    backgroundColor: MobileSpec.selectedSurface,
                     foregroundColor: MobileColors.primary,
-                    child: Text(
-                      user.displayName
-                          .trim()
-                          .characters
-                          .take(2)
-                          .toString()
-                          .toUpperCase(),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 18,
-                      ),
-                    ),
+                    child: user.displayName.trim().isEmpty
+                        ? const Icon(Icons.person_outline_rounded)
+                        : Text(
+                            user.displayName
+                                .trim()
+                                .characters
+                                .take(2)
+                                .toString()
+                                .toUpperCase(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(width: 11),
@@ -574,7 +683,10 @@ class ProfileView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(user.displayName, style: AppTypography.title),
+                      Text(
+                        user.displayName,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                       const SizedBox(height: 3),
                       Text(
                         user.email,
@@ -586,40 +698,38 @@ class ProfileView extends StatelessWidget {
                     ],
                   ),
                 ),
+                TextButton(
+                  onPressed: model.busy ? null : () => _editName(context, user),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                  ),
+                  child: const Text(
+                    'Chỉnh sửa',
+                    semanticsLabel: 'Đổi tên hiển thị',
+                  ),
+                ),
               ],
             ),
           ),
-          const _SectionLabel('Theo dõi của tôi'),
-          _ProfileMenu(rows: _followRows()),
+          const Divider(),
+          _mobileShortcuts(context),
           const _SectionLabel('Tài khoản và bảo mật'),
-          _ProfileMenu(
-            rows: [
-              _ProfileRow(
-                Icons.edit_outlined,
-                'Đổi tên hiển thị',
-                onTap: model.busy ? null : () => _editName(context, user),
-              ),
-              _passwordRow(context),
-            ],
-          ),
+          _ProfileMenu(rows: [_passwordRow(context)]),
         ],
         const _SectionLabel('Cài đặt và thông tin'),
         _ProfileMenu(
           rows: [
-            ..._information(context, guest: user == null),
+            ..._information(
+              context,
+              guest: user == null,
+              includeVersion: false,
+            ),
             _ProfileRow(
               Icons.settings_ethernet_outlined,
               'Kiểm tra kết nối',
               onTap: openConnection,
             ),
-            if (user != null)
-              const _ProfileRow(
-                Icons.phone_android_outlined,
-                'Phiên bản ứng dụng',
-                value: _appVersion,
-                onTap: null,
-                chevron: false,
-              ),
           ],
         ),
         if (user != null) ...[
@@ -636,9 +746,63 @@ class ProfileView extends StatelessWidget {
             ],
           ),
         ],
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: Text(
+            'Phiên bản ứng dụng $_appVersion',
+            style: MobileSpec.metadata,
+            textAlign: TextAlign.center,
+          ),
+        ),
       ],
     ),
   );
+
+  Widget _mobileShortcuts(BuildContext context) {
+    final rows = _followRows();
+    const labels = ['Khu vực', 'Sông ngòi', 'Bài viết'];
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, row) in rows.indexed) ...[
+            if (index > 0) const VerticalDivider(),
+            Expanded(
+              child: Semantics(
+                label: row.title,
+                button: true,
+                child: InkWell(
+                  key: ValueKey('profile-shortcut-$index'),
+                  onTap: row.onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 2,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (row.value case final count?)
+                          Text(count, style: MobileSpec.title)
+                        else
+                          Icon(row.icon, size: 19, color: MobileColors.primary),
+                        const SizedBox(height: 4),
+                        Text(
+                          labels[index],
+                          style: MobileSpec.metadata,
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   Widget _webGuest() => FluidSurface(
     child: Column(
@@ -777,12 +941,14 @@ class ProfileView extends StatelessWidget {
                 titleTextStyle: Theme.of(context).textTheme.headlineSmall
                     ?.copyWith(fontSize: 26, fontWeight: FontWeight.w700),
                 actions: [
-                  IconButton(
-                    onPressed: () => _settings(context),
-                    tooltip: 'Cài đặt',
-                    icon: const Icon(Icons.settings_outlined, size: 27),
-                  ),
-                  const SizedBox(width: 10),
+                  if (!isFloodMobile) ...[
+                    IconButton(
+                      onPressed: () => _settings(context),
+                      tooltip: 'Cài đặt',
+                      icon: const Icon(Icons.settings_outlined, size: 27),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                 ],
               ),
         body: model.session.restoring
@@ -850,7 +1016,9 @@ class _ProfileMenu extends StatelessWidget {
       side: isFloodMobile
           ? BorderSide.none
           : const BorderSide(color: AppColors.border),
-      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      borderRadius: isFloodMobile
+          ? BorderRadius.zero
+          : const BorderRadius.all(Radius.circular(20)),
     ),
     clipBehavior: Clip.antiAlias,
     child: Column(

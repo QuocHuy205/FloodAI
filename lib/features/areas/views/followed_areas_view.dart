@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/mobile_theme.dart';
@@ -26,6 +27,7 @@ class FollowedAreasView extends StatelessWidget {
     this.onLocate,
     required this.onSignIn,
     required this.onOpenArea,
+    this.onOpenWeather,
   });
   final FollowedAreasViewModel model;
   final AreasRepository repository;
@@ -35,6 +37,7 @@ class FollowedAreasView extends StatelessWidget {
   final Future<Area?> Function()? onLocate;
   final VoidCallback onSignIn;
   final ValueChanged<Area> onOpenArea;
+  final ValueChanged<Area>? onOpenWeather;
 
   void _notice(BuildContext context, String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
@@ -62,7 +65,10 @@ class FollowedAreasView extends StatelessWidget {
     if (area == null || !context.mounted || !model.signedIn) return;
     final saved = await model.follow(area.id);
     if (!context.mounted) return;
-    if (saved) _notice(context, 'Đã theo dõi ${area.name}');
+    if (saved) {
+      _notice(context, 'Đã theo dõi ${area.name}');
+      if (isFloodMobile) await HapticFeedback.selectionClick();
+    }
   }
 
   Future<void> _remove(BuildContext context, int id, String name) async {
@@ -164,6 +170,7 @@ class FollowedAreasView extends StatelessWidget {
               onSignIn: onSignIn,
               onAdd: () => _add(context),
               onOpen: onOpenArea,
+              onOpenWeather: onOpenWeather,
               onRemove: (area) => _remove(context, area.id, area.name),
               onExplore: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

@@ -170,7 +170,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(dependencies.session.user?.id, 7);
     final bar = find.byType(AppBottomNavigation);
-    expect(tester.widget<AppBottomNavigation>(bar).selectedIndex, 1);
+    expect(bar, findsNothing);
     expect(find.byKey(const ValueKey('area-overview-1')), findsOneWidget);
 
     await dependencies.session.clear();

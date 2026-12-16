@@ -395,9 +395,7 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                     )
                   else
                     Container(
-                      color: isFloodMobile
-                          ? MobileColors.background
-                          : AppColors.surface,
+                      color: isFloodMobile ? Colors.white : AppColors.surface,
                       padding: const EdgeInsets.fromLTRB(0, 8, 16, 8),
                       child: LayoutBuilder(
                         builder: (context, constraints) {
@@ -432,10 +430,14 @@ class _AreaOverviewViewState extends State<AreaOverviewView> {
                     padding: EdgeInsets.fromLTRB(
                       kIsWeb
                           ? FluidLayout.gutter(MediaQuery.sizeOf(context).width)
+                          : isFloodMobile
+                          ? MobileSpec.margin
                           : 16,
                       16,
                       kIsWeb
                           ? FluidLayout.gutter(MediaQuery.sizeOf(context).width)
+                          : isFloodMobile
+                          ? MobileSpec.margin
                           : 16,
                       32,
                     ),

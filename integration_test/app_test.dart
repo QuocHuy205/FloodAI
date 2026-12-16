@@ -19,20 +19,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tab-4')));
     await tester.pumpAndSettle();
     expect(find.text('Chưa đăng nhập'), findsOneWidget);
-    await tester.tap(find.byTooltip('Cài đặt'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Kiểm tra kết nối'));
     await tester.pumpAndSettle();
     expect(find.byType(AppBottomNavigation), findsOneWidget);
-    await tester.tap(find.text('Kiểm tra backend'));
+    await tester.tap(find.text('Kiểm tra'));
     await tester.pumpAndSettle(
       const Duration(milliseconds: 100),
       EnginePhase.sendSemanticsUpdate,
       const Duration(seconds: 45),
     );
-    expect(find.text('Backend phản hồi bình thường.'), findsOneWidget);
+    expect(find.text('Máy chủ đang phản hồi'), findsOneWidget);
     expect(find.byType(AppBottomNavigation), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Chưa đăng nhập'), findsOneWidget);
   });

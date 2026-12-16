@@ -72,11 +72,15 @@ flutter:
   uses-material-design: true
   assets:
     - assets/auth/lake-hero.webp
+    - assets/fonts/Inter-OFL.txt
     - assets/weather/
     - assets/weather/motion/
     - assets/weather/posters/
     - assets/weather/sky_v2/
   fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
     - family: FloodSymbols
       fonts:
         - asset: assets/fonts/MaterialSymbolsOutlined.ttf

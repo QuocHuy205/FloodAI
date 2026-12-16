@@ -86,69 +86,83 @@ class AppBottomNavigation extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: SizedBox(
-              height: _barHeight,
+              height: isFloodMobile ? 64 : _barHeight,
               child: RepaintBoundary(
                 child: Semantics(
                   container: true,
                   explicitChildNodes: true,
                   role: SemanticsRole.tabBar,
-                  child: Material(
-                    key: const ValueKey('bottom-navigation-surface'),
-                    color: isFloodMobile
-                        ? const Color(0xFCFFFFFF)
-                        : AppColors.surface,
-                    surfaceTintColor: Colors.transparent,
-                    shadowColor: AppColors.text.withValues(alpha: .22),
-                    elevation: isFloodMobile ? 5 : 3,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(AppRadii.surface * 2),
-                      ),
-                      side: BorderSide(color: AppColors.navigationBorder),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Positioned(
-                          top: isFloodMobile ? 6 : _pillTop,
-                          left: 0,
-                          right: 0,
-                          height: isFloodMobile ? 60 : _pillHeight,
-                          child: _SlidingPill(
-                            selectedIndex: selectedIndex,
-                            reduceMotion: reduceMotion,
-                          ),
-                        ),
-                        Material(
-                          type: MaterialType.transparency,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              for (
-                                var index = 0;
-                                index < destinations.length;
-                                index++
-                              )
-                                Expanded(
-                                  child: _Destination(
-                                    index: index,
-                                    selected: selectedIndex == index,
-                                    reduceMotion: reduceMotion,
-                                    labelStyle: labelStyle,
-                                    onTap: () {
-                                      if (selectedIndex == index) return;
-                                      onSelected(index);
-                                      unawaited(
-                                        HapticFeedback.selectionClick(),
-                                      );
-                                    },
-                                  ),
-                                ),
+                  child: Container(
+                    decoration: isFloodMobile
+                        ? BoxDecoration(
+                            borderRadius: BorderRadius.circular(40),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x1414232D),
+                                offset: Offset(0, 4),
+                                blurRadius: 20,
+                              ),
                             ],
-                          ),
+                          )
+                        : null,
+                    child: Material(
+                      key: const ValueKey('bottom-navigation-surface'),
+                      color: isFloodMobile ? Colors.white : AppColors.surface,
+                      surfaceTintColor: Colors.transparent,
+                      shadowColor: AppColors.text.withValues(
+                        alpha: isFloodMobile ? .16 : .22,
+                      ),
+                      elevation: isFloodMobile ? 0 : 3,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(AppRadii.surface * 2),
                         ),
-                      ],
+                        side: BorderSide(color: AppColors.navigationBorder),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Positioned(
+                            top: isFloodMobile ? 5 : _pillTop,
+                            left: 0,
+                            right: 0,
+                            height: isFloodMobile ? 54 : _pillHeight,
+                            child: _SlidingPill(
+                              selectedIndex: selectedIndex,
+                              reduceMotion: reduceMotion,
+                            ),
+                          ),
+                          Material(
+                            type: MaterialType.transparency,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (
+                                  var index = 0;
+                                  index < destinations.length;
+                                  index++
+                                )
+                                  Expanded(
+                                    child: _Destination(
+                                      index: index,
+                                      selected: selectedIndex == index,
+                                      reduceMotion: reduceMotion,
+                                      labelStyle: labelStyle,
+                                      onTap: () {
+                                        if (selectedIndex == index) return;
+                                        onSelected(index);
+                                        unawaited(
+                                          HapticFeedback.selectionClick(),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -185,20 +199,20 @@ class _SlidingPill extends StatelessWidget {
                 : isFloodMobile
                 ? MobileMotion.indicator
                 : AppBottomNavigation._slideDuration,
-            curve: Curves.easeOutCubic,
+            curve: isFloodMobile ? MobileMotion.ease : Curves.easeOutCubic,
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isFloodMobile ? 2 : AppSpacing.xs,
+                horizontal: isFloodMobile ? 4 : AppSpacing.xs,
               ),
               child: Center(
                 child: SizedBox(
                   key: ValueKey('bottom-navigation-pill'),
                   width: isFloodMobile ? double.infinity : 52,
-                  height: isFloodMobile ? 60 : AppBottomNavigation._pillHeight,
+                  height: isFloodMobile ? 54 : AppBottomNavigation._pillHeight,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: isFloodMobile
-                          ? MobileColors.soft
+                          ? MobileSpec.selectedSurface
                           : AppColors.primaryContainer,
                       shape: const StadiumBorder(),
                     ),
@@ -269,25 +283,33 @@ class _Destination extends StatelessWidget {
                 tween: Tween(begin: selection, end: selection),
                 duration: reduceMotion
                     ? Duration.zero
+                    : isFloodMobile
+                    ? MobileMotion.control
                     : AppBottomNavigation._selectionDuration,
                 curve: Curves.easeOut,
                 builder: (context, value, _) {
                   final color = Color.lerp(
                     AppColors.inactive,
-                    isFloodMobile ? MobileColors.pressed : AppColors.primary,
+                    isFloodMobile ? MobileSpec.selectedText : AppColors.primary,
                     value,
                   );
                   return Column(
                     children: [
-                      const SizedBox(height: AppBottomNavigation._pillTop),
                       SizedBox(
-                        height: AppBottomNavigation._pillHeight,
+                        height: isFloodMobile
+                            ? 6
+                            : AppBottomNavigation._pillTop,
+                      ),
+                      SizedBox(
+                        height: isFloodMobile
+                            ? 26
+                            : AppBottomNavigation._pillHeight,
                         child: Center(
                           child: Transform.scale(
-                            scale: 1 + .08 * value,
+                            scale: isFloodMobile ? 1 : 1 + .08 * value,
                             child: Icon(
                               AppBottomNavigation.destinationIcon(index),
-                              size: 22,
+                              size: isFloodMobile ? 20 : 22,
                               color: color,
                             ),
                           ),

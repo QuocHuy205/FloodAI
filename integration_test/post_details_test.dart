@@ -192,15 +192,16 @@ void main() {
     await tester.tap(preview);
     await tester.pumpAndSettle();
     expect(find.text('Bài viết'), findsOneWidget);
-    expect(
-      tester
-          .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
-          .selectedIndex,
-      2,
-    );
+    expect(find.byType(AppBottomNavigation), findsNothing);
     await capture(tester, 'detail-header-fixture');
-    await show(tester, find.text('Xem ảnh lớn'));
-    await tester.tap(find.text('Xem ảnh lớn'));
+    final semantics = tester.ensureSemantics();
+    await tester.pump();
+    final photoControl = find.bySemanticsLabel(
+      'Xem ảnh đính kèm toàn màn hình',
+    );
+    await show(tester, photoControl);
+    await tester.tap(photoControl);
+    semantics.dispose();
     await tester.pumpAndSettle();
     expect(find.byType(InteractiveViewer), findsOneWidget);
     await capture(tester, 'detail-photo-fixture');
@@ -256,7 +257,7 @@ void main() {
     await show(tester, submit);
     expect(
       tester.getBottomRight(submit).dy,
-      lessThan(tester.getTopLeft(find.byType(AppBottomNavigation)).dy),
+      lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio),
     );
     await capture(tester, 'detail-form-fixture');
     await show(tester, input);

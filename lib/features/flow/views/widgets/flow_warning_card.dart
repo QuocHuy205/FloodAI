@@ -22,11 +22,13 @@ class FlowWarningCard extends StatelessWidget {
     required this.day,
     required this.reference,
     this.initiallyExpanded = false,
+    this.title,
   });
   final String pointName;
   final FlowDay? day;
   final FlowReference? reference;
   final bool initiallyExpanded;
+  final String? title;
   FlowWarningAssessment get assessment =>
       FlowWarningAssessment.assess(day?.discharge, reference);
   @override
@@ -44,8 +46,11 @@ class FlowWarningCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              kIsWeb ? 'Tín hiệu tham chiếu' : 'Mức cảnh báo lưu lượng của app',
+            Text(
+              title ??
+                  (kIsWeb
+                      ? 'Tín hiệu tham chiếu'
+                      : 'Mức cảnh báo lưu lượng của app'),
               style: AppTypography.title,
             ),
             const SizedBox(height: 8),

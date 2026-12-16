@@ -87,12 +87,20 @@ class _PostPhotoState extends State<PostPhoto> {
       ),
     );
     final rendered = widget.thumbnail && !kIsWeb
-        ? AspectRatio(
-            aspectRatio: isFloodMobile && widget.flushEdges ? 1.25 : 16 / 9,
-            child: image,
-          )
+        ? AspectRatio(aspectRatio: isFloodMobile ? 4 / 3 : 16 / 9, child: image)
         : image;
     if (widget.onOpen == null) return rendered;
+    if (isFloodMobile) {
+      return Semantics(
+        button: true,
+        label: 'Xem ảnh đính kèm toàn màn hình',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onOpen,
+          child: rendered,
+        ),
+      );
+    }
     return GestureDetector(
       onTap: widget.onOpen,
       child: Stack(
@@ -103,13 +111,6 @@ class _PostPhotoState extends State<PostPhoto> {
             bottom: 8,
             child: FilledButton.icon(
               onPressed: widget.onOpen,
-              style: isFloodMobile
-                  ? FilledButton.styleFrom(
-                      minimumSize: const Size(48, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      backgroundColor: const Color(0xED142630),
-                    )
-                  : null,
               icon: const Icon(AppIcons.zoomIn, size: 20),
               label: const Text('Xem ảnh lớn'),
             ),
@@ -128,7 +129,7 @@ class _PostPhotoState extends State<PostPhoto> {
           : model.bytes == null
           ? isFloodMobile && widget.thumbnail
                 ? AspectRatio(
-                    aspectRatio: widget.flushEdges ? 1.25 : 16 / 9,
+                    aspectRatio: 4 / 3,
                     child: const SkeletonBlock(height: 160),
                   )
                 : kIsWeb && widget.thumbnail

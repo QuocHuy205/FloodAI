@@ -542,11 +542,22 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
       await tester.pumpAndSettle();
-      await show(tester, find.text('Xem ảnh lớn'));
-      await tester.tap(find.text('Xem ảnh lớn'));
+      final photo = find.bySemanticsLabel('Xem ảnh đính kèm toàn màn hình');
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      await show(tester, photo);
+      await tester.tap(photo);
+      semantics.dispose();
       await tester.pumpAndSettle();
       expect(find.byType(PostImageView), findsOneWidget);
       expect(find.byType(InteractiveViewer), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      expect(find.text('Bài viết'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.byType(AppBottomNavigation), findsOneWidget);
       expect(
         tester
@@ -554,9 +565,7 @@ void main() {
             .selectedIndex,
         2,
       );
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.text('Bài viết'), findsOneWidget);
+      expect(find.text('Cộng đồng').first, findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       h.dispose();
@@ -688,7 +697,7 @@ void main() {
   );
 
   testWidgets(
-    'draft tab guard preserves input on Stay and Back restores feed scroll',
+    'Android Back protects the comment draft and restores feed scroll',
     (tester) async {
       final h = Harness((r) async {
         if (r.url.path.endsWith('/areas')) {
@@ -726,19 +735,18 @@ void main() {
         find.byKey(const ValueKey('comment-input')),
         'Bản nháp',
       );
-      await tester.tap(find.byKey(const ValueKey('tab-0')));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Bỏ nội dung bình luận?'), findsOneWidget);
       await tester.tap(find.text('Ở lại'));
       await tester.pumpAndSettle();
       expect(find.text('Bản nháp'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('tab-0')));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Bỏ nội dung'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('tab-2')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       final restored = find
           .descendant(

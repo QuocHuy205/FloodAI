@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/fluid_web_theme.dart';
 import '../../../core/theme/mobile_theme.dart';
+import '../../../shared/widgets/mobile_sheet.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/async_body.dart';
 import '../../../shared/widgets/fluid_web.dart';
@@ -9,8 +10,9 @@ import '../../weather/presentation/weather_format.dart';
 import '../view_models/connection_view_model.dart';
 
 class ConnectionView extends StatefulWidget {
-  const ConnectionView({super.key, required this.model});
+  const ConnectionView({super.key, required this.model, this.inSheet = false});
   final ConnectionViewModel model;
+  final bool inSheet;
   @override
   State<ConnectionView> createState() => _ConnectionViewState();
 }
@@ -145,7 +147,7 @@ class _ConnectionViewState extends State<ConnectionView> {
         MobileColors.error,
       ),
       (false, null, true) => (
-        'Kết nối ổn định',
+        'Máy chủ đang phản hồi',
         Icons.check_circle_outline_rounded,
         Colors.teal,
       ),
@@ -156,87 +158,92 @@ class _ConnectionViewState extends State<ConnectionView> {
       ),
       _ => ('Chưa kiểm tra', Icons.wifi_rounded, MobileColors.primary),
     };
-    return ListView(
-      padding: const EdgeInsets.all(16).withBottomInsetOf(context),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSurface(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Semantics(
-                liveRegion: true,
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: color.withValues(alpha: .10),
-                    foregroundColor: color,
-                    child: Icon(icon, size: 22),
-                  ),
-                  title: Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: _checkedAt != null && !model.busy
-                      ? Text(
-                          WeatherFormat.timestamp(
-                            _checkedAt!,
-                            'Asia/Ho_Chi_Minh',
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text('Kiểm tra phản hồi của máy chủ FloodAI.'),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: model.busy ? null : _check,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: Text(
-                  model.error == null ? 'Kiểm tra kết nối' : 'Thử lại',
-                ),
-              ),
-            ],
+        Semantics(
+          liveRegion: true,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(icon, size: 22, color: color),
+            title: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: _checkedAt != null && !model.busy
+                ? Text(WeatherFormat.timestamp(_checkedAt!, 'Asia/Ho_Chi_Minh'))
+                : null,
+          ),
+        ),
+        const SizedBox(height: 10),
+        FilledButton.icon(
+          onPressed: model.busy ? null : _check,
+          icon: const Icon(Icons.refresh_rounded, size: 18),
+          label: Text(
+            model.error != null
+                ? 'Thử lại'
+                : _checkedAt == null
+                ? 'Kiểm tra'
+                : 'Kiểm tra lại',
           ),
         ),
       ],
+    );
+    if (widget.inSheet) {
+      return MobileSheetContent(
+        title: const Text('Kiểm tra kết nối'),
+        content: content,
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.all(
+        MobileSpec.margin,
+      ).withBottomInsetOf(context),
+      children: [content],
     );
   }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
-    builder: (context, _) => Scaffold(
-      appBar: kIsWeb ? null : AppBar(title: const Text('Kiểm tra kết nối')),
-      body: kIsWeb
-          ? _webStatus(context)
-          : isFloodMobile
-          ? _mobileStatus(context)
-          : AsyncBody(
-              model: widget.model,
-              child: ListView(
-                padding: const EdgeInsets.all(16).withBottomInsetOf(context),
-                children: [
-                  SelectableText('Backend: ${widget.model.origin}'),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Health kiểm tra tiến trình API. Kết quả này chưa xác nhận database hoặc worker ML.',
-                  ),
-                  if (widget.model.healthy != null)
-                    Text(
-                      widget.model.healthy!
-                          ? 'Backend phản hồi bình thường.'
-                          : 'Backend trả trạng thái khác Healthy.',
+    builder: (context, _) => widget.inSheet
+        ? _mobileStatus(context)
+        : Scaffold(
+            appBar: kIsWeb
+                ? null
+                : AppBar(title: const Text('Kiểm tra kết nối')),
+            body: kIsWeb
+                ? _webStatus(context)
+                : isFloodMobile
+                ? _mobileStatus(context)
+                : AsyncBody(
+                    model: widget.model,
+                    child: ListView(
+                      padding: const EdgeInsets.all(
+                        16,
+                      ).withBottomInsetOf(context),
+                      children: [
+                        SelectableText('Backend: ${widget.model.origin}'),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Health kiểm tra tiến trình API. Kết quả này chưa xác nhận database hoặc worker ML.',
+                        ),
+                        if (widget.model.healthy != null)
+                          Text(
+                            widget.model.healthy!
+                                ? 'Backend phản hồi bình thường.'
+                                : 'Backend trả trạng thái khác Healthy.',
+                          ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          onPressed: widget.model.busy
+                              ? null
+                              : widget.model.check,
+                          child: const Text('Kiểm tra backend'),
+                        ),
+                      ],
                     ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: widget.model.busy ? null : widget.model.check,
-                    child: const Text('Kiểm tra backend'),
                   ),
-                ],
-              ),
-            ),
-    ),
+          ),
   );
 }

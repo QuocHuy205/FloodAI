@@ -52,6 +52,7 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     postAvailable: () => model.post != null && !model.busy && !unavailable,
   );
   final draft = TextEditingController();
+  final _detailScroll = ScrollController();
   Future<bool>? _confirmation;
   int? _draftOwner;
   int _draftGeneration = -1;
@@ -74,6 +75,7 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     widget.registerLeaveGuard?.call(null);
     widget.session.removeListener(sessionChanged);
     draft.dispose();
+    _detailScroll.dispose();
     comments.dispose();
     model.dispose();
     super.dispose();
@@ -95,7 +97,7 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     if (_confirmation != null) return _confirmation!;
     _confirmation = showDialog<bool>(
       context: context,
-      useRootNavigator: false,
+      useRootNavigator: isFloodMobile,
       builder: (context) => AlertDialog(
         title: const Text('Bỏ nội dung bình luận?'),
         content: Text(
@@ -132,7 +134,23 @@ class _PostDetailsViewState extends State<PostDetailsView> {
 
   Future<void> send() async {
     final result = await comments.submit(draft.text);
-    if (mounted && result != null) setState(draft.clear);
+    if (!mounted || result == null) return;
+    setState(draft.clear);
+    if (isFloodMobile && comments.ownSubmissions.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_detailScroll.hasClients) return;
+        final end = _detailScroll.position.maxScrollExtent;
+        if (MobileMotion.reduced(context)) {
+          _detailScroll.jumpTo(end);
+        } else {
+          _detailScroll.animateTo(
+            end,
+            duration: MobileMotion.tab,
+            curve: MobileMotion.ease,
+          );
+        }
+      });
+    }
   }
 
   void openMine() {
@@ -159,10 +177,14 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     }
     final owner = widget.session.user!.id,
         generation = widget.session.generation;
-    final dialog = kIsWeb ? showFluidDialog<bool> : showDialog<bool>;
+    final dialog = kIsWeb
+        ? showFluidDialog<bool>
+        : isFloodMobile
+        ? showMobileReport
+        : showDialog<bool>;
     final sent = await dialog(
       context: context,
-      useRootNavigator: false,
+      useRootNavigator: isFloodMobile,
       barrierDismissible: false,
       builder: (_) => ReportPostDialog(
         postId: commentId == null ? widget.postId : null,
@@ -184,6 +206,48 @@ class _PostDetailsViewState extends State<PostDetailsView> {
     }
   }
 
+  Widget _commentForm() => CommentForm(
+    model: comments,
+    controller: draft,
+    signedIn: widget.session.user != null,
+    restoring: widget.session.restoring,
+    onSignIn: widget.onSignIn,
+    onSubmit: send,
+    onMine: openMine,
+    onChanged: (_) => setState(() {}),
+  );
+
+  Widget _detailBody(Widget content, {required bool showComposer}) {
+    if (!isFloodMobile || !showComposer) return content;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(child: content),
+        Material(
+          color: Colors.white,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    MobileSpec.margin,
+                    8,
+                    MobileSpec.margin,
+                    6,
+                  ),
+                  child: _commentForm(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([model, comments, widget.session]),
@@ -201,6 +265,7 @@ class _PostDetailsViewState extends State<PostDetailsView> {
             actions: [
               if (post != null && !unavailable)
                 PopupMenuButton<String>(
+                  useRootNavigator: isFloodMobile,
                   tooltip: 'Tùy chọn bài viết',
                   icon: const Icon(AppIcons.moreVert),
                   onSelected: (_) => report(),
@@ -213,215 +278,223 @@ class _PostDetailsViewState extends State<PostDetailsView> {
                 ),
             ],
           ),
-          body: AppContentWidth(
-            child: RefreshIndicator(
-              onRefresh: refresh,
-              child: CustomScrollView(
-                key: ValueKey('post-detail-scroll-${widget.postId}'),
-                keyboardDismissBehavior: isFloodMobile
-                    ? ScrollViewKeyboardDismissBehavior.onDrag
-                    : ScrollViewKeyboardDismissBehavior.manual,
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (model.busy) ...[
-                            const LinearProgressIndicator(),
-                            const SizedBox(height: 12),
-                            const SkeletonBlock(height: 240),
-                          ],
-                          if (unavailable)
-                            DataState(
-                              title: 'Bài viết không còn khả dụng',
-                              message:
-                                  'Bài có thể đã được gỡ hoặc không còn công khai.',
-                              action: refresh,
-                            )
-                          else if (model.error != null)
-                            DataState(
-                              title: 'Chưa tải được bài viết',
-                              message: model.error!.message,
-                              action: refresh,
-                            ),
-                          if (post != null && !unavailable)
-                            PostDetailContent(
-                              post: post,
-                              repository: widget.repository,
-                              areaName: model.areaLoading
-                                  ? 'Đang tải tên khu vực…'
-                                  : model.areaName,
-                              onAreaRetry: model.areaError == null
-                                  ? null
-                                  : model.loadArea,
-                              onPhoto: (media) => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => PostImageView(
-                                    postId: post.id,
-                                    mediaId: media.id,
-                                    repository: widget.repository,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (post != null && !unavailable) ...[
+          body: _detailBody(
+            AppContentWidth(
+              child: RefreshIndicator(
+                onRefresh: refresh,
+                child: CustomScrollView(
+                  controller: _detailScroll,
+                  key: ValueKey('post-detail-scroll-${widget.postId}'),
+                  keyboardDismissBehavior: isFloodMobile
+                      ? ScrollViewKeyboardDismissBehavior.onDrag
+                      : ScrollViewKeyboardDismissBehavior.manual,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                       sliver: SliverToBoxAdapter(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const Text(
-                              'Bình luận',
-                              style: AppTypography.heading,
-                            ),
-                            if (!isFloodMobile) ...[
-                              const SizedBox(height: 8),
-                              Text(
-                                'Đã tải ${comments.comments.length} bình luận công khai',
-                                style: AppTypography.secondary,
-                              ),
+                            if (model.busy) ...[
+                              const LinearProgressIndicator(),
+                              const SizedBox(height: 12),
+                              const SkeletonBlock(height: 240),
                             ],
-                            if (comments.loading)
-                              const Padding(
-                                padding: EdgeInsets.only(top: 12),
-                                child: LinearProgressIndicator(),
+                            if (unavailable)
+                              DataState(
+                                title: 'Bài viết không còn khả dụng',
+                                message:
+                                    'Bài có thể đã được gỡ hoặc không còn công khai.',
+                                action: refresh,
+                              )
+                            else if (model.error != null)
+                              DataState(
+                                title: 'Chưa tải được bài viết',
+                                message: model.error!.message,
+                                action: refresh,
                               ),
-                            if (comments.error != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: InlineNotice(
-                                  message:
-                                      'Chưa cập nhật được bình luận. ${comments.error!.message}',
-                                  action: comments.loading
-                                      ? null
-                                      : comments.refresh,
-                                ),
-                              ),
-                            if (comments.comments.isEmpty &&
-                                !comments.loading &&
-                                comments.error == null)
-                              if (isFloodMobile)
-                                const Card(
-                                  margin: EdgeInsets.only(top: 10),
-                                  elevation: 0,
-                                  color: MobileColors.surface,
-                                  child: Padding(
-                                    padding: EdgeInsets.all(14),
-                                    child: Center(
-                                      child: Text('Chưa có bình luận'),
+                            if (post != null && !unavailable)
+                              PostDetailContent(
+                                post: post,
+                                repository: widget.repository,
+                                areaName: model.areaLoading
+                                    ? 'Đang tải tên khu vực…'
+                                    : model.areaName,
+                                onAreaRetry: model.areaError == null
+                                    ? null
+                                    : model.loadArea,
+                                onPhoto: (media) =>
+                                    Navigator.of(
+                                      context,
+                                      rootNavigator: isFloodMobile,
+                                    ).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => PostImageView(
+                                          postId: post.id,
+                                          mediaId: media.id,
+                                          repository: widget.repository,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                )
-                              else
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (post != null && !unavailable) ...[
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Text(
+                                'Bình luận',
+                                style: AppTypography.heading,
+                              ),
+                              if (!isFloodMobile) ...[
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Đã tải ${comments.comments.length} bình luận công khai',
+                                  style: AppTypography.secondary,
+                                ),
+                              ],
+                              if (comments.loading)
                                 const Padding(
                                   padding: EdgeInsets.only(top: 12),
-                                  child: Text(
-                                    'Chưa có bình luận công khai.',
-                                    style: AppTypography.body,
+                                  child: LinearProgressIndicator(),
+                                ),
+                              if (comments.error != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 12),
+                                  child: InlineNotice(
+                                    message:
+                                        'Chưa cập nhật được bình luận. ${comments.error!.message}',
+                                    action: comments.loading
+                                        ? null
+                                        : comments.refresh,
                                   ),
                                 ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      sliver: SliverList.separated(
-                        itemCount: comments.comments.length,
-                        separatorBuilder: (_, i) => const SizedBox(height: 8),
-                        itemBuilder: (context, i) {
-                          final item = comments.comments[i];
-                          return AppSurface(
-                            key: ValueKey('public-comment-${item.id}'),
-                            padding: EdgeInsets.zero,
-                            child: CommentTile(
-                              comment: item,
-                              onReport: () => report(commentId: item.id),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (comments.loadingMore)
-                              const Center(child: CircularProgressIndicator()),
-                            if (comments.pageError != null)
-                              InlineNotice(
-                                message:
-                                    'Chưa tải được trang bình luận tiếp theo. ${comments.pageError!.message}',
-                                action: comments.loadingMore
-                                    ? null
-                                    : comments.next,
-                              )
-                            else if (comments.hasNextPage)
-                              OutlinedButton(
-                                onPressed:
-                                    comments.loading || comments.loadingMore
-                                    ? null
-                                    : comments.next,
-                                child: const Text('Tải thêm bình luận'),
-                              ),
-                            if (comments.ownSubmissions.isNotEmpty) ...[
-                              const SizedBox(height: 16),
-                              const Text(
-                                'Bình luận vừa gửi của bạn',
-                                style: AppTypography.title,
-                              ),
-                              for (final item in comments.ownSubmissions)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 8),
-                                  child: AppSurface(
-                                    key: ValueKey('own-comment-${item.id}'),
-                                    padding: EdgeInsets.zero,
-                                    child: CommentTile(
-                                      comment: item,
-                                      own: true,
-                                      onReport: item.status == 'APPROVED'
-                                          ? () => report(commentId: item.id)
-                                          : null,
+                              if (comments.comments.isEmpty &&
+                                  !comments.loading &&
+                                  comments.error == null)
+                                if (isFloodMobile)
+                                  const Card(
+                                    margin: EdgeInsets.only(top: 10),
+                                    elevation: 0,
+                                    color: MobileColors.surface,
+                                    child: Padding(
+                                      padding: EdgeInsets.all(14),
+                                      child: Center(
+                                        child: Text('Chưa có bình luận'),
+                                      ),
+                                    ),
+                                  )
+                                else
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 12),
+                                    child: Text(
+                                      'Chưa có bình luận công khai.',
+                                      style: AppTypography.body,
                                     ),
                                   ),
-                                ),
                             ],
-                            if (comments.ownError != null)
-                              InlineNotice(
-                                message:
-                                    'Chưa cập nhật được trạng thái bình luận của bạn.',
-                                action: comments.refreshOwn,
-                              ),
-                            const SizedBox(height: 16),
-                            CommentForm(
-                              model: comments,
-                              controller: draft,
-                              signedIn: widget.session.user != null,
-                              restoring: widget.session.restoring,
-                              onSignIn: widget.onSignIn,
-                              onSubmit: send,
-                              onMine: openMine,
-                              onChanged: (_) => setState(() {}),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        sliver: SliverList.separated(
+                          itemCount: comments.comments.length,
+                          separatorBuilder: (_, i) => const SizedBox(height: 8),
+                          itemBuilder: (context, i) {
+                            final item = comments.comments[i];
+                            final tile = CommentTile(
+                              comment: item,
+                              onReport: () => report(commentId: item.id),
+                            );
+                            if (isFloodMobile) {
+                              return Column(
+                                key: ValueKey('public-comment-${item.id}'),
+                                children: [const Divider(), tile],
+                              );
+                            }
+                            return AppSurface(
+                              key: ValueKey('public-comment-${item.id}'),
+                              padding: EdgeInsets.zero,
+                              child: tile,
+                            );
+                          },
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                        sliver: SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (comments.loadingMore)
+                                const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                              if (comments.pageError != null)
+                                InlineNotice(
+                                  message:
+                                      'Chưa tải được trang bình luận tiếp theo. ${comments.pageError!.message}',
+                                  action: comments.loadingMore
+                                      ? null
+                                      : comments.next,
+                                )
+                              else if (comments.hasNextPage)
+                                OutlinedButton(
+                                  onPressed:
+                                      comments.loading || comments.loadingMore
+                                      ? null
+                                      : comments.next,
+                                  child: const Text('Tải thêm bình luận'),
+                                ),
+                              if (comments.ownSubmissions.isNotEmpty) ...[
+                                const SizedBox(height: 16),
+                                const Text(
+                                  'Bình luận vừa gửi của bạn',
+                                  style: AppTypography.title,
+                                ),
+                                for (final item in comments.ownSubmissions)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8),
+                                    child: AppSurface(
+                                      key: ValueKey('own-comment-${item.id}'),
+                                      padding: EdgeInsets.zero,
+                                      child: CommentTile(
+                                        comment: item,
+                                        own: true,
+                                        onReport: item.status == 'APPROVED'
+                                            ? () => report(commentId: item.id)
+                                            : null,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                              if (comments.ownError != null)
+                                InlineNotice(
+                                  message:
+                                      'Chưa cập nhật được trạng thái bình luận của bạn.',
+                                  action: comments.refreshOwn,
+                                ),
+                              const SizedBox(height: 16),
+                              if (!isFloodMobile) _commentForm(),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SliverBottomInset(),
                   ],
-                  const SliverBottomInset(),
-                ],
+                ),
               ),
             ),
+            showComposer: post != null && !unavailable,
           ),
         ),
       );

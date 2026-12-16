@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../repositories/community_repository.dart';
@@ -37,7 +39,14 @@ class _PostImageViewState extends State<PostImageView> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model,
     builder: (context, _) => Scaffold(
+      backgroundColor: isFloodMobile ? const Color(0xFF0F1C2E) : null,
       appBar: AppBar(
+        backgroundColor: isFloodMobile ? const Color(0xFF0F1C2E) : null,
+        foregroundColor: isFloodMobile ? Colors.white : null,
+        systemOverlayStyle: isFloodMobile ? SystemUiOverlayStyle.light : null,
+        titleTextStyle: isFloodMobile
+            ? MobileSpec.title.copyWith(color: Colors.white)
+            : null,
         title: const Text('Ảnh bài viết'),
         actions: [
           IconButton(
@@ -60,7 +69,11 @@ class _PostImageViewState extends State<PostImageView> {
                       ),
                     )
                   : model.bytes == null
-                  ? const Center(child: CircularProgressIndicator())
+                  ? Center(
+                      child: CircularProgressIndicator(
+                        color: isFloodMobile ? const Color(0xFF94A3B8) : null,
+                      ),
+                    )
                   : InteractiveViewer(
                       key: const ValueKey('post-image-zoom'),
                       transformationController: transformation,
@@ -81,13 +94,17 @@ class _PostImageViewState extends State<PostImageView> {
                       ),
                     ),
             ),
-            const SafeArea(
+            SafeArea(
               top: false,
               child: Padding(
-                padding: EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: Text(
                   'Dùng hai ngón tay để thu phóng ảnh.',
-                  style: AppTypography.secondary,
+                  style: isFloodMobile
+                      ? MobileSpec.metadata.copyWith(
+                          color: const Color(0xFFD6E0EA),
+                        )
+                      : AppTypography.secondary,
                 ),
               ),
             ),

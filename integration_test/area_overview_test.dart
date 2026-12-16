@@ -70,7 +70,7 @@ void main() {
     await openPublicArea(tester);
     await waitFor(tester, find.byKey(const ValueKey('overview-temperature')));
     expect(find.text('Cộng đồng tại khu vực'), findsOneWidget);
-    expect(find.byType(AppBottomNavigation), findsOneWidget);
+    expect(find.byType(AppBottomNavigation), findsNothing);
     await capture(tester, 'overview-live');
     await tester.ensureVisible(find.text('Xem tất cả bài viết'));
     await tester.tap(find.text('Xem tất cả bài viết'));
@@ -149,7 +149,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bài viết'), findsOneWidget);
     await capture(tester, 'overview-post-fixture');
-    expect(find.byType(AppBottomNavigation), findsOneWidget);
+    expect(find.byType(AppBottomNavigation), findsNothing);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     await Scrollable.ensureVisible(

@@ -421,46 +421,48 @@ void main() {
     h.dispose();
   });
 
-  testWidgets(
-    'dirty composer guards bottom navigation and preserves entries on Stay',
-    (tester) async {
-      final h = Harness(
-        (r) async => r.url.path.endsWith('/followed-areas')
-            ? jsonReply('[]', 200)
-            : page([]),
-        signedIn: true,
-      );
-      await tester.pumpWidget(FloodAiApp(dependencies: h.dependencies));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('tab-2')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Đăng bài'));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const ValueKey('post-title')),
-        'Bản nháp',
-      );
-      await tester.tap(find.byKey(const ValueKey('tab-0')));
-      await tester.pumpAndSettle();
-      expect(find.text('Rời màn hình đăng bài?'), findsOneWidget);
-      await tester.tap(find.text('Ở lại'));
-      await tester.pumpAndSettle();
-      expect(find.text('Bản nháp'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('tab-0')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Rời màn hình'));
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
-            .selectedIndex,
-        0,
-      );
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-      h.dispose();
-    },
-  );
+  testWidgets('composer hides navigation and Android Back protects the draft', (
+    tester,
+  ) async {
+    final h = Harness(
+      (r) async => r.url.path.endsWith('/followed-areas')
+          ? jsonReply('[]', 200)
+          : page([]),
+      signedIn: true,
+    );
+    await tester.pumpWidget(FloodAiApp(dependencies: h.dependencies));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tab-2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đăng bài'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('post-title')),
+      'Bản nháp',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBottomNavigation), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Rời màn hình đăng bài?'), findsOneWidget);
+    await tester.tap(find.text('Ở lại'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bản nháp'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rời màn hình'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<AppBottomNavigation>(find.byType(AppBottomNavigation))
+          .selectedIndex,
+      2,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    h.dispose();
+  });
 
   testWidgets(
     'composer validates and sends pending post without inserting it into public feed',
@@ -508,17 +510,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('post-submit')),
-        250,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            )
-            .first,
+      expect(
+        find.byKey(const ValueKey('post-submit')).hitTestable(),
+        findsOneWidget,
       );
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('post-submit')));
       await tester.pumpAndSettle();
       expect(creates, 1);
@@ -529,6 +524,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Bài của tôi'), findsOneWidget);
       expect(find.text('Chờ duyệt'), findsOneWidget);
+      expect(find.byType(AppBottomNavigation), findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       expect(find.byType(AppBottomNavigation), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -578,7 +576,7 @@ void main() {
       await tester.pumpAndSettle();
       final scroll = find
           .descendant(
-            of: find.byType(ListView),
+            of: find.byType(SingleChildScrollView),
             matching: find.byType(Scrollable),
           )
           .first;
@@ -607,13 +605,11 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
       addTearDown(tester.view.resetViewInsets);
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('post-submit')),
-        200,
-        scrollable: scroll,
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('post-submit')).hitTestable(),
+        findsOneWidget,
       );
-      await tester.pumpAndSettle();
-      await tester.pumpAndSettle();
       expect(
         tester.getRect(find.byKey(const ValueKey('post-submit'))).bottom,
         lessThanOrEqualTo(844 - 280),

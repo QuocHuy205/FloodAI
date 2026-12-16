@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/fluid_web_theme.dart';
 import '../../../../core/theme/mobile_theme.dart';
@@ -63,6 +64,7 @@ class _FlowChartState extends State<FlowChart>
 
   void select(int index) {
     if (kIsWeb && index == selected) return;
+    if (widget.compact && index == selected && _showTip) return;
     setState(() {
       selected = index;
       if (widget.compact) _showTip = true;
@@ -190,10 +192,12 @@ class _FlowChartState extends State<FlowChart>
         ],
         LayoutBuilder(
           builder: (context, constraints) {
-            final width = math.max(
-              constraints.maxWidth,
-              math.max(300.0, days.length * 34.0 + 76),
-            );
+            final width = widget.compact
+                ? constraints.maxWidth
+                : math.max(
+                    constraints.maxWidth,
+                    math.max(300.0, days.length * 34.0 + 76),
+                  );
             final epochs = days
                 .map(
                   (d) => DateTime.parse(
@@ -202,9 +206,10 @@ class _FlowChartState extends State<FlowChart>
                 )
                 .toList();
             final span = epochs.last - epochs.first;
+            final plot = _plotRect(Size(width, 270), widget.compact);
             double plotX(int i) => span == 0
-                ? (width + 36) / 2
-                : 56 + (width - 76) * (epochs[i] - epochs.first) / span;
+                ? plot.center.dx
+                : plot.left + plot.width * (epochs[i] - epochs.first) / span;
             int nearest(double x) {
               var index = 0;
               for (var i = 1; i < days.length; i++) {
@@ -213,97 +218,109 @@ class _FlowChartState extends State<FlowChart>
               return index;
             }
 
-            return AppHorizontalScroll(
-              scrollKey: kIsWeb ? const PageStorageKey('web-flow-plot') : null,
-              child: SizedBox(
-                width: width,
-                child: MouseRegion(
-                  cursor: kIsWeb
-                      ? SystemMouseCursors.precise
-                      : MouseCursor.defer,
-                  onHover: kIsWeb
-                      ? (event) =>
-                            _hovered.value = nearest(event.localPosition.dx)
+            final chart = SizedBox(
+              width: width,
+              child: MouseRegion(
+                cursor: kIsWeb ? SystemMouseCursors.precise : MouseCursor.defer,
+                onHover: kIsWeb
+                    ? (event) =>
+                          _hovered.value = nearest(event.localPosition.dx)
+                    : null,
+                onExit: kIsWeb ? (_) => _hovered.value = null : null,
+                child: GestureDetector(
+                  key: const ValueKey('flow-interactive-plot'),
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: widget.compact
+                      ? (event) => select(nearest(event.localPosition.dx))
                       : null,
-                  onExit: kIsWeb ? (_) => _hovered.value = null : null,
-                  child: GestureDetector(
-                    key: const ValueKey('flow-interactive-plot'),
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (event) =>
-                        select(nearest(event.localPosition.dx)),
-                    child: Semantics(
-                      label:
-                          'Biểu đồ lượng nước theo ngày. Chọn ngày bằng các nút bên dưới.',
-                      image: true,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: kIsWeb && constraints.maxWidth >= 720
-                            ? 290
-                            : 256,
-                        child: ValueListenableBuilder(
-                          valueListenable: _hovered,
-                          builder: (context, index, _) {
-                            final hovered = index != null && index < days.length
-                                ? index
-                                : null;
-                            return Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                RepaintBoundary(
-                                  child: CustomPaint(
-                                    painter: _FlowPainter(
-                                      days,
-                                      ceiling,
-                                      selected,
-                                      thresholds,
-                                      peak,
-                                      Directionality.of(context),
-                                      _reveal,
-                                      hovered,
-                                      widget.compact,
+                  onHorizontalDragUpdate: widget.compact
+                      ? (event) => select(nearest(event.localPosition.dx))
+                      : null,
+                  onTapDown: widget.compact
+                      ? null
+                      : (event) => select(nearest(event.localPosition.dx)),
+                  child: Semantics(
+                    label:
+                        'Biểu đồ lượng nước theo ngày. Chọn ngày bằng các nút bên dưới.',
+                    image: true,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: widget.compact
+                          ? 270
+                          : kIsWeb && constraints.maxWidth >= 720
+                          ? 290
+                          : 256,
+                      child: ValueListenableBuilder(
+                        valueListenable: _hovered,
+                        builder: (context, index, _) {
+                          final hovered = index != null && index < days.length
+                              ? index
+                              : null;
+                          return Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: _FlowPainter(
+                                    days,
+                                    ceiling,
+                                    selected,
+                                    thresholds,
+                                    peak,
+                                    Directionality.of(context),
+                                    _reveal,
+                                    hovered,
+                                    widget.compact,
+                                  ),
+                                ),
+                              ),
+                              if (hovered != null)
+                                Positioned(
+                                  top: 27,
+                                  left: (plotX(hovered) + 12).clamp(
+                                    0.0,
+                                    width - 172,
+                                  ),
+                                  width: 160,
+                                  child: IgnorePointer(
+                                    child: ExcludeSemantics(
+                                      child: FluidChartTooltip(
+                                        day: days[hovered],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                if (hovered != null)
-                                  Positioned(
-                                    top: 27,
-                                    left: (plotX(hovered) + 12).clamp(
-                                      0.0,
-                                      width - 172,
-                                    ),
-                                    width: 160,
-                                    child: IgnorePointer(
-                                      child: ExcludeSemantics(
-                                        child: FluidChartTooltip(
-                                          day: days[hovered],
-                                        ),
-                                      ),
+                              if (widget.compact && _showTip)
+                                Positioned(
+                                  top: 1,
+                                  left: (plotX(selected) - 76).clamp(
+                                    0.0,
+                                    math.max(0.0, width - 152),
+                                  ),
+                                  width: math.min(152, width),
+                                  child: IgnorePointer(
+                                    child: ExcludeSemantics(
+                                      child: FluidChartTooltip(day: day),
                                     ),
                                   ),
-                                if (widget.compact && _showTip)
-                                  Positioned(
-                                    top: 16,
-                                    left: (plotX(selected) + 8).clamp(
-                                      0.0,
-                                      width - 160,
-                                    ),
-                                    width: 152,
-                                    child: IgnorePointer(
-                                      child: ExcludeSemantics(
-                                        child: FluidChartTooltip(day: day),
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
-                        ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
                 ),
               ),
             );
+            return widget.compact
+                ? chart
+                : AppHorizontalScroll(
+                    scrollKey: kIsWeb
+                        ? const PageStorageKey('web-flow-plot')
+                        : null,
+                    child: chart,
+                  );
           },
         ),
         SizedBox(height: widget.compact ? 6 : 22),
@@ -352,7 +369,9 @@ class _FlowChartState extends State<FlowChart>
                               shape: BoxShape.circle,
                             ),
                           ),
-                    shape: kIsWeb || widget.compact
+                    shape: widget.compact
+                        ? MobileSpec.controlShape
+                        : kIsWeb
                         ? const StadiumBorder()
                         : null,
                     side: kIsWeb
@@ -368,7 +387,7 @@ class _FlowChartState extends State<FlowChart>
                         ? FluidColors.soft
                         : null,
                     backgroundColor: widget.compact
-                        ? MobileColors.background
+                        ? MobileSpec.secondarySurface
                         : null,
                     labelStyle: widget.compact
                         ? TextStyle(
@@ -647,7 +666,15 @@ class FlowLevelBar extends StatelessWidget {
   );
 }
 
+Rect _plotRect(Size size, bool compact) => Rect.fromLTRB(
+  compact ? 49 : 56,
+  compact ? 48 : 28,
+  size.width - (compact ? 21 : 20),
+  size.height - 30,
+);
+
 class _FlowPainter extends CustomPainter {
+  static final _axisNumber = NumberFormat.decimalPattern('vi');
   static const _dischargeColor = kIsWeb
       ? FluidColors.primary
       : Color(0xFF0369A1);
@@ -674,8 +701,9 @@ class _FlowPainter extends CustomPainter {
   final bool compact;
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 56.0, top = 28.0, bottom = 30.0;
-    final right = size.width - 20, height = size.height - top - bottom;
+    final plot = _plotRect(size, compact);
+    final left = plot.left, right = plot.right;
+    final top = plot.top, height = plot.height;
     final start = DateTime.parse('${days.first.date}T00:00:00Z');
     final span = DateTime.parse(
       '${days.last.date}T00:00:00Z',
@@ -693,19 +721,26 @@ class _FlowPainter extends CustomPainter {
       String value,
       Offset at, {
       Color color = AppColors.secondaryText,
+      bool centered = false,
     }) {
       final painter = TextPainter(
         text: TextSpan(
           text: value,
           style: TextStyle(
             fontSize: compact ? 11 : 10,
-            fontFamily: 'BeVietnamPro',
+            fontFamily: compact ? 'Inter' : 'BeVietnamPro',
             color: color,
           ),
         ),
         textDirection: direction,
       )..layout();
-      painter.paint(canvas, at);
+      final dx = centered
+          ? (at.dx - painter.width / 2).clamp(
+              0.0,
+              math.max(0.0, size.width - painter.width),
+            )
+          : at.dx;
+      painter.paint(canvas, Offset(dx.toDouble(), at.dy));
       painter.dispose();
     }
 
@@ -715,7 +750,10 @@ class _FlowPainter extends CustomPainter {
     for (var i = 0; i <= 3; i++) {
       final value = ceiling * i / 3, dy = y(value);
       canvas.drawLine(Offset(left, dy), Offset(right, dy), grid);
-      text(flowNumber(value), Offset(0, dy - 7));
+      text(
+        compact ? _axisNumber.format(value.round()) : flowNumber(value),
+        Offset(0, dy - 7),
+      );
     }
     for (final e in thresholds.entries) {
       final color = flowLevelColors[['P90', 'P95', 'P99'].indexOf(e.key) + 1];
@@ -782,6 +820,14 @@ class _FlowPainter extends CustomPainter {
       );
     }
     canvas.restore();
+    if (compact) {
+      final dx = x(days[selected]);
+      canvas.drawLine(
+        Offset(dx, plot.top),
+        Offset(dx, plot.bottom),
+        Paint()..color = _dischargeColor.withValues(alpha: .28),
+      );
+    }
     if (hovered case final index?) {
       final dx = x(days[index]);
       canvas.drawLine(
@@ -796,11 +842,13 @@ class _FlowPainter extends CustomPainter {
           (!(kIsWeb || compact) || x(d) <= revealEdge + 1)) {
         final at = Offset(x(d), y(d.discharge!)), color = flowSignalColor(d);
         if (i == selected) {
-          canvas.drawLine(
-            Offset(at.dx, top),
-            Offset(at.dx, top + height),
-            Paint()..color = _dischargeColor.withValues(alpha: .22),
-          );
+          if (!compact) {
+            canvas.drawLine(
+              Offset(at.dx, top),
+              Offset(at.dx, top + height),
+              Paint()..color = _dischargeColor.withValues(alpha: .22),
+            );
+          }
           canvas.drawCircle(at, 8, Paint()..color = Colors.white);
           canvas.drawCircle(
             at,
@@ -816,18 +864,40 @@ class _FlowPainter extends CustomPainter {
           d.discharge == peak ? 5.5 : 3.5,
           Paint()..color = color,
         );
-        if (d.discharge == peak) {
-          final labelX = (at.dx - 22).clamp(left, right - 40).toDouble();
-          text('Cao nhất', Offset(labelX, 0), color: AppColors.primary);
-          canvas.drawLine(
-            Offset(at.dx, 15),
-            Offset(at.dx, at.dy - 8),
-            Paint()..color = AppColors.primary.withValues(alpha: .5),
-          );
+        if (d.discharge == peak &&
+            (!compact ||
+                d == days.firstWhere((day) => day.discharge == peak))) {
+          if (compact) {
+            text(
+              'Cao nhất',
+              Offset(at.dx, plot.top - 14),
+              centered: true,
+              color: MobileColors.pressed,
+            );
+          } else {
+            final labelX = (at.dx - 22).clamp(left, right - 40).toDouble();
+            text('Cao nhất', Offset(labelX, 0), color: AppColors.primary);
+            canvas.drawLine(
+              Offset(at.dx, 15),
+              Offset(at.dx, at.dy - 8),
+              Paint()..color = AppColors.primary.withValues(alpha: .5),
+            );
+          }
         }
       }
-      if (!compact || i == 0 || i == days.length - 1 || i % 2 == 0) {
-        text(flowDate(d.date), Offset(x(d) - 14, size.height - 20));
+      final stride = math.max(
+        1,
+        (days.length * 39 / math.max(plot.width, 1)).ceil(),
+      );
+      if (!compact ||
+          i == 0 ||
+          i == days.length - 1 ||
+          (i % stride == 0 && i < days.length - stride + 1)) {
+        text(
+          flowDate(d.date),
+          Offset(x(d) - (compact ? 0 : 14), size.height - 20),
+          centered: compact,
+        );
       }
     }
   }

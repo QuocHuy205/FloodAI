@@ -115,7 +115,7 @@ void main() {
     final bar = tester.getRect(find.byKey(surface));
     expect(bar.left, 12);
     expect(bar.right, 308);
-    expect(bar.height, 72);
+    expect(bar.height, 64);
     expect(bar.bottom, 640 - 24 - 8);
     expect(tester.getBottomLeft(find.byKey(const ValueKey('content'))).dy, 640);
     for (final (index, (_, label))

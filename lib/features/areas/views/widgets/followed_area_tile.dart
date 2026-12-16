@@ -4,7 +4,9 @@ import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/mobile_theme.dart';
 import '../../../../shared/widgets/fluid_controls.dart';
+import '../../../../shared/widgets/mobile_sheet.dart';
 import '../../../weather/models/weather.dart';
+import '../../../weather/presentation/mobile_weather_atmosphere.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../../weather/presentation/weather_format.dart';
 import '../../../weather/presentation/weather_media.dart';
@@ -21,11 +23,52 @@ class FollowedAreaTile extends StatelessWidget {
     required this.onRetry,
     required this.mutating,
     this.current = false,
+    this.onWeather,
   });
   final FollowedAreaRow row;
   final VoidCallback onOpen, onRemove, onRetry;
+  final VoidCallback? onWeather;
   final bool mutating;
   final bool current;
+
+  Future<void> _actions(BuildContext context, String metadata) async {
+    final action = await showMobileSheet<VoidCallback>(
+      context,
+      builder: (context) => MobileSheetContent(
+        title: Text(row.follow.area.name),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(metadata, style: MobileSpec.metadata),
+            const SizedBox(height: 10),
+            for (final (icon, label, callback, destructive) in [
+              (
+                Icons.visibility_outlined,
+                'Xem chi tiết khu vực',
+                onOpen,
+                false,
+              ),
+              if (onWeather case final open?)
+                (Icons.wb_sunny_outlined, 'Mở dự báo thời tiết', open, false),
+              (Icons.bookmark_remove_outlined, 'Bỏ theo dõi', onRemove, true),
+            ]) ...[
+              const Divider(),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(icon, size: 21),
+                title: Text(label),
+                textColor: destructive ? MobileColors.error : MobileSpec.ink,
+                iconColor: destructive ? MobileColors.error : MobileSpec.muted,
+                onTap: () => Navigator.of(context).pop(callback),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (context.mounted) action?.call();
+  }
 
   Widget _mobileTile(BuildContext context) {
     final area = row.follow.area;
@@ -36,8 +79,8 @@ class FollowedAreaTile extends StatelessWidget {
       validAt: data?.validAt,
       timeZone: data?.timeZone,
     );
-    final media = WeatherMedia.forSky(
-      scene,
+    final poster = WeatherMedia.forMobileAreaPoster(
+      mobileWeatherScene(scene, data?.code),
       weatherPeriod(
         validAt: data?.validAt,
         timeZone: data?.timeZone,
@@ -46,14 +89,13 @@ class FollowedAreaTile extends StatelessWidget {
     );
     final theme = Theme.of(context).textTheme;
     final metadata = [
-      if (data != null && data.temperature == null) '—',
       if (data != null) WeatherCondition.label(data.code),
       if (data != null) WeatherFormat.clock(data.validAt, data.timeZone),
       if (data?.isStale == true) 'Dữ liệu cũ',
       if (data == null)
         row.loading ? 'Đang tải thời tiết…' : 'Chưa có dữ liệu thời tiết',
     ].join(' · ');
-    const radius = BorderRadius.all(Radius.circular(18));
+    const radius = BorderRadius.all(Radius.circular(MobileSpec.tileRadius));
     return ClipRRect(
       borderRadius: radius,
       child: Stack(
@@ -62,9 +104,9 @@ class FollowedAreaTile extends StatelessWidget {
             child: ColoredBox(
               color: const Color(0xFF253745),
               child: Image.asset(
-                media.poster,
+                poster,
                 fit: BoxFit.cover,
-                alignment: const Alignment(0, -.25),
+                alignment: const Alignment(0, -.62),
                 cacheWidth: 620,
                 excludeFromSemantics: true,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -75,7 +117,12 @@ class FollowedAreaTile extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xDE10232F), Color(0x7510232F)],
+                  colors: [
+                    Color(0xDE10232F),
+                    Color(0x6010232F),
+                    Color(0x9C10232F),
+                  ],
+                  stops: [0, .68, 1],
                 ),
               ),
             ),
@@ -90,7 +137,7 @@ class FollowedAreaTile extends StatelessWidget {
                     key: ValueKey('followed-area-${area.id}'),
                     onTap: onOpen,
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 15, 0, 15),
+                      padding: const EdgeInsets.fromLTRB(16, 18, 0, 18),
                       child: Row(
                         children: [
                           Expanded(
@@ -153,8 +200,9 @@ class FollowedAreaTile extends StatelessWidget {
                               padding: const EdgeInsets.only(left: 8),
                               child: Text(
                                 WeatherFormat.temperature(data!.temperature),
-                                style: theme.headlineMedium?.copyWith(
+                                style: theme.headlineLarge?.copyWith(
                                   color: Colors.white,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),
@@ -165,26 +213,16 @@ class FollowedAreaTile extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
-                  child: PopupMenuButton<String>(
-                    enabled: !mutating,
+                  child: IconButton(
+                    onPressed: mutating
+                        ? null
+                        : () => _actions(context, metadata),
                     tooltip: 'Tùy chọn cho ${area.name}',
                     icon: const Icon(
                       Icons.more_horiz_rounded,
                       color: Colors.white,
+                      size: 20,
                     ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: const Color(0x26FFFFFF),
-                    ),
-                    onSelected: (_) => onRemove(),
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'remove',
-                        child: Text(
-                          'Bỏ theo dõi',
-                          style: TextStyle(color: MobileColors.error),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
               ],

@@ -19,7 +19,7 @@ String postTypeLabel(String type) {
   return 'Chưa xác định loại bài';
 }
 
-String communityTime(DateTime time) => kIsWeb
+String communityTime(DateTime time) => kIsWeb || isFloodMobile
     ? '${WeatherFormat.timestamp(time, 'Asia/Ho_Chi_Minh')} · giờ VN'
     : '${WeatherFormat.timestamp(time, 'UTC')} UTC';
 
@@ -44,11 +44,8 @@ class CommunityPostCard extends StatelessWidget {
 
   Widget _mobileCard(BuildContext context) {
     final theme = Theme.of(context).textTheme;
-    const corners = BorderRadius.all(Radius.circular(18));
     return Material(
-      color: MobileColors.surface,
-      borderRadius: corners,
-      clipBehavior: Clip.antiAlias,
+      color: Colors.white,
       child: InkWell(
         excludeFromSemantics: true,
         onTap: onOpen,
@@ -56,7 +53,7 @@ class CommunityPostCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 8, 2),
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
               child: Row(
                 children: [
                   Expanded(
@@ -64,6 +61,7 @@ class CommunityPostCard extends StatelessWidget {
                   ),
                   if (onReport != null)
                     PopupMenuButton<String>(
+                      useRootNavigator: true,
                       tooltip: 'Tùy chọn bài viết ${post.id}',
                       icon: const Icon(Icons.more_horiz_rounded),
                       onSelected: (_) => onReport!(),
@@ -81,7 +79,7 @@ class CommunityPostCard extends StatelessWidget {
               key: ValueKey('post-preview-${post.id}'),
               onTap: onOpen,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+                padding: const EdgeInsets.only(top: 8, bottom: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -97,7 +95,7 @@ class CommunityPostCard extends StatelessWidget {
                     Text(
                       post.content,
                       style: theme.bodyMedium?.copyWith(
-                        color: MobileColors.secondary,
+                        color: MobileSpec.ink,
                         height: 1.45,
                       ),
                       maxLines: 4,
@@ -113,24 +111,15 @@ class CommunityPostCard extends StatelessWidget {
                 repository: repository,
                 postId: post.id,
                 mediaId: post.media.first.id,
-                flushEdges: true,
                 onOpen: onPhoto,
               ),
             if (feed)
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 2, 8, 2),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
-                      post.publishedAt == null
-                          ? 'Chưa có giờ xuất bản'
-                          : 'Xuất bản ${communityTime(post.publishedAt!)}',
-                      style: theme.bodySmall?.copyWith(
-                        color: MobileColors.secondary,
-                      ),
-                    ),
                     TextButton.icon(
                       onPressed: onOpen,
                       icon: const Icon(
@@ -139,6 +128,11 @@ class CommunityPostCard extends StatelessWidget {
                       ),
                       label: const Text('Bình luận'),
                     ),
+                    if (post.publishedAt != null)
+                      Text(
+                        'Xuất bản ${communityTime(post.publishedAt!)}',
+                        style: MobileSpec.metadata,
+                      ),
                   ],
                 ),
               ),

@@ -136,7 +136,7 @@ void main() {
     await fixture.session.restore();
     await tester.pumpAndSettle();
     expect(find.text('Nguyễn Văn An'), findsOneWidget);
-    expect(find.text('Theo dõi của tôi'), findsOneWidget);
+    expect(find.byKey(const ValueKey('profile-shortcut-0')), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(tester.widget<AppBottomNavigation>(nav).selectedIndex, 4);
@@ -145,12 +145,22 @@ void main() {
     await press(find.text('Đổi mật khẩu'));
     expect(find.text('Mật khẩu hiện tại'), findsOneWidget);
     await press(find.text('Hủy'));
-    await press(find.text('Bài viết của tôi'));
+    expect(find.text('Mật khẩu hiện tại'), findsNothing);
+    final postsShortcut = find.byKey(const ValueKey('profile-shortcut-2'));
+    await tester.scrollUntilVisible(
+      postsShortcut,
+      -150,
+      scrollable: find.descendant(
+        of: find.byKey(const PageStorageKey('mobile-profile-scroll')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await press(postsShortcut);
     expect(find.text('Bài của tôi'), findsOneWidget);
     await press(find.byType(BackButton));
-    await press(find.text('Điểm sông ngòi đã lưu'));
-    expect(tester.widget<AppBottomNavigation>(nav).selectedIndex, 3);
-    expect(find.text('Danh mục sông ngòi'), findsOneWidget);
+    await press(find.byKey(const ValueKey('profile-shortcut-1')));
+    expect(nav, findsNothing);
+    expect(find.text('Điểm dự báo đã lưu'), findsOneWidget);
     expect(find.widgetWithText(InputChip, 'Đang theo dõi'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

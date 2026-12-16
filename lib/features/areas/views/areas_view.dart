@@ -100,8 +100,10 @@ class _AreasViewState extends State<AreasView> {
       final saved = widget.followedAreaIds.contains(area.id);
       final selected = current || saved;
       return Material(
-        color: selected ? MobileColors.soft : MobileColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        color: selected ? MobileSpec.selectedSurface : Colors.white,
+        borderRadius: selected
+            ? BorderRadius.circular(MobileSpec.fieldRadius)
+            : null,
         clipBehavior: Clip.antiAlias,
         child: ListTile(
           key: ValueKey('area-result-${area.id}'),
@@ -221,9 +223,14 @@ class _AreasViewState extends State<AreasView> {
                   color: kIsWeb
                       ? FluidColors.background
                       : isFloodMobile
-                      ? MobileColors.background
+                      ? Colors.white
                       : AppColors.surface,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  padding: EdgeInsets.fromLTRB(
+                    isFloodMobile ? MobileSpec.margin : 16,
+                    12,
+                    isFloodMobile ? MobileSpec.margin : 16,
+                    16,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -245,10 +252,9 @@ class _AreasViewState extends State<AreasView> {
                         key: const ValueKey('area-search'),
                         controller: _search,
                         decoration: InputDecoration(
-                          hintText: 'Nhập tên khu vực...',
-                          fillColor: isFloodMobile
-                              ? MobileColors.surface
-                              : null,
+                          hintText: isFloodMobile
+                              ? 'Tìm khu vực'
+                              : 'Nhập tên khu vực...',
                           prefixIcon: const Icon(AppIcons.search),
                           suffixIcon: _search.text.isEmpty
                               ? null
@@ -292,10 +298,16 @@ class _AreasViewState extends State<AreasView> {
                         const SizedBox(height: 8),
                         Container(
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: AppColors.primary.withValues(alpha: .4),
+                            borderRadius: BorderRadius.circular(
+                              isFloodMobile ? MobileSpec.fieldRadius : 16,
                             ),
+                            border: isFloodMobile
+                                ? null
+                                : Border.all(
+                                    color: AppColors.primary.withValues(
+                                      alpha: .4,
+                                    ),
+                                  ),
                           ),
                           child: areaRow(widget.selectedArea!, current: true),
                         ),
@@ -371,7 +383,9 @@ class _AreasViewState extends State<AreasView> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverList.separated(
                     itemCount: results.length,
-                    separatorBuilder: (_, i) => const SizedBox(height: 8),
+                    separatorBuilder: (_, i) => isFloodMobile
+                        ? const Divider()
+                        : const SizedBox(height: 8),
                     itemBuilder: (context, i) => isFloodMobile
                         ? areaRow(results[i])
                         : AppSurface(

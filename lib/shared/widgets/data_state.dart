@@ -19,6 +19,34 @@ class DataState extends StatelessWidget {
   final bool onPhoto;
   @override
   Widget build(BuildContext context) {
+    if (isFloodMobile &&
+        !onPhoto &&
+        Theme.of(context).textTheme.bodyMedium?.fontFamily == 'Inter') {
+      return Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: MobileColors.primary, size: 24),
+              const SizedBox(height: 8),
+              Text(title, style: MobileSpec.title),
+              const SizedBox(height: 4),
+              Text(
+                message,
+                style: MobileSpec.body.copyWith(color: MobileSpec.muted),
+              ),
+              if (action != null) ...[
+                const SizedBox(height: 12),
+                FilledButton(onPressed: action, child: Text(actionLabel)),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     if (isFloodMobile && !onPhoto) {
       return Semantics(
         liveRegion: true,
@@ -121,6 +149,9 @@ class InlineNotice extends StatelessWidget {
       decoration: BoxDecoration(
         color: onPhoto
             ? AppColors.weatherBackdrop.withValues(alpha: .8)
+            : isFloodMobile &&
+                  Theme.of(context).textTheme.bodyMedium?.fontFamily == 'Inter'
+            ? MobileSpec.secondarySurface
             : AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
@@ -167,7 +198,9 @@ class SkeletonBlock extends StatelessWidget {
         color: onPhoto
             ? Colors.white.withValues(alpha: .16)
             : isFloodMobile
-            ? MobileColors.border
+            ? Theme.of(context).textTheme.bodyMedium?.fontFamily == 'Inter'
+                  ? MobileSpec.secondarySurface
+                  : MobileColors.border
             : AppColors.border,
         borderRadius: BorderRadius.circular(12),
       ),
