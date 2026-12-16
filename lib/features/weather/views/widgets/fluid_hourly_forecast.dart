@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/fluid_web_theme.dart';
+import '../../../../core/theme/mobile_theme.dart';
 import '../../../../shared/widgets/fluid_controls.dart';
 import '../../../../shared/widgets/fluid_web.dart';
 import '../../models/weather.dart';
@@ -84,13 +85,39 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
         final viewport = constraints.maxWidth;
         final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
         final baseWidth = viewport >= 660 ? 84.0 : 72.0;
-        final itemWidth = math.max(
-          baseWidth * math.max(1.0, textScale),
-          viewport / math.max(1, hours.length),
+        final minimumWidth = baseWidth * math.max(1.0, textScale);
+        final nativeWeather = isFloodMobile && onPhoto;
+        final visibleHours = math.max(
+          1,
+          math.min(hours.length, (viewport / minimumWidth).floor()),
         );
+        final itemWidth = nativeWeather
+            ? math.max(minimumWidth, viewport / visibleHours)
+            : math.max(minimumWidth, viewport / math.max(1, hours.length));
         final total = hours.length * itemWidth;
         final scrollable = total > viewport + 1;
         int at(double x) => (x / itemWidth).floor().clamp(0, hours.length - 1);
+        void selectHour(int index) {
+          _select(hours[index].validAt);
+          if (!nativeWeather || !_scroll.hasClients) return;
+          final start = index * itemWidth;
+          final end = start + itemWidth;
+          if (start >= _scroll.offset && end <= _scroll.offset + viewport) {
+            return;
+          }
+          final target = (start < _scroll.offset ? start : end - viewport)
+              .clamp(0.0, _scroll.position.maxScrollExtent);
+          if (MobileMotion.reduced(context)) {
+            _scroll.jumpTo(target);
+          } else {
+            _scroll.animateTo(
+              target,
+              duration: MobileMotion.tab,
+              curve: MobileMotion.ease,
+            );
+          }
+        }
+
         final behavior = ScrollConfiguration.of(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,9 +214,8 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
                               child: GestureDetector(
                                 behavior: HitTestBehavior.opaque,
                                 excludeFromSemantics: true,
-                                onTapUp: (event) => _select(
-                                  hours[at(event.localPosition.dx)].validAt,
-                                ),
+                                onTapUp: (event) =>
+                                    selectHour(at(event.localPosition.dx)),
                                 child: TweenAnimationBuilder<double>(
                                   key: ValueKey(hours.first.validAt),
                                   tween: Tween(begin: 0, end: 1),
@@ -244,7 +270,7 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
                                               18,
                                       active: i == active,
                                       onPhoto: onPhoto,
-                                      onSelect: () => _select(hours[i].validAt),
+                                      onSelect: () => selectHour(i),
                                       onHover: (value) => _hover(
                                         value ? hours[i].validAt : null,
                                       ),

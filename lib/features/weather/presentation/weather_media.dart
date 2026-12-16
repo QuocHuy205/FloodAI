@@ -1,15 +1,52 @@
 import '../models/weather.dart';
 import 'weather_period.dart';
 
-/// Bundled, licensed footage. These scenes illustrate weather, not local cameras.
+/// Bundled illustrations for the current weather.
 class WeatherMedia {
   const WeatherMedia(this.poster, {this.video, this.isNight = false});
   final String poster;
   final String? video;
   final bool isNight;
 
-  /// Full-frame sky illustrations. No landscape footage in the active catalog.
-  static WeatherMedia forSky(WeatherScene scene, WeatherPeriod period) {
+  static WeatherMedia forSky(WeatherScene scene, WeatherPeriod period) =>
+      _sky(scene, period);
+
+  static WeatherMedia forMobileSky(WeatherScene scene, WeatherPeriod period) =>
+      _sky(scene, period, animated: true);
+
+  static String forMobileAreaPoster(WeatherScene scene, WeatherPeriod period) {
+    final daylight =
+        period == WeatherPeriod.morning ||
+        period == WeatherPeriod.noon ||
+        period == WeatherPeriod.afternoon;
+    final photo = switch (scene) {
+      WeatherScene.sunny when daylight => 'clear_day',
+      WeatherScene.partlyCloudy when daylight => 'mobile_partly_day',
+      WeatherScene.cloudy || WeatherScene.rainy when daylight => 'cloudy_day',
+      WeatherScene.overcast when daylight => 'overcast_day',
+      WeatherScene.drizzle when daylight => 'partly_day',
+      WeatherScene.heavyRain when daylight => 'mobile_overcast_day',
+      WeatherScene.storm when daylight => 'storm_day',
+      WeatherScene.fog when daylight => 'fog_day',
+      WeatherScene.partlyCloudyNight => 'partly_night',
+      WeatherScene.cloudyNight ||
+      WeatherScene.drizzleNight => 'mobile_cloudy_night',
+      WeatherScene.overcastNight ||
+      WeatherScene.rainyNight ||
+      WeatherScene.heavyRainNight ||
+      WeatherScene.stormNight => 'overcast_night',
+      _ => null,
+    };
+    return photo == null
+        ? forSky(scene, period).poster
+        : 'assets/weather/posters/$photo.jpg';
+  }
+
+  static WeatherMedia _sky(
+    WeatherScene scene,
+    WeatherPeriod period, {
+    bool animated = false,
+  }) {
     final (name, night) = switch (scene) {
       WeatherScene.sunny => ('clear', false),
       WeatherScene.night => ('clear', true),
@@ -37,8 +74,18 @@ class WeatherMedia {
         : period == WeatherPeriod.unknown
         ? WeatherPeriod.noon
         : period;
+    final id = '${name}_${selected.name}';
+    final hasVideo =
+        animated &&
+        name != 'neutral' &&
+        (night || period != WeatherPeriod.unknown);
+    final correctedNight =
+        animated && (id == 'partly_night' || id == 'overcast_night');
     return WeatherMedia(
-      'assets/weather/sky_v2/${name}_${selected.name}.png',
+      correctedNight
+          ? 'assets/weather/posters/sky_$id.jpg'
+          : 'assets/weather/sky_v2/$id.png',
+      video: hasVideo ? 'assets/weather/motion/sky_$id.mp4' : null,
       isNight: selected == WeatherPeriod.night,
     );
   }
@@ -60,33 +107,6 @@ class WeatherMedia {
       _ => null,
     };
     return WeatherMedia(poster.poster, isNight: poster.isNight, video: video);
-  }
-
-  static WeatherMedia forMobileSky(WeatherScene scene, WeatherPeriod period) {
-    final poster = forSky(scene, period);
-    final daylight = switch (period) {
-      WeatherPeriod.morning ||
-      WeatherPeriod.noon ||
-      WeatherPeriod.afternoon => true,
-      _ => false,
-    };
-    final clip = switch (scene) {
-      WeatherScene.partlyCloudy when daylight => 'mobile_partly_day',
-      WeatherScene.cloudy ||
-      WeatherScene.overcast ||
-      WeatherScene.drizzle ||
-      WeatherScene.rainy ||
-      WeatherScene.heavyRain ||
-      WeatherScene.storm when daylight => 'mobile_overcast_day',
-      WeatherScene.partlyCloudyNight ||
-      WeatherScene.cloudyNight => 'mobile_cloudy_night',
-      _ => null,
-    };
-    return WeatherMedia(
-      clip == null ? poster.poster : 'assets/weather/posters/$clip.jpg',
-      isNight: poster.isNight,
-      video: clip == null ? null : 'assets/weather/motion/$clip.mp4',
-    );
   }
 
   static WeatherMedia forScene(WeatherScene scene) {

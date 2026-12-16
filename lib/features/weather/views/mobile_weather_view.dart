@@ -8,7 +8,7 @@ import '../../../core/theme/mobile_theme.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/data_state.dart';
 import '../models/weather.dart';
-import '../presentation/sky_weather_motion.dart';
+import '../presentation/mobile_weather_atmosphere.dart';
 import '../presentation/weather_condition.dart';
 import '../presentation/weather_format.dart';
 import '../presentation/weather_media.dart';
@@ -59,11 +59,12 @@ class _MobileWeatherViewState extends State<MobileWeatherView> {
         validAt: current?.validAt,
         timeZone: current?.timeZone,
       );
+      final sky = mobileWeatherScene(scene, current?.code);
       final canMove =
           current != null &&
           !MobileMotion.reduced(context) &&
-          (WeatherMedia.forMobileSky(scene, period).video != null ||
-              SkyMotionProfile.forScene(scene).hasMotion);
+          (WeatherMedia.forMobileSky(sky, period).video != null ||
+              MobileWeatherAtmosphere.supports(sky));
       final stale =
           current?.isStale == true ||
           forecast?.isStale == true ||
@@ -79,8 +80,9 @@ class _MobileWeatherViewState extends State<MobileWeatherView> {
           backgroundColor: const Color(0xFF142536),
           body: WeatherBackground(
             mobileSky: true,
-            scene: scene,
+            scene: sky,
             period: period,
+            currentWeather: current,
             animate: canMove && !_paused,
             child: SafeArea(
               bottom: false,

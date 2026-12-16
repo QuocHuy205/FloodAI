@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../models/weather.dart';
+import '../../presentation/mobile_weather_atmosphere.dart';
 import '../../presentation/weather_media.dart';
 import '../../presentation/weather_period.dart';
 import '../../presentation/weather_motion.dart';
@@ -18,6 +19,7 @@ class WeatherBackground extends StatefulWidget {
     this.animate = false,
     this.webHero = false,
     this.mobileSky = false,
+    this.currentWeather,
     this.motionFactory,
   });
   final WeatherScene scene;
@@ -29,6 +31,7 @@ class WeatherBackground extends StatefulWidget {
   final bool animate;
   final bool webHero;
   final bool mobileSky;
+  final CurrentWeather? currentWeather;
   @visibleForTesting
   final WeatherMotionFactory? motionFactory;
   @override
@@ -77,7 +80,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
     _reduced =
         (media?.disableAnimations ?? false) ||
         (!widget.webHero && (media?.accessibleNavigation ?? false)) ||
-        (widget.webHero &&
+        ((widget.webHero || widget.mobileSky) &&
             View.of(
               context,
             ).platformDispatcher.accessibilityFeatures.reduceMotion);
@@ -103,6 +106,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _foreground = _isVisibleLifecycle(state);
     _update();
+    if (widget.mobileSky && mounted) setState(() {});
   }
 
   bool _isVisibleLifecycle(AppLifecycleState? state) =>
@@ -265,7 +269,11 @@ class _WeatherBackgroundState extends State<WeatherBackground>
           child: ExcludeSemantics(
             child: SkyWeatherMotion(
               scene: widget.scene,
-              active: _wanted && widget.period != null && !show,
+              active:
+                  !widget.mobileSky &&
+                  _wanted &&
+                  widget.period != null &&
+                  !show,
               child: AnimatedSwitcher(
                 duration: staticOnly
                     ? Duration.zero
@@ -301,11 +309,8 @@ class _WeatherBackgroundState extends State<WeatherBackground>
                   builder: (_, opacity, child) =>
                       Opacity(opacity: opacity, child: child),
                   duration: const Duration(milliseconds: 350),
-                  child: SkyWeatherMotion(
-                    scene: widget.scene,
-                    active: widget.mobileSky && _wanted,
-                    precipitationOnly: true,
-                    child: ClipRect(
+                  child: ClipRect(
+                    child: RepaintBoundary(
                       child: FittedBox(
                         fit: BoxFit.cover,
                         child: SizedBox(
@@ -363,6 +368,20 @@ class _WeatherBackgroundState extends State<WeatherBackground>
                   ],
                   stops: [0, .43, 1],
                 ),
+              ),
+            ),
+          ),
+        // Paint rain over the sky tint and behind the forecast content.
+        if (widget.mobileSky &&
+            _wanted &&
+            widget.period != null &&
+            MobileWeatherAtmosphere.supports(widget.scene))
+          Positioned.fill(
+            key: const ValueKey('mobile-weather-atmosphere'),
+            child: ClipRect(
+              child: MobileWeatherAtmosphere(
+                scene: widget.scene,
+                weather: widget.currentWeather,
               ),
             ),
           ),

@@ -49,3 +49,8 @@ Clear-night giữ ảnh night.jpg và nguồn Unsplash đã ghi ở trên; chưa
 - `motion/mobile_partly_day.mp4` và `posters/mobile_partly_day.jpg` dùng cảnh mây trắng trên nền trời xanh của Cristian Angel. Vùng trời phía trong nguồn dọc 1080 × 1920 được cắt để loại cành cây, sau đó hạ kích thước xuống 720 × 1280. Vòng phát dài khoảng 11,46 giây. [Clip nguồn trên Pexels](https://www.pexels.com/video/a-vertical-video-of-clouds-in-a-blue-sky-4055514/)
 - Hai video lặp dùng H.264 Main, yuv420p, 24 FPS cố định và tắt tiếng. Đoạn hòa trộn một giây nối cuối với đầu. JPEG dự phòng lấy từ khung đầu của video đã dựng. Tổng dung lượng hai cặp asset khoảng 2,82 MB. [Giấy phép Pexels](https://www.pexels.com/license/)
 - `motion/mobile_overcast_day.mp4` và `posters/mobile_overcast_day.jpg` dùng cảnh mây đen chuyển động của Viktoria B. Khung dọc 540 × 960 lấy trực tiếp từ nguồn 1920 × 1080, bỏ cây và đèn đường. Video H.264 Main, yuv420p, 24 FPS, tắt tiếng, phát vòng 8 giây với đoạn hòa trộn một giây. Mưa hiển thị qua lớp đồ họa của ứng dụng khi điều kiện dự báo phù hợp. [Clip nguồn trên Pexels](https://www.pexels.com/video/video-of-a-dark-and-cloudy-sky-in-timelapse-mode-3786014/) · [Giấy phép Pexels](https://www.pexels.com/license/)
+
+## Video bầu trời Android
+
+- `motion/sky_*.mp4` gồm 54 video dựng từ bộ minh họa `sky_v2`. Mỗi video tương ứng một nhóm thời tiết và một buổi, dịch chuyển theo chu kỳ 8 giây. Trời quang chuyển động chậm và ít hơn các cảnh mây dày, mưa, dông và sương mù. Video H.264 Baseline, 432 × 768, 20 FPS, tắt tiếng.
+- Cảnh ít mây ban đêm được ghép từ hai ảnh đêm trong bộ minh họa. Cảnh âm u ban đêm giảm độ sáng. Hai ảnh tĩnh dự phòng lấy từ khung đầu của video tương ứng. Mưa được vẽ riêng trên Android theo cường độ.

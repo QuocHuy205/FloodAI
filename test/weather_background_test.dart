@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flood_ai/features/weather/models/weather.dart';
+import 'package:flood_ai/features/weather/presentation/mobile_weather_atmosphere.dart';
 import 'package:flood_ai/features/weather/presentation/weather_media.dart';
 import 'package:flood_ai/features/weather/presentation/weather_motion.dart';
 import 'package:flood_ai/features/weather/presentation/weather_period.dart';
@@ -68,6 +69,7 @@ Widget host(
   bool enabled = true,
   bool reduced = false,
   bool webHero = false,
+  bool mobileSky = false,
   bool accessibleNavigation = false,
   Key? scope,
 }) => MaterialApp(
@@ -85,7 +87,8 @@ Widget host(
           key: scope,
           scene: scene,
           webHero: webHero,
-          period: webHero ? WeatherPeriod.noon : null,
+          mobileSky: mobileSky,
+          period: webHero || mobileSky ? WeatherPeriod.noon : null,
           animate: true,
           motionFactory: factory,
           child: const SizedBox(
@@ -100,6 +103,107 @@ Widget host(
 );
 
 void main() {
+  test(
+    'Android sky catalog resolves videos for every known sky and period',
+    () {
+      final clips = <String>{};
+      for (final scene in WeatherScene.values) {
+        for (final period in WeatherPeriod.values) {
+          final media = WeatherMedia.forMobileSky(scene, period);
+          expect(File(media.poster).existsSync(), true, reason: media.poster);
+          if (media.video case final asset?) {
+            expect(File(asset).existsSync(), true, reason: asset);
+            clips.add(asset);
+          }
+        }
+      }
+      expect(clips, hasLength(54));
+      expect(
+        WeatherMedia.forMobileSky(
+          WeatherScene.sunny,
+          WeatherPeriod.sunset,
+        ).video,
+        'assets/weather/motion/sky_clear_sunset.mp4',
+      );
+      expect(
+        WeatherMedia.forMobileSky(
+          WeatherScene.rainyNight,
+          WeatherPeriod.noon,
+        ).video,
+        'assets/weather/motion/sky_rain_night.mp4',
+      );
+      expect(
+        WeatherMedia.forMobileSky(
+          WeatherScene.drizzle,
+          WeatherPeriod.noon,
+        ).video,
+        'assets/weather/motion/sky_drizzle_noon.mp4',
+      );
+      expect(
+        WeatherMedia.forMobileSky(
+          WeatherScene.neutral,
+          WeatherPeriod.noon,
+        ).video,
+        isNull,
+      );
+      expect(mobileWeatherScene(WeatherScene.drizzle, 61), WeatherScene.rainy);
+      expect(mobileWeatherScene(WeatherScene.rainy, 63), WeatherScene.rainy);
+      expect(mobileWeatherScene(WeatherScene.storm, 95), WeatherScene.storm);
+    },
+  );
+
+  testWidgets('Android keeps one weather effect through the video fade', (
+    tester,
+  ) async {
+    final pending = Completer<void>();
+    final players = <FakeMotion>[];
+    Widget sky({bool reduced = false}) => host(
+      WeatherScene.storm,
+      (asset) {
+        final motion = FakeMotion(asset, pending: pending);
+        players.add(motion);
+        return motion;
+      },
+      mobileSky: true,
+      reduced: reduced,
+    );
+    await tester.pumpWidget(sky());
+    await tester.pump();
+    final effect = find.byType(MobileWeatherAtmosphere);
+    final state = tester.state(effect);
+    expect(players.single.playing, false);
+    pending.complete();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.state(effect), same(state));
+    expect(players.single.playing, true);
+    expect(
+      find.byKey(ValueKey('video:${players.single.asset}')),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(sky(reduced: true));
+    await tester.pumpAndSettle();
+    expect(effect, findsNothing);
+    expect(players.single.closed, true);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Android removes rain when the current sky clears', (
+    tester,
+  ) async {
+    Widget sky(WeatherScene scene) =>
+        host(scene, FakeMotion.new, mobileSky: true);
+
+    await tester.pumpWidget(sky(WeatherScene.rainy));
+    await tester.pump();
+    expect(find.byType(MobileWeatherAtmosphere), findsOneWidget);
+
+    await tester.pumpWidget(sky(WeatherScene.cloudy));
+    await tester.pumpAndSettle();
+    expect(find.byType(MobileWeatherAtmosphere), findsNothing);
+  });
+
   testWidgets(
     'Web accessible navigation and motion preferences are independent',
     (tester) async {
