@@ -181,53 +181,56 @@ Future<T?> showFluidChoices<T>({
   context: context,
   builder: (context) => Dialog(
     insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-    constraints: const BoxConstraints(maxWidth: 420),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: FluidDialogHeading(title: title, icon: icon),
-              ),
-              FluidIconAction(
-                label: 'Đóng',
-                icon: Icons.close_rounded,
-                onPressed: () => Navigator.of(context).pop<T>(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 15),
-          if (options.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(12),
-              child: Text('Chưa có lựa chọn phù hợp.'),
-            )
-          else
-            Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (index, option) in options.indexed) ...[
-                      if (index > 0) const SizedBox(height: 4),
-                      _ChoiceRow(
-                        label: label(option),
-                        selected: isSelected(option),
-                        autofocus:
-                            isSelected(option) ||
-                            (index == 0 && !options.any(isSelected)),
-                        onPressed: () => Navigator.of(context).pop<T>(option),
-                      ),
+    // Dialog.constraints only exists in newer Flutter; ConstrainedBox keeps 3.32.5 compiling.
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: FluidDialogHeading(title: title, icon: icon),
+                ),
+                FluidIconAction(
+                  label: 'Đóng',
+                  icon: Icons.close_rounded,
+                  onPressed: () => Navigator.of(context).pop<T>(),
+                ),
+              ],
+            ),
+            const SizedBox(height: 15),
+            if (options.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('Chưa có lựa chọn phù hợp.'),
+              )
+            else
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, option) in options.indexed) ...[
+                        if (index > 0) const SizedBox(height: 4),
+                        _ChoiceRow(
+                          label: label(option),
+                          selected: isSelected(option),
+                          autofocus:
+                              isSelected(option) ||
+                              (index == 0 && !options.any(isSelected)),
+                          onPressed: () => Navigator.of(context).pop<T>(option),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     ),
   ),
