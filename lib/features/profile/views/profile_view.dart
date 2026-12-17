@@ -150,7 +150,7 @@ class ProfileView extends StatelessWidget {
               'FloodAI tổng hợp dự báo thời tiết, lưu lượng sông và ghi nhận từ cộng đồng.',
             ),
     ),
-    if (!kIsWeb)
+    if (!kIsWeb && !isFloodMobile)
       _ProfileRow(
         Icons.storage_outlined,
         'Nguồn dữ liệu',
@@ -190,14 +190,12 @@ class ProfileView extends StatelessWidget {
           ),
   );
 
-  Future<void> _dataSources(BuildContext context) => isFloodMobile
-      ? _mobileSources(context)
-      : _info(
-          context,
-          'Nguồn dữ liệu',
-          'Thời tiết từ Open-Meteo. Dự báo lưu lượng sông từ GloFAS qua Open-Meteo. Các ghi nhận Cộng đồng do người dùng chia sẻ.',
-          icon: Icons.storage_outlined,
-        );
+  Future<void> _dataSources(BuildContext context) => _info(
+    context,
+    'Nguồn dữ liệu',
+    'Thời tiết từ Open-Meteo. Dự báo lưu lượng sông từ GloFAS qua Open-Meteo. Các ghi nhận Cộng đồng do người dùng chia sẻ.',
+    icon: Icons.storage_outlined,
+  );
 
   Future<void> _mobilePermissions(
     BuildContext context,
@@ -243,10 +241,7 @@ class ProfileView extends StatelessWidget {
           padding: const EdgeInsets.all(MobileSpec.margin),
           children: [
             for (final (heading, description) in const [
-              (
-                'Dự báo thời tiết',
-                'Dữ liệu dự báo lấy từ Open-Meteo. Thời điểm cập nhật và nguồn hiển thị trên màn Thời tiết.',
-              ),
+              ('Dự báo thời tiết', 'Dữ liệu dự báo lấy từ Open-Meteo.'),
               (
                 'Dự báo sông ngòi',
                 'Dữ liệu lưu lượng mô hình GloFAS qua Open-Meteo. Các mức tham chiếu mô tả xu hướng của mô hình.',
@@ -719,18 +714,11 @@ class ProfileView extends StatelessWidget {
         ],
         const _SectionLabel('Cài đặt và thông tin'),
         _ProfileMenu(
-          rows: [
-            ..._information(
-              context,
-              guest: user == null,
-              includeVersion: false,
-            ),
-            _ProfileRow(
-              Icons.settings_ethernet_outlined,
-              'Kiểm tra kết nối',
-              onTap: openConnection,
-            ),
-          ],
+          rows: _information(
+            context,
+            guest: user == null,
+            includeVersion: false,
+          ),
         ),
         if (user != null) ...[
           const SizedBox(height: 18),

@@ -158,6 +158,9 @@ void main() {
     expect(firstVisitCalls['/api/v1/forecast-locations'], 1);
     await select(4);
     expect(find.text('Chưa đăng nhập'), findsOneWidget);
+    expect(find.text('Giới thiệu FloodAI'), findsOneWidget);
+    expect(find.text('Nguồn dữ liệu'), findsNothing);
+    expect(find.text('Kiểm tra kết nối'), findsNothing);
 
     for (final index in [1, 3, 2, 4, 0]) {
       await tester.tap(tab(index));
