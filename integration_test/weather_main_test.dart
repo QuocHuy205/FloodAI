@@ -79,14 +79,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await capture('weather-daily');
-    await tester.scrollUntilVisible(
-      find.text('Nguồn dữ liệu thời tiết'),
-      240,
-      scrollable: scroll,
-      maxScrolls: 30,
-    );
-    await tester.pumpAndSettle();
-    await capture('weather-source');
+    expect(find.text('Nguồn dữ liệu thời tiết'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

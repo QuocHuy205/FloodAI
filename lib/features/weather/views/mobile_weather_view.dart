@@ -18,7 +18,6 @@ import '../view_models/weather_view_model.dart';
 import 'widgets/fluid_hourly_forecast.dart';
 import 'widgets/fluid_weather_icon.dart';
 import 'widgets/weather_background.dart';
-import 'widgets/weather_source.dart';
 
 class MobileWeatherView extends StatefulWidget {
   const MobileWeatherView({
@@ -296,46 +295,6 @@ class _MobileWeatherViewState extends State<MobileWeatherView> {
                           ),
                         ),
                       ],
-                      if (current != null || forecast != null) ...[
-                        const SizedBox(height: 14),
-                        _AtmospherePanel(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: ExpansionTile(
-                            key: const PageStorageKey('mobile-weather-source'),
-                            tilePadding: EdgeInsets.zero,
-                            iconColor: Colors.white,
-                            collapsedIconColor: Colors.white,
-                            textColor: Colors.white,
-                            collapsedTextColor: Colors.white,
-                            shape: const Border(),
-                            collapsedShape: const Border(),
-                            expansionAnimationStyle:
-                                MobileMotion.reduced(context)
-                                ? AnimationStyle.noAnimation
-                                : null,
-                            leading: const Icon(
-                              Icons.info_outline_rounded,
-                              size: 19,
-                              color: Colors.white,
-                            ),
-                            title: const Text(
-                              'Nguồn dữ liệu thời tiết',
-                              style: _metadata,
-                            ),
-                            subtitle: Text(
-                              '${current?.source ?? forecast!.source} · ${_updated(current, forecast)}',
-                              style: _metadata,
-                            ),
-                            children: [
-                              WeatherSource(
-                                compact: true,
-                                current: current,
-                                forecast: forecast,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
@@ -380,13 +339,9 @@ const _glassButton = ButtonStyle(
 );
 
 class _AtmospherePanel extends StatelessWidget {
-  const _AtmospherePanel({
-    required this.child,
-    this.padding = const EdgeInsets.all(14),
-  });
+  const _AtmospherePanel({required this.child});
 
   final Widget child;
-  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -395,7 +350,7 @@ class _AtmospherePanel extends StatelessWidget {
       border: Border.all(color: const Color(0x26ECF9FF)),
       borderRadius: BorderRadius.circular(19),
     ),
-    child: Padding(padding: padding, child: child),
+    child: Padding(padding: const EdgeInsets.all(14), child: child),
   );
 }
 

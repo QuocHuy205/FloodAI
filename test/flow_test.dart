@@ -374,6 +374,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Mức tham chiếu dòng chảy'), findsOneWidget);
+      expect(find.textContaining('Nguồn GloFAS'), findsNothing);
       await tester.tap(catalog);
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();

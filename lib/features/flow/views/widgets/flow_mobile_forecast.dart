@@ -267,11 +267,6 @@ class _MobileFlowForecastState extends State<MobileFlowForecast> {
               ? null
               : (value) => setState(() => _compare = value),
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Nguồn GloFAS qua Open-Meteo. Các mức tham chiếu mô tả xu hướng của mô hình. Cấp báo động lũ chính thức cần số liệu mực nước quan trắc.',
-          style: MobileSpec.metadata,
-        ),
       ],
     );
   }
