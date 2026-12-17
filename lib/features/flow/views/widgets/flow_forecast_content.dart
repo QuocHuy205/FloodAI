@@ -435,25 +435,31 @@ class _FlowForecastContentState extends State<FlowForecastContent> {
     );
   }
 
-  void _showAssessment(BuildContext context, FlowForecast data, FlowDay? day) =>
-      showFluidDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          constraints: const BoxConstraints(maxWidth: 540),
-          scrollable: true,
-          title: const Text('Cách tính tín hiệu tham chiếu'),
-          content: FlowWarningCard(
-            pointName: data.name,
-            day: day,
-            reference: data.reference,
-            initiallyExpanded: true,
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Đóng'),
-            ),
-          ],
+  void _showAssessment(
+    BuildContext context,
+    FlowForecast data,
+    FlowDay? day,
+  ) => showFluidDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: const Text('Cách tính tín hiệu tham chiếu'),
+      // AlertDialog.constraints only exists in newer Flutter; ConstrainedBox keeps 3.32.5 compiling.
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 540),
+        child: FlowWarningCard(
+          pointName: data.name,
+          day: day,
+          reference: data.reference,
+          initiallyExpanded: true,
         ),
-      );
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Đóng'),
+        ),
+      ],
+    ),
+  );
 }
