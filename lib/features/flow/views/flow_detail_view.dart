@@ -246,7 +246,8 @@ class _FlowDetailViewState extends State<FlowDetailView> {
                   ),
                   FluidPageHeader(
                     title: 'Sông ngòi',
-                    caption: 'Dự báo lưu lượng từ GloFAS qua Open-Meteo.',
+                    caption:
+                        'Dự báo lưu lượng sông theo mô hình thủy văn. Nguồn cụ thể hiển thị ở từng điểm dự báo.',
                   ),
                   const SizedBox(height: 20),
                   FluidSurface(

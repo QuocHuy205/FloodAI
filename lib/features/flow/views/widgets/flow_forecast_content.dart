@@ -139,14 +139,19 @@ class _FlowForecastContentState extends State<FlowForecastContent> {
             children: [
               const Text('Nguồn và cập nhật', style: AppTypography.title),
               const SizedBox(height: 8),
-              const Text(
-                'Nguồn: GloFAS qua Open-Meteo',
+              Text(
+                'Nguồn: ${flowSourceLabel(data.source)}',
                 style: AppTypography.secondary,
               ),
               Text(
                 'Cập nhật: ${flowFetched(data.fetchedAt)}',
                 style: AppTypography.secondary,
               ),
+              for (final note in flowLocalLimitations(data))
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('• $note', style: AppTypography.secondary),
+                ),
               const SizedBox(height: 8),
               const Text(
                 'Đây là dự báo lượng nước, không phải cảnh báo ngập hoặc mức báo động mực nước.',
@@ -400,8 +405,8 @@ class _FlowForecastContentState extends State<FlowForecastContent> {
               color: FluidColors.hydrology,
               size: 20,
             ),
-            title: const Text(
-              'GloFAS qua Open-Meteo',
+            title: Text(
+              flowSourceLabel(data.source),
               style: AppTypography.label,
             ),
             subtitle: const Text(
@@ -409,13 +414,17 @@ class _FlowForecastContentState extends State<FlowForecastContent> {
             ),
             expandedCrossAxisAlignment: CrossAxisAlignment.start,
             childrenPadding: const EdgeInsets.only(bottom: 8),
-            children: const [
-              Text(
+            children: [
+              for (final note in flowLocalLimitations(data)) ...[
+                Text('• $note', style: AppTypography.secondary),
+                const SizedBox(height: 6),
+              ],
+              const Text(
                 'Ngày dự báo theo lịch ngày của nguồn. Giờ cập nhật hiển thị theo giờ Việt Nam (UTC+7).',
                 style: AppTypography.secondary,
               ),
-              SizedBox(height: 6),
-              Text(
+              const SizedBox(height: 6),
+              const Text(
                 'Số liệu lượng nước tại ô lưới tham chiếu không phải số đo mực nước hoặc độ sâu ngập.',
                 style: AppTypography.secondary,
               ),

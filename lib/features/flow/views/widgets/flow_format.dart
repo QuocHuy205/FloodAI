@@ -45,3 +45,33 @@ String? flowPeriodTrend(String? value) => switch (value) {
   'FLUCTUATING' => 'Lượng nước có biến động trong kỳ dự báo.',
   _ => null,
 };
+
+/// Tên nguồn dự báo hiển thị cho người dùng, theo trường `source` mà backend trả về.
+/// Mã nguồn lạ được giữ nguyên thay vì giả định là GloFAS qua Open-Meteo.
+String flowSourceLabel(String source) => switch (source) {
+  'OPEN_METEO_GLOFAS' || 'OPEN_METEO' => 'GloFAS qua Open-Meteo',
+  'LISFLOOD_LOCAL' => 'LISFLOOD chạy cục bộ, mưa từ Open-Meteo',
+  _ => source,
+};
+
+const _localEngineLimitations = {
+  'LISFLOOD_LOCAL_RUN':
+      'Dự báo do mô hình LISFLOOD chạy cục bộ, không phải sản phẩm GloFAS chính thức.',
+  'RAINFALL_FORCING_OPEN_METEO_FORECAST':
+      'Mưa đầu vào lấy từ dự báo của Open-Meteo.',
+  'LISFLOOD_NOT_LOCALLY_CALIBRATED':
+      'Chưa hiệu chỉnh và chưa kiểm định với số đo thực, có thể lệch so với thực tế.',
+};
+
+/// Các giới hạn người dùng cần biết khi dự báo đến từ mô hình chạy cục bộ. Các mã giới hạn khác của
+/// backend (đã được mô tả bằng chữ cố định trên màn hình) không hiển thị lặp lại.
+List<String> flowLocalLimitations(FlowForecast forecast) {
+  final codes = <String>{
+    ...forecast.limitations,
+    ...?(forecast.quality?['limitations'] as List?)?.whereType<String>(),
+  };
+  return [
+    for (final code in codes)
+      if (_localEngineLimitations[code] case final text?) text,
+  ];
+}

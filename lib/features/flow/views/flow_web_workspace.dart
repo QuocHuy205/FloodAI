@@ -237,7 +237,7 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
                 children: [
                   FluidPageHeader(
                     title: 'Sông ngòi',
-                    caption: 'GloFAS qua Open-Meteo · Giờ Việt Nam',
+                    caption: 'Mô hình thủy văn · Giờ Việt Nam',
                     actions: [
                       if (_desktop && vm.basins.isNotEmpty)
                         FluidPickerButton(
