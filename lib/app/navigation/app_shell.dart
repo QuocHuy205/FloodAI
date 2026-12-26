@@ -25,9 +25,11 @@ import '../../features/connection/view_models/connection_view_model.dart';
 import '../../features/connection/views/connection_view.dart';
 import '../../features/flow/view_models/flow_view_models.dart';
 import '../../features/flow/views/flow_catalog_view.dart';
+import '../../features/home_widget/weather_widget_bridge.dart';
 import '../../features/profile/view_models/profile_view_model.dart';
 import '../../features/profile/views/profile_view.dart';
 import '../../features/weather/view_models/weather_view_model.dart';
+import '../../features/weather/models/weather.dart';
 import '../../features/weather/views/weather_view.dart';
 import '../../core/theme/fluid_web_theme.dart';
 import '../../core/theme/mobile_theme.dart';
@@ -77,6 +79,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       ),
   ];
   late final weather = WeatherViewModel(widget.dependencies.weather);
+  final _weatherWidget = WeatherWidgetBridge();
+  CurrentWeather? _lastWidgetWeather;
+  WeatherForecast? _lastWidgetForecast;
+  bool _listeningForWidget = false;
   late final weatherLocation = WeatherLocationViewModel(
     weather,
     widget.dependencies.areas,
@@ -94,9 +100,53 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         _scheduleWebAuth(register);
       }
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(weatherLocation.restore());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (_weatherWidget.supported) {
+        _listeningForWidget = true;
+        _weatherWidget.listen(() async {
+          await _openWeatherWidget();
+        });
+        weather.addListener(_publishWeatherWidget);
+        if (await _openWeatherWidget() || !mounted) return;
+      }
+      unawaited(weatherLocation.restore());
     });
+  }
+
+  Future<bool> _openWeatherWidget() async {
+    final launch = await _weatherWidget.takeLaunch();
+    if (!mounted || launch == null) return false;
+    if (launch.river case final point?) {
+      await openTabRoot(3);
+      if (mounted && tab == 3) hydrology.requestWidgetPoint(point);
+      // The weather tab can still restore its own saved location.
+      return false;
+    }
+    await openTabRoot(0);
+    if (!mounted || tab != 0) return false;
+    final area = launch.area;
+    if (area != null) unawaited(weatherLocation.selectTemporary(area));
+    return area != null;
+  }
+
+  void _publishWeatherWidget() {
+    final forecast = weather.forecast;
+    if (forecast != null && !identical(forecast, _lastWidgetForecast)) {
+      _lastWidgetForecast = forecast;
+      unawaited(
+        _weatherWidget.publishForecast(
+          widget.dependencies.api.config.baseUri,
+          forecast,
+        ),
+      );
+    }
+    final current = weather.current;
+    if (current == null || identical(current, _lastWidgetWeather)) return;
+    _lastWidgetWeather = current;
+    unawaited(
+      _weatherWidget.publish(widget.dependencies.api.config.baseUri, current),
+    );
   }
 
   @override
@@ -129,7 +179,17 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   );
   late final profile = ProfileViewModel(widget.dependencies.session);
   late final community = CommunityViewModel(widget.dependencies.community);
-  late final hydrology = FlowCatalogViewModel(widget.dependencies.flow);
+  late final hydrology = FlowCatalogViewModel(
+    widget.dependencies.flow,
+    onForecast: _weatherWidget.supported
+        ? (data) => unawaited(
+            _weatherWidget.publishRiver(
+              widget.dependencies.api.config.baseUri,
+              data,
+            ),
+          )
+        : null,
+  );
   late final flowFollows = FlowFollowsViewModel(
     widget.dependencies.flow,
     widget.dependencies.session,
@@ -137,6 +197,10 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    if (_listeningForWidget) {
+      _weatherWidget.dispose();
+      weather.removeListener(_publishWeatherWidget);
+    }
     if (widget.webRouter?.restoreLocation == _restoreWebLocation) {
       widget.webRouter!.restoreLocation = null;
     }

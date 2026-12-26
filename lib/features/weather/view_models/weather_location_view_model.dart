@@ -72,6 +72,19 @@ class WeatherLocationViewModel extends ChangeNotifier {
   }
 
   Future<void> selectManual(Area area) async {
+    final version = _beginManualSelection();
+    await Future.wait([
+      weather.select(area),
+      _save(WeatherSelection.manual(area.code), version),
+    ]);
+  }
+
+  Future<void> selectTemporary(Area area) {
+    _beginManualSelection();
+    return weather.select(area);
+  }
+
+  int _beginManualSelection() {
     final version = ++_version;
     automatic = false;
     busy = false;
@@ -80,10 +93,7 @@ class WeatherLocationViewModel extends ChangeNotifier {
     issue = null;
     source = null;
     notifyListeners();
-    await Future.wait([
-      weather.select(area),
-      _save(WeatherSelection.manual(area.code), version),
-    ]);
+    return version;
   }
 
   Future<void> useCurrent({

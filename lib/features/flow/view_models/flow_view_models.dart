@@ -40,7 +40,23 @@ String searchFlow(String input) {
 }
 
 class FlowCatalogViewModel extends ChangeNotifier {
-  FlowCatalogViewModel(this.repository);
+  FlowCatalogViewModel(this.repository, {this.onForecast});
+  final void Function(FlowForecast)? onForecast;
+
+  // A launch may arrive before the lazily built river tab has a listener.
+  FlowLocation? _widgetPoint;
+  void requestWidgetPoint(FlowLocation point) {
+    if (!point.supported) return;
+    _widgetPoint = point;
+    notifyListeners();
+  }
+
+  FlowLocation? takeWidgetPoint() {
+    final point = _widgetPoint;
+    _widgetPoint = null;
+    return point;
+  }
+
   final FlowRepository repository;
   List<FlowBasin> basins = [];
   List<FlowLocation> locations = [];

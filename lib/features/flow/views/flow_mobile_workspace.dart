@@ -67,6 +67,16 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
 
   void _catalogChanged() {
     final catalog = widget.catalog;
+    if (catalog.takeWidgetPoint() case final point?) {
+      if (catalog.area == null && !catalog.busy && catalog.error == null) {
+        _basins = catalog.basins;
+        _locations = catalog.locations;
+      }
+      _select(
+        _locations.where((p) => p.code == point.code).firstOrNull ?? point,
+      );
+      return;
+    }
     if (!catalog.initialized || catalog.busy || catalog.error != null) return;
     if (catalog.area == null) {
       _basins = catalog.basins;
@@ -86,7 +96,12 @@ class _FlowMobileWorkspaceState extends State<FlowMobileWorkspace> {
   }
 
   void _forecastChanged() {
-    if (_forecast?.data case final data?) _lastSnapshot = data;
+    if (_forecast?.data case final data?) {
+      if (!identical(data, _lastSnapshot)) {
+        widget.catalog.onForecast?.call(data);
+      }
+      _lastSnapshot = data;
+    }
   }
 
   void _select(FlowLocation? point) {
