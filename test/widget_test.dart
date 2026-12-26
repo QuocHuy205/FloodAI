@@ -7,8 +7,10 @@ import 'package:flood_ai/core/config/app_config.dart';
 import 'package:flood_ai/core/network/api_client.dart';
 import 'package:flood_ai/features/community/views/community_view.dart';
 import 'package:flood_ai/features/weather/repositories/weather_selection_store.dart';
+import 'package:flood_ai/features/weather/views/weather_view.dart';
 import 'package:flood_ai/shared/widgets/app_bottom_navigation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,6 +19,163 @@ import 'support/fixtures.dart';
 import 'support/flow_fixtures.dart';
 
 void main() {
+  testWidgets(
+    'weather widget opens its area at startup and while app is open',
+    (tester) async {
+      const channel = MethodChannel('floodai/weather_widget');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final published = <(String, int)>[];
+      final forecasts = <int>[];
+      int? pendingArea = 1;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        switch (call.method) {
+          case 'takeArea':
+            final id = pendingArea;
+            pendingArea = null;
+            return id == null ? null : jsonEncode(areaJson(id));
+          case 'publish':
+            final args = Map<String, dynamic>.from(call.arguments as Map);
+            final data = jsonDecode(args['snapshot'] as String) as Map;
+            published.add((args['origin'] as String, data['areaId'] as int));
+            return true;
+          case 'publishForecast':
+            final envelope = call.arguments as Map;
+            final snapshot = jsonDecode(envelope['snapshot'] as String) as Map;
+            forecasts.add(snapshot['areaId'] as int);
+            return true;
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final selection = MemoryWeatherSelectionStore()
+        ..value = const WeatherSelection.manual('area_3');
+      final dependencies = AppDependencies(
+        ApiClient(
+          AppConfig('https://example.test'),
+          transport: MockClient((request) async {
+            final id = int.tryParse(
+              request.url.queryParameters['areaId'] ?? '',
+            );
+            if (id == null) return flowReply([]);
+            return flowReply(
+              request.url.path.endsWith('/current')
+                  ? weatherJson(id)
+                  : forecastJson(id),
+            );
+          }),
+        ),
+        locationStore: selection,
+        store: MemoryTokenStore(),
+      );
+      addTearDown(dependencies.dispose);
+      await dependencies.session.restore();
+      await tester.pumpWidget(FloodAiApp(dependencies: dependencies));
+      await tester.pumpAndSettle();
+      expect(find.text('Khu vực 1'), findsWidgets);
+      expect(published, [('https://example.test', 1)]);
+
+      await tester.tap(find.byKey(const ValueKey('tab-1')));
+      await tester.pumpAndSettle();
+      pendingArea = 2;
+      await messenger.handlePlatformMessage(
+        channel.name,
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('areaAvailable'),
+        ),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Khu vực 2'), findsWidgets);
+      final weather = tester
+          .widget<WeatherView>(find.byType(WeatherView))
+          .model;
+      expect(
+        weather.current?.areaId,
+        2,
+        reason: 'busy=${weather.busy}, error=${weather.currentError?.message}',
+      );
+      expect(published, [
+        ('https://example.test', 1),
+        ('https://example.test', 2),
+      ]);
+      expect(selection.value!.areaCode, 'area_3');
+      expect(forecasts, [1, 2]);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'river widget opens the requested station on cold and warm launches',
+    (tester) async {
+      const channel = MethodChannel('floodai/weather_widget');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      final second = flowLocationJson('thanh_my')..['name'] = 'Thạnh Mỹ';
+      final stations = [flowLocationJson(), second];
+      var position = 1;
+      final published = <String>[];
+      final payloads = <Map>[];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'takeArea') {
+          return jsonEncode({'river': stations[position]});
+        }
+        if (call.method == 'publishRiver') {
+          final args = call.arguments as Map;
+          final data = jsonDecode(args['snapshot'] as String) as Map;
+          payloads.add(data);
+          published.add(data['stationCode'] as String);
+          return true;
+        }
+        return null;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final selection = MemoryWeatherSelectionStore()
+        ..value = const WeatherSelection.manual('area_3');
+      final dependencies = AppDependencies(
+        ApiClient(
+          AppConfig('https://example.test'),
+          transport: MockClient((request) async {
+            if (request.url.path.endsWith('/forecast-locations')) {
+              return flowReply(stations);
+            }
+            if (request.url.path.endsWith('/flow-forecasts/thanh_my')) {
+              return flowReply(
+                flowForecastJson('thanh_my')..['stationName'] = 'Thạnh Mỹ',
+              );
+            }
+            return flowTransport(request);
+          }),
+        ),
+        locationStore: selection,
+        store: MemoryTokenStore(),
+      );
+      addTearDown(dependencies.dispose);
+      await dependencies.session.restore();
+      await tester.pumpWidget(FloodAiApp(dependencies: dependencies));
+      await tester.pumpAndSettle();
+      expect(find.text('Thạnh Mỹ'), findsWidgets);
+      expect(published, ['thanh_my']);
+      await tester.tap(find.byKey(const ValueKey('tab-1')));
+      await tester.pumpAndSettle();
+      position = 0;
+      await messenger.handlePlatformMessage(
+        channel.name,
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('areaAvailable'),
+        ),
+        (_) {},
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Nông Sơn'), findsWidgets);
+      expect(published, ['thanh_my', 'nong_son']);
+      for (final data in payloads) {
+        expect(data['dayBasis'], 'GMT_PROVIDER_DAILY_LABEL');
+        expect(data['dischargeUnit'], 'm3/s');
+      }
+      expect(selection.value!.areaCode, 'area_3');
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets(
     'Android hides navigation on subroutes and restores weather after Back',
     (tester) async {

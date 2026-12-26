@@ -169,6 +169,26 @@ void main() {
       false,
     );
   });
+
+  test(
+    'widget selection preserves the saved area during restore and resume',
+    () async {
+      final store = MemoryWeatherSelectionStore()
+        ..value = const WeatherSelection.manual('area_2');
+      final h = Harness(selection: store);
+      addTearDown(h.dispose);
+
+      final restoring = h.vm.restore();
+      await h.vm.selectTemporary(Area.fromJson(areaJson(1)));
+      await restoring;
+      await h.vm.resumed();
+
+      expect(h.weather.area!.id, 1);
+      expect(h.weather.current!.areaId, 1);
+      expect(store.value!.areaCode, 'area_2');
+      expect(h.device.permissions, isEmpty);
+    },
+  );
   test('manual selection defeats a late backend resolution', () async {
     final response = Completer<http.Response>();
     final h = Harness(resolve: (_) => response.future);
