@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="vn.edu.floodai.flood_ai.widget.WeatherWidgetConfigActivity"
+    android:description="@string/flood_weather_widget_description"
+    android:initialLayout="@layout/flood_weather_widget"
+    android:minWidth="104dp"
+    android:minHeight="104dp"
+    android:previewLayout="@layout/flood_widget_preview"
+    android:resizeMode="horizontal"
+    android:minResizeWidth="104dp"
+    android:widgetFeatures="reconfigurable"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

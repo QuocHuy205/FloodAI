@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flood_weather_widget_name">FloodAI Weather</string>
+    <string name="flood_weather_widget_description">Thời tiết tại khu vực đã chọn · Kéo rộng để xem dự báo giờ</string>
+    <color name="flood_widget_surface">#30475C</color>
+    <color name="flood_widget_ink">#F7FBFF</color>
+    <color name="flood_widget_muted">#DFEDF9</color>
+    <color name="flood_widget_icon">#006B96</color>
+    <dimen name="flood_widget_inset">14dp</dimen>
+    <dimen name="flood_widget_place_type">14sp</dimen>
+    <dimen name="flood_widget_temperature_type">46sp</dimen>
+    <dimen name="flood_widget_condition_type">15sp</dimen>
+    <dimen name="flood_widget_caption_type">11sp</dimen>
+    <dimen name="flood_widget_art_size">60dp</dimen>
+    <color name="flood_widget_stale">#FFE1AB</color>
+    <color name="flood_widget_water">#B5EDFF</color>
+    <color name="flood_widget_stream">#AEF5E9</color>
+    <dimen name="flood_widget_wide_inset">16dp</dimen>
+    <style name="FloodWidgetText">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/flood_widget_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="FloodWidgetText.Caption">
+        <item name="android:textColor">@color/flood_widget_muted</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="FloodWidgetText.Value">
+        <item name="android:fontFamily">sans-serif-light</item>
+        <item name="android:textSize">42sp</item>
+    </style>
+    <string name="flood_rain_widget_name">FloodAI Rain</string>
+    <string name="flood_rain_widget_description">Xác suất mưa trong sáu khung giờ tiếp theo</string>
+    <string name="flood_river_widget_name">FloodAI River</string>
+    <string name="flood_river_widget_description">Dự báo lưu lượng tại điểm được hỗ trợ · m³/s</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="flood_widget_surface">#142536</color>
+    <color name="flood_widget_ink">#F2F7FA</color>
+    <color name="flood_widget_muted">#DFEDF9</color>
+    <color name="flood_widget_icon">#87CDEA</color>
+</resources>

@@ -6,6 +6,48 @@
         android:label="FloodAI" android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <receiver
+            android:name=".widget.WeatherWidgetProvider"
+            android:exported="false"
+            android:label="@string/flood_weather_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/flood_weather_widget" />
+        </receiver>
+        <receiver
+            android:name=".widget.RiverWidgetProvider"
+            android:exported="false"
+            android:label="@string/flood_river_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/flood_river_widget" />
+        </receiver>
+        <receiver
+            android:name=".widget.RainWidgetProvider"
+            android:exported="false"
+            android:label="@string/flood_rain_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/flood_rain_widget" />
+        </receiver>
+        <activity
+            android:name=".widget.WeatherWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/flood_weather_widget_name"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.Alert">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".MainActivity"
             android:exported="true"

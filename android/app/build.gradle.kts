@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -5,10 +7,26 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Flutter's Gradle plugin passes --dart-define values as Base64 entries.
+val widgetApiOrigin = providers.gradleProperty("dart-defines").orNull
+    .orEmpty()
+    .split(',')
+    .filter(String::isNotEmpty)
+    .map { String(Base64.getDecoder().decode(it), Charsets.UTF_8) }
+    .firstOrNull { it.startsWith("API_BASE_URL=") }
+    ?.substringAfter('=')
+    ?.takeIf(String::isNotEmpty)
+    // Same Android debug default as AppConfig.fromEnvironment.
+    ?: "http://10.0.2.2:5289"
+
 android {
     namespace = "vn.edu.floodai.flood_ai"
     compileSdk = 36
     ndkVersion = "27.0.12077973"
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -28,6 +46,8 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        val origin = widgetApiOrigin.replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField("String", "WIDGET_API_ORIGIN", "\"$origin\"")
     }
 
     buildTypes {
@@ -37,6 +57,10 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+dependencies {
+    implementation("androidx.work:work-runtime:2.10.5")
 }
 
 flutter {
