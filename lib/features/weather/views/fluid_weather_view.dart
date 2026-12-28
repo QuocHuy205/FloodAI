@@ -43,6 +43,7 @@ class FluidWeatherView extends StatelessWidget {
       final busy = model.busy || location?.busy == true;
       final stale = current?.isStale == true || forecast?.isStale == true;
       return Scaffold(
+        backgroundColor: Colors.transparent,
         body: FluidContent(
           child: RefreshIndicator(
             onRefresh: model.refresh,
@@ -54,7 +55,72 @@ class FluidWeatherView extends StatelessWidget {
                 bottom: 16,
               ).withBottomInsetOf(context),
               children: [
-                if (current == null) ...[
+                if (area == null && !busy)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: (MediaQuery.sizeOf(context).height * .18).clamp(
+                        32,
+                        216,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.wb_cloudy_outlined,
+                          size: 57,
+                          color: context.sky.primary,
+                        ),
+                        const SizedBox(height: 18),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'Thời tiết khu vực',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: MediaQuery.sizeOf(context).width >= 720
+                                  ? 48
+                                  : 32,
+                              letterSpacing: -1.3,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Chọn địa điểm để xem dự báo theo giờ và theo ngày.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 28),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 12,
+                          runSpacing: 10,
+                          children: [
+                            FilledButton.icon(
+                              key: const ValueKey('fluid-weather-area'),
+                              onPressed: onSelect,
+                              icon: const Icon(
+                                Icons.location_on_outlined,
+                                size: 18,
+                              ),
+                              label: const Text('Chọn khu vực'),
+                            ),
+                            if (location != null)
+                              OutlinedButton.icon(
+                                onPressed: location.useCurrent,
+                                icon: const Icon(
+                                  Icons.my_location_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Dùng vị trí hiện tại'),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    ),
+                  )
+                else if (current == null && area != null) ...[
                   FluidPageHeader(
                     title: 'Thời tiết',
                     actions: [
@@ -62,7 +128,7 @@ class FluidWeatherView extends StatelessWidget {
                         key: const ValueKey('fluid-weather-area'),
                         onPressed: onSelect,
                         icon: Icons.location_on_outlined,
-                        label: area?.name ?? 'Chọn khu vực',
+                        label: area.name,
                       ),
                       if (location != null)
                         FluidIconAction(
@@ -81,7 +147,12 @@ class FluidWeatherView extends StatelessWidget {
                   const SizedBox(height: 10),
                 ],
                 if (status != null) ...[
-                  InlineNotice(message: status),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 540),
+                      child: InlineNotice(message: status),
+                    ),
+                  ),
                   const SizedBox(height: 14),
                 ],
                 if (stale) ...[
@@ -92,14 +163,7 @@ class FluidWeatherView extends StatelessWidget {
                   const SizedBox(height: 14),
                 ],
                 if (area == null)
-                  const FluidSurface(
-                    child: DataState(
-                      title: 'Chưa chọn khu vực',
-                      message:
-                          'Chọn khu vực hoặc dùng vị trí hiện tại để mở dự báo.',
-                      icon: Icons.location_on_outlined,
-                    ),
-                  )
+                  const SizedBox.shrink()
                 else ...[
                   if (current != null)
                     FluidWeatherHero(
@@ -152,7 +216,7 @@ class FluidWeatherView extends StatelessWidget {
                     const SizedBox(height: 20),
                     AppResponsiveColumns(
                       breakpoint: 830,
-                      mainFlex: 7,
+                      mainFlex: 5,
                       asideFlex: 4,
                       main: _DailyForecast(forecast: forecast),
                       aside: _WeatherDataSource(
@@ -230,6 +294,44 @@ class _WeatherDataSource extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (observation != null) ...[
+            const FluidSectionTitle('Điều kiện khí quyển'),
+            const SizedBox(height: 14),
+            if (observation.windDirection != null)
+              _SourceRow(
+                label: 'Hướng gió',
+                value: WeatherFormat.number(
+                  observation.windDirection,
+                  unit: '°',
+                ),
+              ),
+            if (observation.intervalSeconds != null)
+              _SourceRow(
+                label: 'Khoảng đo',
+                value: WeatherFormat.number(
+                  observation.intervalSeconds! / 60,
+                  unit: ' phút',
+                  decimals: observation.intervalSeconds! % 60 == 0 ? 0 : 1,
+                ),
+              ),
+            if (forecast != null &&
+                forecast.daily.isNotEmpty &&
+                forecast.daily.first.date ==
+                    WeatherFormat.dateKey(
+                      observation.validAt,
+                      observation.timeZone,
+                    ) &&
+                forecast.daily.first.precipitation != null)
+              _SourceRow(
+                label: 'Giáng thủy cả ngày',
+                value: WeatherFormat.number(
+                  forecast.daily.first.precipitation,
+                  unit: ' mm',
+                  decimals: 1,
+                ),
+              ),
+            const Divider(height: 32),
+          ],
           Wrap(
             spacing: 12,
             runSpacing: 8,
@@ -239,7 +341,7 @@ class _WeatherDataSource extends StatelessWidget {
               if (status != null)
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: FluidColors.hover,
+                    color: context.mist,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Padding(
@@ -249,8 +351,8 @@ class _WeatherDataSource extends StatelessWidget {
                     ),
                     child: Text(
                       status!,
-                      style: const TextStyle(
-                        color: FluidColors.secondary,
+                      style: TextStyle(
+                        color: context.sky.onSurfaceVariant,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -288,7 +390,7 @@ class _WeatherDataSource extends StatelessWidget {
               label: 'Cập nhật dự báo',
               value: WeatherFormat.timestamp(forecast.fetchedAt, zone),
             ),
-          if (sourceUrl.isNotEmpty || observationUrl.isNotEmpty) ...[
+          ...[
             const SizedBox(height: 12),
             const Divider(height: 1),
             Material(
@@ -299,21 +401,25 @@ class _WeatherDataSource extends StatelessWidget {
                 childrenPadding: const EdgeInsets.only(bottom: 2),
                 shape: const Border(),
                 collapsedShape: const Border(),
-                iconColor: FluidColors.active,
-                collapsedIconColor: FluidColors.active,
+                iconColor: context.sky.primary,
+                collapsedIconColor: context.sky.primary,
                 expansionAnimationStyle: FluidLayout.reducedMotion(context)
                     ? AnimationStyle.noAnimation
                     : null,
-                leading: const Icon(
+                leading: Icon(
                   Icons.link_rounded,
                   size: 20,
-                  color: FluidColors.active,
+                  color: context.sky.primary,
                 ),
-                title: const Text(
-                  'Xem địa chỉ nguồn',
-                  style: TextStyle(color: FluidColors.active, fontSize: 13),
+                title: Text(
+                  'Chi tiết nguồn dữ liệu',
+                  style: TextStyle(color: context.sky.primary, fontSize: 13),
                 ),
                 children: [
+                  const Text(
+                    'Cảnh nền không phải camera trực tiếp. Tư liệu bầu trời từ Pexels, Unsplash và bộ ảnh FloodAI.',
+                    style: TextStyle(fontSize: 13),
+                  ),
                   if (sourceUrl.isNotEmpty)
                     _SourceAddress(label: 'Dự báo', address: sourceUrl),
                   if (observationUrl.isNotEmpty && observationUrl != sourceUrl)
@@ -344,12 +450,12 @@ class _SourceRow extends StatelessWidget {
       builder: (context, constraints) {
         final label = Text(
           this.label,
-          style: const TextStyle(color: FluidColors.secondary, fontSize: 13),
+          style: TextStyle(color: context.sky.onSurfaceVariant, fontSize: 13),
         );
         final value = Text(
           this.value,
-          style: const TextStyle(
-            color: FluidColors.text,
+          style: TextStyle(
+            color: context.sky.onSurface,
             fontSize: 13,
             fontWeight: FontWeight.w600,
             fontFeatures: [FontFeature.tabularFigures()],
@@ -403,14 +509,14 @@ class _SourceAddress extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
-                  color: FluidColors.secondary,
+                  color: context.sky.onSurfaceVariant,
                 ),
               ),
               Text(
                 address,
-                style: const TextStyle(color: FluidColors.active, fontSize: 13),
+                style: TextStyle(color: context.sky.primary, fontSize: 13),
               ),
             ],
           ),
@@ -457,8 +563,8 @@ class _DailyForecast extends StatelessWidget {
               if (temperatures.isNotEmpty)
                 Text(
                   '${WeatherFormat.temperature(low)} – ${WeatherFormat.temperature(high)}',
-                  style: const TextStyle(
-                    color: FluidColors.secondary,
+                  style: TextStyle(
+                    color: context.sky.onSurfaceVariant,
                     fontSize: 12,
                     fontFeatures: [FontFeature.tabularFigures()],
                   ),
@@ -511,8 +617,8 @@ class _DailyForecast extends StatelessWidget {
                               Text(
                                 '${date.day.toString().padLeft(2, "0")}/'
                                 '${date.month.toString().padLeft(2, "0")}',
-                                style: const TextStyle(
-                                  color: FluidColors.secondary,
+                                style: TextStyle(
+                                  color: context.sky.onSurfaceVariant,
                                   fontSize: 12,
                                   fontFeatures: [FontFeature.tabularFigures()],
                                 ),
@@ -531,7 +637,7 @@ class _DailyForecast extends StatelessWidget {
                               child: FluidWeatherIcon(
                                 code: day.code,
                                 isDay: true,
-                                color: FluidColors.primary,
+                                color: context.sky.primary,
                                 size: 20,
                               ),
                             ),
@@ -542,8 +648,8 @@ class _DailyForecast extends StatelessWidget {
                                       day.probability,
                                       unit: '%',
                                     ),
-                              style: const TextStyle(
-                                color: FluidColors.primary,
+                              style: TextStyle(
+                                color: context.sky.primary,
                                 fontSize: 13,
                                 fontFeatures: [FontFeature.tabularFigures()],
                               ),
@@ -562,7 +668,7 @@ class _DailyForecast extends StatelessWidget {
                                 child: Container(
                                   height: 5,
                                   decoration: BoxDecoration(
-                                    color: FluidColors.divider,
+                                    color: context.line,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Stack(
@@ -590,8 +696,8 @@ class _DailyForecast extends StatelessWidget {
                                               ),
                                               gradient: LinearGradient(
                                                 colors: [
-                                                  FluidColors.hydrology,
-                                                  FluidColors.primary,
+                                                  Color(0xff87daf7),
+                                                  Color(0xffffcf86),
                                                 ],
                                               ),
                                             ),
@@ -632,7 +738,7 @@ class _DailyTemperature extends StatelessWidget {
       label,
       semanticsLabel: maximum ? 'Cao $label' : 'Thấp $label',
       style: TextStyle(
-        color: maximum ? FluidColors.text : FluidColors.secondary,
+        color: maximum ? context.sky.onSurface : context.sky.onSurfaceVariant,
         fontSize: 14,
         fontWeight: maximum ? FontWeight.w700 : FontWeight.w500,
         fontFeatures: const [FontFeature.tabularFigures()],

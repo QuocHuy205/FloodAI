@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
-
 import '../../../../core/theme/fluid_web_theme.dart';
 import '../../models/weather.dart';
-import '../../presentation/sky_weather_motion.dart';
 import '../../presentation/weather_condition.dart';
 import '../../presentation/weather_format.dart';
-import '../../presentation/weather_media.dart';
-import '../../presentation/weather_period.dart';
-import 'fluid_weather_icon.dart';
-import 'weather_background.dart';
 
-class FluidWeatherHero extends StatefulWidget {
+class FluidWeatherHero extends StatelessWidget {
   const FluidWeatherHero({
     super.key,
     required this.current,
@@ -21,7 +15,6 @@ class FluidWeatherHero extends StatefulWidget {
     this.onLocate,
     this.locating = false,
   });
-
   final CurrentWeather current;
   final DailyWeather? today;
   final String areaName;
@@ -29,331 +22,281 @@ class FluidWeatherHero extends StatefulWidget {
   final VoidCallback onSelect;
   final VoidCallback? onLocate;
   final bool locating;
-
   @override
-  State<FluidWeatherHero> createState() => _FluidWeatherHeroState();
-}
-
-class _FluidWeatherHeroState extends State<FluidWeatherHero> {
-  bool _paused = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final current = widget.current;
-    final period = weatherPeriod(
-      validAt: current.validAt,
-      timeZone: current.timeZone,
-      isDay: current.isDay,
-    );
-    final scene = weatherScene(
-      current.code,
-      current.isDay,
-      validAt: current.validAt,
-      timeZone: current.timeZone,
-    );
-    final hasMotion =
-        !FluidLayout.reducedMotion(context) &&
-        (WeatherMedia.forWebSky(scene, period).video != null ||
-            SkyMotionProfile.forScene(scene).hasMotion);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: WeatherBackground(
-        webHero: true,
-        scene: scene,
-        period: period,
-        animate: hasMotion && !_paused,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 760;
-            final inset = wide ? 36.0 : 20.0;
-            return Padding(
-              padding: EdgeInsets.all(inset),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      OutlinedButton(
-                        key: const ValueKey('fluid-weather-area'),
-                        style: _heroButtonStyle,
-                        onPressed: widget.onSelect,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.location_on_outlined, size: 18),
-                            const SizedBox(width: 7),
-                            Flexible(
-                              child: Text(
-                                widget.areaName,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 7),
-                            const Icon(Icons.expand_more_rounded, size: 18),
-                          ],
-                        ),
-                      ),
-                      if (widget.onLocate != null)
-                        IconButton.outlined(
-                          style: _heroButtonStyle,
-                          tooltip: 'Dùng vị trí hiện tại',
-                          iconSize: 18,
-                          onPressed: widget.locating ? null : widget.onLocate,
-                          icon: const Icon(Icons.my_location_rounded),
-                        ),
-                      if (hasMotion)
-                        IconButton.outlined(
-                          style: _heroButtonStyle,
-                          tooltip: _paused
-                              ? 'Phát chuyển động nền'
-                              : 'Tạm dừng chuyển động nền',
-                          onPressed: () => setState(() => _paused = !_paused),
-                          iconSize: 19,
-                          icon: Icon(
-                            _paused
-                                ? Icons.play_arrow_rounded
-                                : Icons.pause_rounded,
-                          ),
-                        ),
-                    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final large =
+          box.maxWidth >= 780 &&
+          MediaQuery.textScalerOf(context).scale(16) < 22;
+      final time = WeatherFormat.local(current.validAt, current.timeZone);
+      final date = MaterialLocalizations.of(context).formatFullDate(time);
+      final c = context.sky;
+      final rainAt = rain == null
+          ? ''
+          : WeatherFormat.clock(rain!.validAt, current.timeZone);
+      final seconds = current.intervalSeconds;
+      Widget metric(
+        IconData icon,
+        String label,
+        double? value,
+        String unit, {
+        int precision = 0,
+        String? tip,
+      }) {
+        final text = value == null
+            ? '—'
+            : WeatherFormat.number(value, decimals: precision);
+        return Tooltip(
+          message: tip ?? label,
+          child: Container(
+            constraints: BoxConstraints(minHeight: large ? 116 : 92),
+            padding: EdgeInsets.all(large ? 19 : 13),
+            decoration: BoxDecoration(
+              border: Border.all(color: context.line),
+              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    context.mist,
+                    c.surface.withValues(alpha: .32),
                   ),
-                  SizedBox(height: wide ? 38 : 26),
-                  Wrap(
-                    spacing: 20,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        WeatherFormat.temperature(current.temperature),
-                        semanticsLabel: current.temperature == null
-                            ? 'Chưa có nhiệt độ'
-                            : 'Nhiệt độ ${current.temperature!.round()} độ C',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: wide ? 84 : 62,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: wide ? -5 : -3,
-                          height: .98,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            WeatherCondition.label(current.code),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: wide ? 24 : 21,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -.45,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Wrap(
-                            spacing: 9,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                'Cảm giác như ${WeatherFormat.temperature(current.apparentTemperature)}',
-                                style: _observationStyle,
-                              ),
-                              Text(
-                                'Cao ${WeatherFormat.temperature(widget.today?.max)} · Thấp ${WeatherFormat.temperature(widget.today?.min)}',
-                                style: _observationStyle,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Số liệu lúc ${WeatherFormat.timestamp(current.validAt, current.timeZone)}',
-                    style: _observationStyle.copyWith(fontSize: 12),
-                  ),
-                  SizedBox(height: wide ? 36 : 24),
-                  _HeroMetrics(current: current, rain: widget.rain),
+                  c.surface.withValues(alpha: .65),
                 ],
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-const _observationStyle = TextStyle(
-  color: Color(0xFFF0F5F8),
-  fontSize: 13,
-  fontWeight: FontWeight.w500,
-  fontFeatures: [FontFeature.tabularFigures()],
-);
-
-final _heroButtonStyle = ButtonStyle(
-  minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
-  foregroundColor: WidgetStateProperty.resolveWith(
-    (states) => states.contains(WidgetState.disabled)
-        ? const Color(0xFFBACAD5)
-        : Colors.white,
-  ),
-  overlayColor: const WidgetStatePropertyAll(Color(0x22FFFFFF)),
-  backgroundColor: const WidgetStatePropertyAll(Color(0x7006111A)),
-  side: WidgetStateProperty.resolveWith(
-    (states) => BorderSide(
-      color: states.contains(WidgetState.focused)
-          ? const Color(0xFFD6EDFC)
-          : const Color(0x4CFFFFFF),
-    ),
-  ),
-  shape: const WidgetStatePropertyAll(StadiumBorder()),
-);
-
-class _HeroMetrics extends StatelessWidget {
-  const _HeroMetrics({required this.current, required this.rain});
-
-  final CurrentWeather current;
-  final HourlyWeather? rain;
-
-  @override
-  Widget build(BuildContext context) {
-    final seconds = current.intervalSeconds;
-    final rain = this.rain;
-    final values = [
-      (
-        const FluidRainIcon(size: 21, color: _metricIcon),
-        'Khả năng mưa',
-        WeatherFormat.number(rain?.probability, unit: '%'),
-        rain?.probability == null
-            ? null
-            : 'Dự báo ${WeatherFormat.clock(rain!.validAt, current.timeZone)}',
-      ),
-      (
-        const Icon(Icons.water_drop_outlined, size: 20, color: _metricIcon),
-        'Độ ẩm',
-        WeatherFormat.number(current.humidity, unit: '%'),
-        null,
-      ),
-      (
-        const Icon(Icons.air_rounded, size: 21, color: _metricIcon),
-        'Gió',
-        WeatherFormat.number(current.windSpeed, unit: ' km/h', decimals: 1),
-        null,
-      ),
-      (
-        const Icon(Icons.water_drop_outlined, size: 20, color: _metricIcon),
-        seconds == null || seconds <= 0
-            ? 'Lượng mưa'
-            : 'Mưa trong ${WeatherFormat.number(seconds / 60, decimals: seconds % 60 == 0 ? 0 : 1)} phút',
-        WeatherFormat.number(current.precipitation, unit: ' mm', decimals: 1),
-        null,
-      ),
-    ];
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-        final width = constraints.maxWidth;
-        final columns = width >= 640 * textScale
-            ? 4
-            : width >= 235 * textScale
-            ? 2
-            : 1;
-        final rows = values.length ~/ columns;
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xA30A1721),
-            border: Border.all(color: const Color(0x38FFFFFF)),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(
-            children: [
-              for (var row = 0; row < rows; row++)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var item = 0; item < columns; item++)
-                      Expanded(
-                        child: _HeroMetric(
-                          metric: values[row * columns + item],
-                          showDivider: item > 0,
-                          showTop: row > 0,
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-const _metricIcon = Color(0xFF98D2F4);
-
-class _HeroMetric extends StatelessWidget {
-  const _HeroMetric({
-    required this.metric,
-    required this.showDivider,
-    required this.showTop,
-  });
-
-  final (Widget, String, String, String?) metric;
-  final bool showDivider;
-  final bool showTop;
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, label, value, hint) = metric;
-    const seam = BorderSide(color: Color(0x26FFFFFF));
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-      decoration: BoxDecoration(
-        border: Border(
-          left: showDivider ? seam : BorderSide.none,
-          top: showTop ? seam : BorderSide.none,
-        ),
-      ),
-      child: Row(
-        children: [
-          ExcludeSemantics(child: icon),
-          const SizedBox(width: 8),
-          Expanded(
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(label, style: _observationStyle.copyWith(fontSize: 11)),
-                const SizedBox(height: 2),
-                Wrap(
-                  spacing: 7,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
                   children: [
-                    Text(
-                      value,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: value.startsWith('Chưa') ? 13 : 18,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    Icon(icon, color: c.primary, size: 18),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: TextStyle(fontSize: 13, color: c.onSurface),
                       ),
                     ),
-                    if (hint != null)
-                      Text(
-                        hint,
-                        style: _observationStyle.copyWith(fontSize: 10),
-                      ),
                   ],
+                ),
+                const SizedBox(height: 12),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text.rich(
+                    TextSpan(
+                      text: text,
+                      children: [
+                        if (value != null)
+                          TextSpan(
+                            text: '  $unit',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w400,
+                      fontSize: large ? 31 : 25,
+                      letterSpacing: -.8,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
+        );
+      }
+
+      final metrics = LayoutBuilder(
+        builder: (_, b) {
+          final items = [
+            metric(Icons.water_drop_outlined, 'Độ ẩm', current.humidity, '%'),
+            metric(
+              Icons.beach_access_outlined,
+              'Khả năng mưa',
+              rain?.probability,
+              '%',
+              tip: rainAt.isEmpty ? 'Chưa có dự báo' : 'Dự báo lúc $rainAt',
+            ),
+            metric(
+              Icons.air_rounded,
+              'Tốc độ gió',
+              current.windSpeed,
+              'km/h',
+              precision: 1,
+            ),
+            metric(
+              Icons.grain_rounded,
+              'Giáng thủy',
+              current.precipitation,
+              'mm',
+              precision: 1,
+              tip: seconds == null
+                  ? 'Giáng thủy'
+                  : 'Trong ${seconds ~/ 60} phút',
+            ),
+          ];
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final item in items)
+                SizedBox(
+                  width: b.maxWidth < 264 ? b.maxWidth : (b.maxWidth - 12) / 2,
+                  child: item,
+                ),
+            ],
+          );
+        },
+      );
+      final data = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  areaName,
+                  style: TextStyle(
+                    fontSize: large ? 46 : 34,
+                    letterSpacing: -1.1,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (box.maxWidth < 375)
+                IconButton.outlined(
+                  key: const ValueKey('fluid-weather-area'),
+                  onPressed: onSelect,
+                  tooltip: 'Đổi khu vực',
+                  icon: const Icon(Icons.location_on_outlined, size: 18),
+                )
+              else
+                OutlinedButton.icon(
+                  key: const ValueKey('fluid-weather-area'),
+                  onPressed: onSelect,
+                  icon: const Icon(Icons.location_on_outlined, size: 17),
+                  label: const Text('Đổi khu vực'),
+                ),
+              if (onLocate != null)
+                IconButton.outlined(
+                  onPressed: locating ? null : onLocate,
+                  tooltip: 'Dùng vị trí hiện tại',
+                  icon: const Icon(Icons.my_location_rounded, size: 18),
+                ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text(
+            '$date · ${WeatherFormat.clock(current.validAt, current.timeZone)}',
+            style: const TextStyle(fontSize: 14),
+          ),
+          SizedBox(height: large ? 34 : 18),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  current.temperature == null
+                      ? '—'
+                      : WeatherFormat.number(current.temperature),
+                  style: TextStyle(
+                    fontSize: large ? 146 : 104,
+                    height: 1,
+                    letterSpacing: -4,
+                    fontVariations: const [FontVariation.weight(200)],
+                    fontWeight: FontWeight.w200,
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(top: large ? 18 : 10, left: 6),
+                  child: Text(
+                    '°C',
+                    style: TextStyle(
+                      fontSize: large ? 49 : 35,
+                      fontVariations: const [FontVariation.weight(260)],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            WeatherCondition.label(current.code),
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 25,
+              letterSpacing: -.6,
+            ),
+          ),
+          const SizedBox(height: 11),
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            children: [
+              if (current.apparentTemperature != null)
+                Text(
+                  'Cảm giác ${WeatherFormat.temperature(current.apparentTemperature)}',
+                ),
+              if (today?.max != null)
+                Text('Cao ${WeatherFormat.temperature(today?.max)}'),
+              if (today?.min != null)
+                Text('Thấp ${WeatherFormat.temperature(today?.min)}'),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              Text(
+                'Cập nhật ${WeatherFormat.timestamp(current.fetchedAt, current.timeZone)}',
+                style: const TextStyle(fontSize: 13),
+              ),
+              ValueListenableBuilder(
+                valueListenable: webMotion,
+                builder: (context, enabled, _) => IconButton(
+                  tooltip: enabled ? 'Tạm dừng chuyển động' : 'Bật chuyển động',
+                  onPressed: () => webMotion.value = !enabled,
+                  icon: Icon(
+                    enabled
+                        ? Icons.pause_circle_outline
+                        : Icons.play_circle_outline,
+                    size: 19,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
-      ),
-    );
-  }
+      );
+      return Padding(
+        padding: EdgeInsets.only(top: large ? 26 : 0, bottom: large ? 22 : 2),
+        child: large
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(flex: 57, child: data),
+                  const SizedBox(width: 28),
+                  Expanded(flex: 43, child: metrics),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [data, const SizedBox(height: 18), metrics],
+              ),
+      );
+    },
+  );
 }

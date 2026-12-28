@@ -30,6 +30,7 @@ class FluidHourlyForecast extends StatefulWidget {
 
 class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
   final _scroll = ScrollController(keepScrollOffset: false);
+  bool _rainMode = false;
   DateTime? _selected;
   DateTime? _hovered;
 
@@ -93,7 +94,7 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
         );
         final itemWidth = nativeWeather
             ? math.max(minimumWidth, viewport / visibleHours)
-            : math.max(minimumWidth, viewport / math.max(1, hours.length));
+            : math.max(minimumWidth, viewport / math.min(8, visibleHours));
         final total = hours.length * itemWidth;
         final scrollable = total > viewport + 1;
         int at(double x) => (x / itemWidth).floor().clamp(0, hours.length - 1);
@@ -120,9 +121,14 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
 
         final behavior = ScrollConfiguration.of(context);
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: onPhoto
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.stretch,
           children: [
             Wrap(
+              alignment: onPhoto
+                  ? WrapAlignment.start
+                  : WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 12,
               runSpacing: 8,
@@ -137,13 +143,26 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
                     ),
                   )
                 else
-                  const FluidSectionTitle('Dự báo 24 giờ tới'),
+                  const FluidSectionTitle('Dự báo theo giờ'),
+                if (!onPhoto && hour != null)
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      for (final rain in [false, true])
+                        ChoiceChip(
+                          selected: _rainMode == rain,
+                          showCheckmark: false,
+                          label: Text(rain ? 'Xác suất mưa' : 'Nhiệt độ'),
+                          onSelected: (_) => setState(() => _rainMode = rain),
+                        ),
+                    ],
+                  ),
                 if (hour != null)
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: onPhoto
                           ? const Color(0x223D8FB7)
-                          : FluidColors.soft,
+                          : context.sky.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Padding(
@@ -157,7 +176,7 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
                         style: TextStyle(
                           color: onPhoto
                               ? const Color(0xFFD2E8F4)
-                              : FluidColors.primary,
+                              : context.sky.primary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           fontFeatures: [FontFeature.tabularFigures()],
@@ -217,7 +236,10 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
                                 onTapUp: (event) =>
                                     selectHour(at(event.localPosition.dx)),
                                 child: TweenAnimationBuilder<double>(
-                                  key: ValueKey(hours.first.validAt),
+                                  key: ValueKey((
+                                    hours.first.validAt,
+                                    _rainMode,
+                                  )),
                                   tween: Tween(begin: 0, end: 1),
                                   duration: FluidLayout.reducedMotion(context)
                                       ? Duration.zero
@@ -226,12 +248,14 @@ class _FluidHourlyForecastState extends State<FluidHourlyForecast> {
                                   builder: (context, progress, child) =>
                                       RepaintBoundary(
                                         child: CustomPaint(
-                                          size: Size(total, 64),
+                                          size: Size(total, onPhoto ? 64 : 128),
                                           painter: _TemperatureChart(
                                             hours,
                                             itemWidth,
                                             active,
                                             progress,
+                                            rainMode: _rainMode,
+                                            strokeColor: context.sky.primary,
                                             onPhoto: onPhoto,
                                           ),
                                         ),
@@ -325,7 +349,7 @@ class _HourTile extends StatelessWidget {
     final radius = BorderRadius.circular(11);
     final numbers = onPhoto
         ? _numberStyle.copyWith(color: const Color(0xFFE3EDF4))
-        : _numberStyle;
+        : _numberStyle.copyWith(color: context.sky.onSurfaceVariant);
     return Semantics(
       selected: active,
       label: '$time, $description, $temperature, $rain',
@@ -334,7 +358,7 @@ class _HourTile extends StatelessWidget {
         color: active
             ? onPhoto
                   ? const Color(0x43BBD4E3)
-                  : FluidColors.soft
+                  : context.sky.primaryContainer
             : Colors.transparent,
         child: InkWell(
           borderRadius: radius,
@@ -364,14 +388,14 @@ class _HourTile extends StatelessWidget {
                     isDay: isDay,
                     color: onPhoto
                         ? const Color(0xFFC1E5F9)
-                        : FluidColors.primary,
+                        : context.sky.primary,
                     size: 22,
                   ),
                   const SizedBox(height: 5),
                   Text(
                     temperature,
                     style: numbers.copyWith(
-                      color: onPhoto ? Colors.white : FluidColors.text,
+                      color: onPhoto ? Colors.white : context.sky.onSurface,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                     ),
@@ -400,6 +424,8 @@ class _TemperatureChart extends CustomPainter {
     this.columnWidth,
     this.active,
     this.progress, {
+    required this.rainMode,
+    required this.strokeColor,
     required this.onPhoto,
   });
 
@@ -407,20 +433,22 @@ class _TemperatureChart extends CustomPainter {
   final double columnWidth;
   final int active;
   final double progress;
+  final bool rainMode;
+  final Color strokeColor;
   final bool onPhoto;
 
   @override
   void paint(Canvas canvas, Size size) {
     final values = hours
-        .map((hour) => hour.temperature)
+        .map((hour) => rainMode ? hour.probability : hour.temperature)
         .whereType<double>()
         .where((value) => value.isFinite);
     if (values.isEmpty) return;
-    final low = values.reduce(math.min);
-    final high = values.reduce(math.max);
+    final low = rainMode ? 0.0 : values.reduce(math.min);
+    final high = rainMode ? 100.0 : values.reduce(math.max);
     final span = math.max(1.0, high - low);
     final middle = (low + high) / 2;
-    final stroke = onPhoto ? const Color(0xFFACDDF7) : FluidColors.primary;
+    final stroke = onPhoto ? const Color(0xFFACDDF7) : strokeColor;
     final line = Paint()
       ..color = stroke
       ..strokeWidth = 2
@@ -432,7 +460,7 @@ class _TemperatureChart extends CustomPainter {
     Offset? previous;
     Offset? selected;
     for (var i = 0; i < hours.length; i++) {
-      final value = hours[i].temperature;
+      final value = rainMode ? hours[i].probability : hours[i].temperature;
       if (value == null || !value.isFinite) {
         previous = null;
         continue;
@@ -449,6 +477,27 @@ class _TemperatureChart extends CustomPainter {
         isolated.add(point);
       } else {
         area.lineTo(point.dx, point.dy);
+        if (!onPhoto) {
+          isolated.add(point);
+          final fill = Path()
+            ..moveTo(previous.dx, previous.dy)
+            ..lineTo(point.dx, point.dy)
+            ..lineTo(point.dx, size.height)
+            ..lineTo(previous.dx, size.height)
+            ..close();
+          canvas.drawPath(
+            fill,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  stroke.withValues(alpha: .26 * progress),
+                  stroke.withValues(alpha: 0),
+                ],
+              ).createShader(Offset.zero & size),
+          );
+        }
       }
       if (i == active) selected = point;
       previous = point;
@@ -473,6 +522,8 @@ class _TemperatureChart extends CustomPainter {
 
   @override
   bool shouldRepaint(_TemperatureChart oldDelegate) =>
+      oldDelegate.rainMode != rainMode ||
+      oldDelegate.strokeColor != strokeColor ||
       oldDelegate.onPhoto != onPhoto ||
       oldDelegate.hours != hours ||
       oldDelegate.columnWidth != columnWidth ||
