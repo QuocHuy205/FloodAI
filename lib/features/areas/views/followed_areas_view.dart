@@ -22,7 +22,6 @@ class FollowedAreasView extends StatelessWidget {
     required this.model,
     required this.repository,
     this.weatherRepository,
-    this.buildPreview,
     this.initialArea,
     this.onLocate,
     required this.onSignIn,
@@ -32,7 +31,6 @@ class FollowedAreasView extends StatelessWidget {
   final FollowedAreasViewModel model;
   final AreasRepository repository;
   final WeatherRepository? weatherRepository;
-  final Widget Function(Area)? buildPreview;
   final Area? Function()? initialArea;
   final Future<Area?> Function()? onLocate;
   final VoidCallback onSignIn;
@@ -148,6 +146,7 @@ class FollowedAreasView extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([model, model.session]),
     builder: (context, _) => Scaffold(
+      backgroundColor: kIsWeb ? Colors.transparent : null,
       body: kIsWeb && weatherRepository != null
           ? FluidAreaDiscovery(
               areas: repository,
@@ -157,7 +156,7 @@ class FollowedAreasView extends StatelessWidget {
               onOpenArea: onOpenArea,
               onAdd: () => _add(context),
               onRemove: (area) => _remove(context, area.id, area.name),
-              buildPreview: buildPreview,
+              onOpenWeather: onOpenWeather ?? onOpenArea,
               initialArea: initialArea,
               onLocate: onLocate,
             )

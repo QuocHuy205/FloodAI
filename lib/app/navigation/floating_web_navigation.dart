@@ -1,97 +1,186 @@
-import 'dart:ui' show SemanticsRole;
-
+import 'dart:ui' show ImageFilter, SemanticsRole;
 import 'package:flutter/material.dart';
-
 import '../../core/theme/fluid_web_theme.dart';
 import '../../shared/widgets/app_bottom_navigation.dart';
-import '../../shared/widgets/flood_brand_art.dart';
 
-class FloatingWebNavigation extends StatelessWidget {
+class FloodWebMark extends StatelessWidget {
+  const FloodWebMark({super.key, this.compact = false});
+  final bool compact;
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          border: Border.all(color: context.line),
+          borderRadius: BorderRadius.circular(12),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [context.sky.primary.withValues(alpha: .26), context.mist],
+          ),
+        ),
+        child: Icon(Icons.waves_rounded, color: context.sky.primary, size: 22),
+      ),
+      if (!compact) ...[
+        const SizedBox(width: 10),
+        Text.rich(
+          TextSpan(
+            text: 'Flood',
+            children: [
+              TextSpan(
+                text: 'AI',
+                style: TextStyle(color: context.sky.primary),
+              ),
+            ],
+          ),
+          style: const TextStyle(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -.75,
+            fontSize: 21,
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+class FloatingWebNavigation extends StatefulWidget {
   const FloatingWebNavigation({
     super.key,
     required this.selectedIndex,
     required this.onSelected,
     this.raised = false,
-    this.locationName,
+    this.onLogin,
     this.accountName,
   });
-
   final int selectedIndex;
   final ValueChanged<int> onSelected;
   final bool raised;
-  final String? locationName, accountName;
+  final VoidCallback? onLogin;
+  final String? accountName;
+  @override
+  State<FloatingWebNavigation> createState() => _NavState();
+}
+
+class _NavState extends State<FloatingWebNavigation> {
+  final hover = ValueNotifier<Offset?>(null);
+  @override
+  void dispose() {
+    hover.dispose();
+    super.dispose();
+  }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final compact =
-          constraints.maxWidth < 1010 ||
-          MediaQuery.textScalerOf(context).scale(14) > 16;
-      final reduced = FluidLayout.reducedMotion(context);
-      return SizedBox(
-        height: 88,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: AnimatedContainer(
-            key: const ValueKey('fluid-web-navigation'),
-            duration: reduced
-                ? Duration.zero
-                : const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            width: (constraints.maxWidth * .934).clamp(0, FluidLayout.maxWidth),
-            height: raised ? 62 : 70,
-            margin: const EdgeInsets.only(top: 16),
-            padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16),
-            decoration: BoxDecoration(
-              color: FluidColors.surface.withValues(alpha: raised ? .985 : .94),
-              borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: FluidColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: FluidColors.text.withValues(
-                    alpha: raised ? .095 : .055,
-                  ),
-                  blurRadius: raised ? 26 : 18,
-                  offset: const Offset(0, 8),
-                ),
-                const BoxShadow(
-                  color: Color(0x07142B3A),
-                  blurRadius: 5,
-                  offset: Offset(0, 2),
-                ),
-              ],
+  Widget build(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    final small = w < 720 || MediaQuery.textScalerOf(context).scale(14) > 18;
+    final compact = w < 940 || MediaQuery.textScalerOf(context).scale(14) > 15;
+    final reduced = FluidLayout.reducedMotion(context);
+    final raised = widget.raised;
+    final scheme = context.sky;
+    final mark = InkWell(
+      onTap: () => widget.onSelected(0),
+      borderRadius: BorderRadius.circular(18),
+      child: Semantics(
+        label: 'FloodAI',
+        button: true,
+        excludeSemantics: true,
+        child: FloodWebMark(compact: compact && !small),
+      ),
+    );
+    final account = widget.accountName;
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton.outlined(
+          tooltip: context.night ? 'Chế độ sáng' : 'Chế độ tối',
+          onPressed: () =>
+              webTheme.value = context.night ? ThemeMode.light : ThemeMode.dark,
+          style: IconButton.styleFrom(
+            side: BorderSide(color: context.line),
+            foregroundColor: scheme.onSurface,
+          ),
+          icon: Icon(
+            context.night
+                ? Icons.light_mode_outlined
+                : Icons.dark_mode_outlined,
+            size: 20,
+          ),
+        ),
+        const SizedBox(width: 6),
+        if (account == null && !compact && widget.onLogin != null)
+          OutlinedButton(
+            onPressed: widget.onLogin,
+            child: const Text('Đăng nhập'),
+          )
+        else
+          IconButton.outlined(
+            tooltip:
+                account ?? (widget.onLogin == null ? 'Cá nhân' : 'Đăng nhập'),
+            onPressed: account == null && widget.onLogin != null
+                ? widget.onLogin
+                : () => widget.onSelected(4),
+            style: IconButton.styleFrom(
+              side: BorderSide(color: context.line),
+              foregroundColor: scheme.onSurface,
             ),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: compact ? 42 : 182,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: InkWell(
-                        onTap: () => onSelected(0),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Tooltip(
-                          message: 'FloodAI · Thời tiết',
-                          child: Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const FloodBrandMark(size: 34),
-                                if (!compact) ...[
-                                  const SizedBox(width: 10),
-                                  const Text(
-                                    'FloodAI',
-                                    style: TextStyle(
-                                      color: FluidColors.text,
-                                      fontSize: 19,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -.65,
-                                    ),
+            icon: account != null && account.isNotEmpty
+                ? Text(account.characters.first.toUpperCase())
+                : const Icon(Icons.person_outline_rounded, size: 20),
+          ),
+      ],
+    );
+    final row = Semantics(
+      role: SemanticsRole.navigation,
+      child: LayoutBuilder(
+        builder: (context, b) {
+          final item = b.maxWidth / 5;
+          return SizedBox(
+            height: 44,
+            child: Stack(
+              children: [
+                if (widget.selectedIndex >= 0)
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: item,
+                    child: AnimatedSlide(
+                      duration: reduced
+                          ? Duration.zero
+                          : const Duration(milliseconds: 230),
+                      curve: Curves.easeOutCubic,
+                      offset: Offset(widget.selectedIndex.toDouble(), 0),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 1),
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(32),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: .46),
+                              ),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Colors.white.withValues(
+                                    alpha: context.night ? .31 : .82,
+                                  ),
+                                  Colors.white.withValues(
+                                    alpha: context.night ? .1 : .38,
                                   ),
                                 ],
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x1803192e),
+                                  offset: Offset(0, 3),
+                                  blurRadius: 8,
+                                ),
                               ],
                             ),
                           ),
@@ -99,244 +188,201 @@ class FloatingWebNavigation extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Center(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        primary: false,
-                        child: _Destinations(
-                          index: selectedIndex,
-                          onSelected: onSelected,
-                          compact: compact,
+                Row(
+                  children: [
+                    for (var i = 0; i < 5; i++)
+                      Expanded(
+                        child: _LiquidTab(
+                          index: i,
+                          selected: widget.selectedIndex == i,
+                          icons: item < 88,
+                          onTap: () => widget.onSelected(i),
                         ),
                       ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    return Center(
+      child: Container(
+        key: const ValueKey('fluid-web-navigation'),
+        width: (w * (small ? .95 : .92)).clamp(0, 1390),
+        margin: EdgeInsets.only(top: small ? 8 : 16, bottom: 4),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(small ? 27 : 40),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+            child: MouseRegion(
+              onHover: reduced ? null : (e) => hover.value = e.localPosition,
+              onExit: (_) => hover.value = null,
+              child: AnimatedContainer(
+                duration: reduced ? Duration.zero : FluidLayout.controlMotion,
+                decoration: BoxDecoration(
+                  color: raised
+                      ? scheme.surface.withValues(alpha: .94)
+                      : Colors.white.withValues(alpha: .09),
+                  borderRadius: BorderRadius.circular(small ? 27 : 40),
+                  border: Border.all(
+                    color: Colors.white.withValues(
+                      alpha: context.night ? .36 : .68,
                     ),
                   ),
-                  SizedBox(
-                    width: compact ? 44 : 182,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        if (locationName case final location?
-                            when !compact) ...[
-                          Flexible(
-                            child: Container(
-                              decoration: const ShapeDecoration(
-                                color: FluidColors.hover,
-                                shape: StadiumBorder(),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              child: Row(
+                ),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ValueListenableBuilder<Offset?>(
+                            valueListenable: hover,
+                            builder: (_, p, _) => p == null
+                                ? const SizedBox()
+                                : CustomPaint(
+                                    painter: _Reflection(p, scheme.primary),
+                                  ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: small ? 8 : 16,
+                          vertical: small ? 6 : 10,
+                        ),
+                        child: small
+                            ? Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
-                                    Icons.location_on_outlined,
-                                    color: FluidColors.primary,
-                                    size: 16,
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [mark, actions],
                                   ),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      location,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                                  row,
+                                ],
+                              )
+                            : Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [mark, actions],
+                                  ),
+                                  SizedBox(
+                                    width: compact
+                                        ? (w * .92 - 250).clamp(200, 500)
+                                        : 520,
+                                    child: row,
                                   ),
                                 ],
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                        Semantics(
-                          selected: selectedIndex == 4,
-                          child: IconButton(
-                            key: const ValueKey('fluid-tab-4'),
-                            tooltip: 'Cá nhân',
-                            onPressed: () => onSelected(4),
-                            style: IconButton.styleFrom(
-                              backgroundColor: selectedIndex == 4
-                                  ? FluidColors.primary
-                                  : FluidColors.hover,
-                              foregroundColor: selectedIndex == 4
-                                  ? Colors.white
-                                  : FluidColors.active,
-                            ),
-                            icon: switch (accountName?.trim()) {
-                              final String name when name.isNotEmpty => Text(
-                                name.characters.first.toUpperCase(),
-                                style: TextStyle(
-                                  color: selectedIndex == 4
-                                      ? Colors.white
-                                      : FluidColors.primary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              _ => const Icon(
-                                Icons.person_outline_rounded,
-                                size: 20,
-                              ),
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
-
-class _Destinations extends StatelessWidget {
-  const _Destinations({
-    required this.index,
-    required this.onSelected,
-    required this.compact,
-  });
-
-  final int index;
-  final ValueChanged<int> onSelected;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final items = AppBottomNavigation.destinations.take(4);
-    final style = TextStyle(
-      fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-    );
-    final scaler = MediaQuery.textScalerOf(context);
-    final duration = FluidLayout.reducedMotion(context)
-        ? Duration.zero
-        : FluidLayout.motion;
-    final widths = items
-        .map((item) {
-          final text = TextPainter(
-            text: TextSpan(text: item.$2, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-          )..layout();
-          final width = text.width.ceilToDouble() + 27 + (compact ? 18 : 30);
-          text.dispose();
-          return width;
-        })
-        .toList(growable: false);
-    final height = (scaler.scale(14) + 28).clamp(52.0, 60.0);
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      role: SemanticsRole.tabBar,
-      label: 'Điều hướng chính',
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.all(4),
-        decoration: const ShapeDecoration(
-          color: FluidColors.hover,
-          shape: StadiumBorder(),
-        ),
-        child: Stack(
-          children: [
-            AnimatedPositionedDirectional(
-              key: const ValueKey('fluid-sliding-indicator'),
-              duration: duration,
-              curve: Curves.easeOutCubic,
-              start: widths
-                  .take(index < widths.length ? index : widths.length - 1)
-                  .fold<double>(0, (value, width) => value + width),
-              width: widths[index < 4 ? index : 3],
-              top: 0,
-              bottom: 0,
-              child: AnimatedOpacity(
-                duration: duration,
-                opacity: index < 4 ? 1 : 0,
-                child: const DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: FluidColors.surface,
-                    shape: StadiumBorder(
-                      side: BorderSide(color: FluidColors.border),
-                    ),
-                    shadows: [
-                      BoxShadow(
-                        color: Color(0x11142B3A),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (i, item) in items.indexed)
-                  SizedBox(
-                    width: widths[i],
-                    height: height - 8,
-                    child: Semantics(
-                      container: true,
-                      label: item.$2,
-                      role: SemanticsRole.tab,
-                      selected: i == index,
-                      child: InkWell(
-                        key: ValueKey('fluid-tab-$i'),
-                        onTap: () => onSelected(i),
-                        borderRadius: BorderRadius.circular(24),
-                        hoverColor: FluidColors.primary.withValues(alpha: .055),
-                        focusColor: FluidColors.primary.withValues(alpha: .16),
-                        child: TweenAnimationBuilder<Color?>(
-                          duration: duration == Duration.zero
-                              ? duration
-                              : const Duration(milliseconds: 170),
-                          tween: ColorTween(
-                            end: i == index
-                                ? FluidColors.active
-                                : FluidColors.secondary,
-                          ),
-                          builder: (context, color, _) => Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                i == 0
-                                    ? Icons.wb_cloudy_outlined
-                                    : AppBottomNavigation.destinationIcon(i),
-                                size: 19,
-                                color: color,
-                              ),
-                              const SizedBox(width: 8),
-                              ExcludeSemantics(
-                                child: Text(
-                                  item.$2,
-                                  style: style.copyWith(
-                                    color: color,
-                                    fontWeight: i == index
-                                        ? FontWeight.w600
-                                        : FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Reflection extends CustomPainter {
+  const _Reflection(this.point, this.color);
+  final Offset point;
+  final Color color;
+  @override
+  void paint(Canvas c, Size size) {
+    final box = Rect.fromCircle(center: point, radius: 100);
+    c.drawRect(
+      box,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color.withValues(alpha: .17), color.withValues(alpha: 0)],
+        ).createShader(box),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Reflection old) =>
+      old.point != point || old.color != color;
+}
+
+class _LiquidTab extends StatefulWidget {
+  const _LiquidTab({
+    required this.index,
+    required this.selected,
+    required this.icons,
+    required this.onTap,
+  });
+  final int index;
+  final bool selected, icons;
+  final VoidCallback onTap;
+  @override
+  State<_LiquidTab> createState() => _LiquidTabState();
+}
+
+class _LiquidTabState extends State<_LiquidTab> {
+  bool hover = false, pressed = false;
+  @override
+  Widget build(BuildContext context) {
+    final name = AppBottomNavigation.destinations[widget.index].$2;
+    final d = FluidLayout.reducedMotion(context)
+        ? Duration.zero
+        : FluidLayout.controlMotion;
+    return Semantics(
+      selected: widget.selected,
+      button: true,
+      label: name,
+      child: Tooltip(
+        message: widget.icons ? name : '',
+        child: InkWell(
+          borderRadius: BorderRadius.circular(30),
+          onTap: widget.onTap,
+          onHover: (v) => setState(() => hover = v),
+          onHighlightChanged: (v) => setState(() => pressed = v),
+          child: ExcludeSemantics(
+            child: AnimatedSlide(
+              duration: d,
+              offset: hover ? const Offset(0, -.035) : Offset.zero,
+              child: AnimatedScale(
+                duration: d,
+                scale: pressed ? .955 : 1,
+                child: Center(
+                  child: widget.icons
+                      ? Icon(
+                          const [
+                            Icons.wb_cloudy_outlined,
+                            Icons.bookmark_border,
+                            Icons.forum_outlined,
+                            Icons.waves_rounded,
+                            Icons.person_outline,
+                          ][widget.index],
+                          size: 21,
+                        )
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            name,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: widget.selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
-              ],
+                ),
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -127,7 +127,7 @@ class _AreasViewState extends State<AreasView> {
       );
     }
     return Material(
-      color: AppColors.surface,
+      color: kIsWeb ? context.mist : AppColors.surface,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -143,15 +143,17 @@ class _AreasViewState extends State<AreasView> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: current
+                  color: kIsWeb
+                      ? context.sky.primaryContainer
+                      : current
                       ? AppColors.primaryContainer
                       : AppColors.surfaceSecondary,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   AppIcons.locationOnOutlined,
                   size: 22,
-                  color: AppColors.primary,
+                  color: kIsWeb ? context.sky.primary : AppColors.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -171,7 +173,9 @@ class _AreasViewState extends State<AreasView> {
                             ? 'Khu vực hiện tại trên Thời tiết'
                             : area.code,
                         style: AppTypography.secondary.copyWith(
-                          color: AppColors.secondaryText,
+                          color: kIsWeb
+                              ? context.sky.onSurfaceVariant
+                              : AppColors.secondaryText,
                         ),
                       ),
                     ],
@@ -180,15 +184,17 @@ class _AreasViewState extends State<AreasView> {
               ),
               const SizedBox(width: 8),
               if (current || widget.followedAreaIds.contains(area.id))
-                const Icon(
+                Icon(
                   AppIcons.check,
-                  color: AppColors.primary,
+                  color: kIsWeb ? context.sky.primary : AppColors.primary,
                   semanticLabel: 'Đang chọn',
                 )
               else
-                const Icon(
+                Icon(
                   AppIcons.chevronRight,
-                  color: AppColors.secondaryText,
+                  color: kIsWeb
+                      ? context.sky.onSurfaceVariant
+                      : AppColors.secondaryText,
                 ),
             ],
           ),
@@ -221,7 +227,7 @@ class _AreasViewState extends State<AreasView> {
               SliverToBoxAdapter(
                 child: Container(
                   color: kIsWeb
-                      ? FluidColors.background
+                      ? context.sky.surface
                       : isFloodMobile
                       ? Colors.white
                       : AppColors.surface,

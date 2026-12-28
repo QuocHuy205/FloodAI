@@ -10,6 +10,7 @@ import '../app_dependencies.dart';
 import '../../features/areas/models/area.dart';
 import '../../features/areas/views/area_overview_view.dart';
 import '../../shared/widgets/app_bottom_navigation.dart';
+import '../../shared/widgets/web_page_scroll.dart';
 import '../../shared/widgets/mobile_sheet.dart';
 import '../../features/areas/views/followed_areas_view.dart';
 import '../../features/areas/view_models/followed_areas_view_model.dart';
@@ -31,10 +32,11 @@ import '../../features/profile/views/profile_view.dart';
 import '../../features/weather/view_models/weather_view_model.dart';
 import '../../features/weather/models/weather.dart';
 import '../../features/weather/views/weather_view.dart';
-import '../../core/theme/fluid_web_theme.dart';
+
 import '../../core/theme/mobile_theme.dart';
 import 'app_web_router.dart';
 import 'floating_web_navigation.dart';
+import '../../features/weather/views/widgets/atmospheric_scene.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.dependencies, this.webRouter});
@@ -62,22 +64,46 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       .reduceMotion;
   final navigators = List.generate(5, (_) => GlobalKey<NavigatorState>());
   late final _tabNavigators = [
-    for (var i = 0; i < navigators.length; i++)
-      Navigator(
-        key: navigators[i],
-        observers: isFloodMobile
-            ? [
-                _TabTopObserver((first) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) _topIsRoot[i].value = first;
-                  });
-                }),
-              ]
-            : const [],
-        onGenerateRoute: (_) =>
-            MaterialPageRoute<void>(builder: (_) => root(i)),
-      ),
+    for (var i = 0; i < navigators.length; i++) _buildTabNavigator(i),
   ];
+
+  Widget _buildTabNavigator(int i) {
+    final web = widget.webRouter != null;
+    final navigator = Navigator(
+      key: navigators[i],
+      observers: isFloodMobile
+          ? [
+              _TabTopObserver((first) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) _topIsRoot[i].value = first;
+                });
+              }),
+            ]
+          : const [],
+      onGenerateRoute: (_) => MaterialPageRoute<void>(
+        builder: (_) => web ? WebPageScroll(child: root(i)) : root(i),
+      ),
+    );
+    // IndexedStack keeps every route mounted. A shell-wide AnimatedTheme
+    // would rebuild even the hidden routes on every frame of a tab switch.
+    if (!web) return navigator;
+    if (i == 0) {
+      return ListenableBuilder(
+        listenable: weather,
+        child: navigator,
+        builder: (context, child) =>
+            Theme(data: sceneTheme(context, weather.current, i), child: child!),
+      );
+    }
+    if (i == 3) {
+      return Builder(
+        builder: (context) =>
+            Theme(data: sceneTheme(context, null, i), child: navigator),
+      );
+    }
+    return navigator;
+  }
+
   late final weather = WeatherViewModel(widget.dependencies.weather);
   final _weatherWidget = WeatherWidgetBridge();
   CurrentWeather? _lastWidgetWeather;
@@ -463,11 +489,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       onSignIn: openAuthentication,
       onOpenArea: openArea,
       onOpenWeather: openAreaWeather,
-      buildPreview: (area) => _areaOverview(area, embedded: true),
       initialArea: () => weather.area,
       onLocate: _locateArea,
     ),
     2 => CommunityView(
+      weatherRepository: widget.dependencies.weather,
+      weather: weather,
       model: community,
       areas: widget.dependencies.areas,
       repository: widget.dependencies.community,
@@ -529,9 +556,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final web = widget.webRouter != null;
-    final showTop = web && FluidLayout.wide(context);
+    final showTop = web;
     final shellVisible =
-        !isFloodMobile || (ModalRoute.isCurrentOf(context) ?? true);
+        (!isFloodMobile && !web) || (ModalRoute.isCurrentOf(context) ?? true);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppSystemUi.light,
       child: Scaffold(
@@ -572,45 +599,64 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                 children: [Expanded(child: pages)],
               );
             }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            return Stack(
+              fit: StackFit.expand,
               children: [
-                if (showTop)
-                  ListenableBuilder(
-                    listenable: Listenable.merge([
-                      _navigationRaised,
-                      weather,
-                      widget.dependencies.session,
-                    ]),
-                    builder: (context, _) => FloatingWebNavigation(
-                      selectedIndex: selected,
-                      onSelected: selectTab,
-                      raised: _navigationRaised.value,
-                      locationName: weather.area?.name,
-                      accountName:
-                          widget.dependencies.session.user?.displayName,
-                    ),
+                ListenableBuilder(
+                  listenable: weather,
+                  builder: (_, _) => AtmosphericScene(
+                    current: weather.current,
+                    tab: selected,
+                    visible: shellVisible,
                   ),
-                Expanded(
-                  key: const ValueKey('section-navigators'),
-                  child: FluidPageTransition(
-                    index: selected,
-                    reducedMotion:
-                        _platformReduceMotion ||
-                        MediaQuery.disableAnimationsOf(context),
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (notification) {
-                        if (notification.depth == 0 &&
-                            notification.metrics.axis == Axis.vertical &&
-                            selected == tab) {
-                          final raised = notification.metrics.extentBefore > 14;
-                          _webTabRaised[selected] = raised;
-                          _navigationRaised.value = raised;
-                        }
-                        return false;
-                      },
-                      child: pages,
-                    ),
+                ),
+                SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListenableBuilder(
+                        listenable: Listenable.merge([
+                          _navigationRaised,
+                          widget.dependencies.session,
+                          if (selected == 0) weather,
+                        ]),
+                        builder: (context, _) => Theme(
+                          data: sceneTheme(context, weather.current, selected),
+                          child: FloatingWebNavigation(
+                            selectedIndex: selected,
+                            onSelected: selectTab,
+                            raised: _navigationRaised.value,
+                            onLogin: openAuthentication,
+                            accountName:
+                                widget.dependencies.session.user?.displayName,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        key: const ValueKey('section-navigators'),
+                        child: FluidPageTransition(
+                          index: selected,
+                          duration: const Duration(milliseconds: 170),
+                          reducedMotion:
+                              _platformReduceMotion ||
+                              MediaQuery.disableAnimationsOf(context),
+                          child: NotificationListener<ScrollNotification>(
+                            onNotification: (notification) {
+                              if (notification.depth == 0 &&
+                                  notification.metrics.axis == Axis.vertical &&
+                                  selected == tab) {
+                                final raised =
+                                    notification.metrics.extentBefore > 14;
+                                _webTabRaised[selected] = raised;
+                                _navigationRaised.value = raised;
+                              }
+                              return false;
+                            },
+                            child: pages,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

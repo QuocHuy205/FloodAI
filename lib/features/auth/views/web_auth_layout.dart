@@ -1,171 +1,93 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
-
+import '../../../app/navigation/app_web_router.dart';
+import '../../../app/navigation/floating_web_navigation.dart';
 import '../../../core/theme/fluid_web_theme.dart';
-import '../../../shared/widgets/flood_brand_art.dart';
+import '../../../shared/widgets/fluid_web.dart';
+import '../../weather/views/widgets/atmospheric_scene.dart';
 
 class WebAuthLayout extends StatelessWidget {
-  const WebAuthLayout({super.key, required this.form});
-
+  const WebAuthLayout({
+    super.key,
+    required this.form,
+    required this.register,
+    required this.onLogin,
+    required this.busy,
+  });
   final Widget form;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, viewport) {
-      final split =
-          viewport.maxWidth >= 840 &&
-          viewport.maxHeight >= 400 &&
-          MediaQuery.textScalerOf(context).scale(16) <= 22;
-      final routeAnimation = ModalRoute.of(context)?.animation;
-      final child = ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 422),
-        child: form,
-      );
-      final animatedForm = switch (routeAnimation) {
-        final animation? when !FluidLayout.reducedMotion(context) =>
-          _animateForm(animation, child),
-        _ => child,
-      };
-      return ColoredBox(
-        color: FluidColors.surface,
-        child: split
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Expanded(flex: 48, child: _WeatherPanel()),
-                  Expanded(
-                    flex: 52,
-                    child: SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.all(32),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: math.max(580.0, viewport.maxHeight - 64),
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 580),
-                            child: Align(
-                              alignment: Alignment.topCenter,
-                              heightFactor: 1,
-                              child: animatedForm,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : SafeArea(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(
-                        height: 132,
-                        child: _WeatherPanel(compact: true),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-                        child: Center(child: animatedForm),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-      );
-    },
-  );
-
-  Widget _animateForm(Animation<double> animation, Widget child) {
-    final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
-    return FadeTransition(
-      opacity: eased.drive(Tween(begin: .68, end: 1.0)),
-      child: SlideTransition(
-        position: eased.drive(
-          Tween(begin: const Offset(0, .012), end: Offset.zero),
-        ),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _WeatherPanel extends StatelessWidget {
-  const _WeatherPanel({this.compact = false});
-
-  final bool compact;
-
+  final bool register, busy;
+  final VoidCallback onLogin;
   @override
   Widget build(BuildContext context) {
-    final inset = compact ? 24.0 : 40.0;
+    final router = Router.of(context).routerDelegate as AppWebRouter;
+    final motion = !FluidLayout.reducedMotion(context);
+    final animation = ModalRoute.of(context)?.animation;
+    final panel = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 470),
+      child: FluidSurface(
+        padding: EdgeInsets.all(
+          MediaQuery.sizeOf(context).width > 520 ? 30 : 19,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Quay lại',
+                  onPressed: busy ? null : () => Navigator.maybePop(context),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 19),
+                ),
+                const Expanded(child: Center(child: FloodWebMark())),
+                const SizedBox(width: 48),
+              ],
+            ),
+            const SizedBox(height: 20),
+            form,
+          ],
+        ),
+      ),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        const ColoredBox(color: Color(0xFF2E5775)),
-        Image.asset(
-          'assets/weather/cloudy.jpg',
-          fit: BoxFit.cover,
-          alignment: compact ? Alignment.topCenter : Alignment.center,
-          excludeFromSemantics: true,
-        ),
-        const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xA0184262), Color(0x083386B5), Color(0xD51A344B)],
-              stops: [0, .44, 1],
-            ),
-          ),
-        ),
-        Positioned(
-          top: inset,
-          left: inset,
-          right: inset,
-          child: const Row(
+        const AtmosphericScene(tab: 5),
+        SafeArea(
+          child: Column(
             children: [
-              FloodBrandMark(size: 38),
-              SizedBox(width: 11),
-              Flexible(
-                child: Text(
-                  'FloodAI',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 22,
+              FloatingWebNavigation(
+                selectedIndex: -1,
+                onSelected: (i) {
+                  if (!busy) router.leaveAuthForTab(i);
+                },
+                onLogin: register && !busy ? onLogin : null,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 30,
+                    horizontal: 16,
+                  ),
+                  child: Center(
+                    child: !motion || animation == null
+                        ? panel
+                        : FadeTransition(
+                            opacity: animation,
+                            child: SlideTransition(
+                              position: Tween(
+                                begin: const Offset(0, .025),
+                                end: Offset.zero,
+                              ).animate(animation),
+                              child: panel,
+                            ),
+                          ),
                   ),
                 ),
               ),
             ],
           ),
         ),
-        if (!compact)
-          Positioned(
-            left: inset,
-            right: inset,
-            bottom: inset,
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: const Text(
-                  'Dự báo thời tiết và lưu lượng sông theo khu vực.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 27,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }

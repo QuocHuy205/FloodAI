@@ -241,7 +241,9 @@ class _AuthViewState extends State<AuthView> {
           _ => 'Nhập mật khẩu',
         },
         hintStyle: TextStyle(
-          color: isFloodMobile ? MobileColors.secondary : FluidColors.secondary,
+          color: isFloodMobile
+              ? MobileColors.secondary
+              : context.sky.onSurfaceVariant,
           fontSize: 14,
         ),
         helperText: helper,
@@ -256,7 +258,7 @@ class _AuthViewState extends State<AuthView> {
                     ? MobileColors.primary
                     : MobileColors.secondary,
               )
-            : FluidColors.secondary,
+            : context.sky.onSurfaceVariant,
         suffixIcon: suffix,
       );
     }
@@ -493,7 +495,9 @@ class _AuthViewState extends State<AuthView> {
         Text(
           _register ? 'Đã có tài khoản?' : 'Chưa có tài khoản?',
           style: AppTypography.secondary.copyWith(
-            color: AppColors.secondaryText,
+            color: kIsWeb
+                ? context.sky.onSurfaceVariant
+                : AppColors.secondaryText,
           ),
         ),
         TextButton(
@@ -512,27 +516,23 @@ class _AuthViewState extends State<AuthView> {
     Duration motion,
   ) {
     return WebAuthLayout(
+      busy: busy,
+      register: _register,
+      onLogin: _switchMode,
       form: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: busy ? null : () => Navigator.maybePop(context),
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
-              label: const Text('Quay lại'),
-            ),
-          ),
-          const SizedBox(height: 12),
           Semantics(
             header: true,
             child: Text(
               _register ? 'Tạo tài khoản' : 'Đăng nhập',
               key: const ValueKey('auth-heading'),
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                fontSize: 34,
-                letterSpacing: -.8,
+                fontSize: 30,
+                fontWeight: FontWeight.w600,
+                letterSpacing: -.75,
               ),
             ),
           ),
@@ -618,6 +618,7 @@ class _AuthViewState extends State<AuthView> {
                           child: Text(
                             _register ? 'Tạo tài khoản' : 'Đăng nhập',
                             key: const ValueKey('auth-heading'),
+                            textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineLarge
                                 ?.copyWith(fontSize: 28, letterSpacing: -.5),
                           ),
@@ -867,14 +868,18 @@ class _AuthFeedback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = error ? AppColors.error : AppColors.success;
+    final color = kIsWeb
+        ? (error ? context.sky.error : context.sky.primary)
+        : error
+        ? AppColors.error
+        : AppColors.success;
     return Semantics(
       liveRegion: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Color.alphaBlend(
             color.withValues(alpha: .06),
-            AppColors.surface,
+            kIsWeb ? context.sky.surface : AppColors.surface,
           ),
           borderRadius: BorderRadius.circular(AppRadii.control),
         ),
