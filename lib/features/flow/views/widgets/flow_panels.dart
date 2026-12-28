@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import '../../../../core/theme/fluid_web_theme.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../models/flow.dart';
@@ -10,8 +12,8 @@ class FlowPanel extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: AppColors.surface,
-      border: Border.all(color: AppColors.border),
+      color: kIsWeb ? context.glass : AppColors.surface,
+      border: Border.all(color: kIsWeb ? context.line : AppColors.border),
       borderRadius: BorderRadius.circular(AppRadii.surface),
     ),
     child: child,

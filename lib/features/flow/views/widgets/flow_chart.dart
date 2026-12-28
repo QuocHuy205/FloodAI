@@ -271,6 +271,7 @@ class _FlowChartState extends State<FlowChart>
                                     _reveal,
                                     hovered,
                                     widget.compact,
+                                    kIsWeb ? context.sky : null,
                                   ),
                                 ),
                               ),
@@ -377,14 +378,14 @@ class _FlowChartState extends State<FlowChart>
                     side: kIsWeb
                         ? BorderSide(
                             color: selected == i
-                                ? FluidColors.active
-                                : FluidColors.border,
+                                ? context.sky.primary
+                                : context.line,
                           )
                         : null,
                     selectedColor: widget.compact
                         ? MobileColors.primary
                         : kIsWeb
-                        ? FluidColors.soft
+                        ? context.sky.primaryContainer
                         : null,
                     backgroundColor: widget.compact
                         ? MobileSpec.secondarySurface
@@ -657,7 +658,9 @@ class FlowLevelBar extends StatelessWidget {
       Text(
         flowLevelLabel(day),
         style: TextStyle(
-          color: flowSignalColor(day),
+          color: kIsWeb && context.night
+              ? Color.lerp(flowSignalColor(day), Colors.white, .58)
+              : flowSignalColor(day),
           fontWeight: FontWeight.w600,
           fontSize: 13,
         ),
@@ -675,10 +678,8 @@ Rect _plotRect(Size size, bool compact) => Rect.fromLTRB(
 
 class _FlowPainter extends CustomPainter {
   static final _axisNumber = NumberFormat.decimalPattern('vi');
-  static const _dischargeColor = kIsWeb
-      ? FluidColors.primary
-      : Color(0xFF0369A1);
-
+  final ColorScheme? scheme;
+  Color get _dischargeColor => scheme?.primary ?? const Color(0xFF0369A1);
   _FlowPainter(
     this.days,
     this.ceiling,
@@ -689,6 +690,7 @@ class _FlowPainter extends CustomPainter {
     this.reveal,
     this.hovered,
     this.compact,
+    this.scheme,
   ) : super(repaint: reveal);
   final List<FlowDay> days;
   final double ceiling;
@@ -717,19 +719,14 @@ class _FlowPainter extends CustomPainter {
                   ).difference(start).inDays /
                   span;
     double y(double value) => top + height * (1 - value / ceiling);
-    void text(
-      String value,
-      Offset at, {
-      Color color = AppColors.secondaryText,
-      bool centered = false,
-    }) {
+    void text(String value, Offset at, {Color? color, bool centered = false}) {
       final painter = TextPainter(
         text: TextSpan(
           text: value,
           style: TextStyle(
             fontSize: compact ? 11 : 10,
             fontFamily: compact ? 'Inter' : 'BeVietnamPro',
-            color: color,
+            color: color ?? scheme?.onSurfaceVariant ?? AppColors.secondaryText,
           ),
         ),
         textDirection: direction,
@@ -745,7 +742,7 @@ class _FlowPainter extends CustomPainter {
     }
 
     final grid = Paint()
-      ..color = kIsWeb ? FluidColors.divider : AppColors.divider
+      ..color = scheme?.outlineVariant ?? AppColors.divider
       ..strokeWidth = 1;
     for (var i = 0; i <= 3; i++) {
       final value = ceiling * i / 3, dy = y(value);
@@ -803,10 +800,15 @@ class _FlowPainter extends CustomPainter {
           ..close();
         final fill = Paint()..color = const Color(0x142A9BCC);
         if (kIsWeb || compact) {
-          fill.shader = const LinearGradient(
+          fill.shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0x29168497), Color(0x06168497)],
+            colors: kIsWeb
+                ? [
+                    _dischargeColor.withValues(alpha: .33),
+                    _dischargeColor.withValues(alpha: .015),
+                  ]
+                : const [Color(0x29168497), Color(0x06168497)],
           ).createShader(Rect.fromLTRB(left, top, right, top + height));
         }
         canvas.drawPath(area, fill);
@@ -840,7 +842,8 @@ class _FlowPainter extends CustomPainter {
       final d = days[i];
       if (d.discharge != null &&
           (!(kIsWeb || compact) || x(d) <= revealEdge + 1)) {
-        final at = Offset(x(d), y(d.discharge!)), color = flowSignalColor(d);
+        final at = Offset(x(d), y(d.discharge!)),
+            color = kIsWeb ? _dischargeColor : flowSignalColor(d);
         if (i == selected) {
           if (!compact) {
             canvas.drawLine(
@@ -876,7 +879,11 @@ class _FlowPainter extends CustomPainter {
             );
           } else {
             final labelX = (at.dx - 22).clamp(left, right - 40).toDouble();
-            text('Cao nhất', Offset(labelX, 0), color: AppColors.primary);
+            text(
+              'Cao nhất',
+              Offset(labelX, 0),
+              color: kIsWeb ? _dischargeColor : AppColors.primary,
+            );
             canvas.drawLine(
               Offset(at.dx, 15),
               Offset(at.dx, at.dy - 8),
@@ -904,6 +911,7 @@ class _FlowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _FlowPainter old) =>
+      old.scheme != scheme ||
       old.days != days ||
       old.ceiling != ceiling ||
       old.selected != selected ||

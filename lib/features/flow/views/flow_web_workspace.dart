@@ -218,6 +218,7 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
           ? forecast.location.code
           : null;
       return Scaffold(
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           bottom: false,
           child: FluidContent(
@@ -235,34 +236,52 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
                 ).withBottomInsetOf(context),
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  FluidPageHeader(
-                    title: 'Sông ngòi',
-                    caption: 'Mô hình thủy văn · Giờ Việt Nam',
-                    actions: [
-                      if (_desktop && vm.basins.isNotEmpty)
-                        FluidPickerButton(
-                          label: basin?.name ?? 'Chọn lưu vực',
-                          icon: Icons.water_outlined,
-                          onPressed: vm.busy ? null : _chooseBasin,
+                  Container(
+                    padding: EdgeInsets.all(_desktop ? 28 : 18),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      image: const DecorationImage(
+                        image: AssetImage('assets/auth/lake-hero.webp'),
+                        fit: BoxFit.cover,
+                        alignment: Alignment(0, .32),
+                        colorFilter: ColorFilter.mode(
+                          Color(0xc4062b38),
+                          BlendMode.srcOver,
                         ),
-                      if (_desktop && basin != null && forecast != null)
-                        FluidPickerButton(
-                          label: forecast.location.name,
-                          icon: Icons.location_on_outlined,
-                          onPressed: vm.busy
-                              ? null
-                              : () => _chooseStation(basin),
-                        ),
-                    ],
+                      ),
+                    ),
+                    child: Theme(
+                      data: buildFluidWebTheme(dark: true),
+                      child: FluidPageHeader(
+                        title: 'Sông ngòi',
+                        caption: 'Dự báo lưu lượng theo ngày · GMT',
+                        actions: [
+                          if (_desktop && vm.basins.isNotEmpty)
+                            FluidPickerButton(
+                              label: basin?.name ?? 'Chọn lưu vực',
+                              icon: Icons.water_outlined,
+                              onPressed: vm.busy ? null : _chooseBasin,
+                            ),
+                          if (_desktop && basin != null && forecast != null)
+                            FluidPickerButton(
+                              label: forecast.location.name,
+                              icon: Icons.location_on_outlined,
+                              onPressed: vm.busy
+                                  ? null
+                                  : () => _chooseStation(basin),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 24),
-                  if (_desktop)
+                  const SizedBox(height: 18),
+                  if (_desktop && (vm.error == null || forecast != null))
                     LayoutBuilder(
                       builder: (context, size) => Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(
-                            width: (size.maxWidth * .31).clamp(270.0, 370.0),
+                            width: (size.maxWidth * .22).clamp(248.0, 286.0),
                             child: _catalog(active),
                           ),
                           const SizedBox(width: 20),
@@ -282,9 +301,9 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
                     _catalog(active),
                   if (!_desktop) ...[
                     const SizedBox(height: 20),
-                    const Text(
+                    Text(
                       'Dữ liệu mô hình tham khảo, không phải cảnh báo lũ chính thức.',
-                      style: TextStyle(color: FluidColors.secondary),
+                      style: TextStyle(color: context.sky.onSurfaceVariant),
                     ),
                   ],
                   const FluidFooter(),
@@ -321,12 +340,15 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const FluidSectionTitle("Điểm dự báo"),
+          const SizedBox(height: 16),
           TextField(
             controller: _search,
             onChanged: vm.search,
             textInputAction: TextInputAction.search,
             decoration: const InputDecoration(
-              labelText: 'Tìm điểm hoặc lưu vực',
+              labelText: 'Tìm điểm, lưu vực',
+              labelStyle: TextStyle(fontSize: 13),
               prefixIcon: Icon(Icons.search_rounded, size: 20),
             ),
           ),
@@ -353,33 +375,45 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
                 ),
             ],
           ),
-          if (vm.basins.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
+          if (vm.basins.isNotEmpty)
+            ExpansionTile(
+              key: const PageStorageKey('web-flow-basins'),
+              tilePadding: EdgeInsets.zero,
+              title: Text(
+                vm.basins
+                        .where((b) => b.code == vm.basinCode)
+                        .firstOrNull
+                        ?.name ??
+                    "Lọc lưu vực",
+              ),
               children: [
-                FluidChoiceChip(
-                  label: 'Tất cả lưu vực',
-                  selected: vm.basinCode == null,
-                  onSelected: (_) => vm.selectBasin(null),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    FluidChoiceChip(
+                      label: 'Tất cả lưu vực',
+                      selected: vm.basinCode == null,
+                      onSelected: (_) => vm.selectBasin(null),
+                    ),
+                    for (final basin in vm.basins)
+                      FluidChoiceChip(
+                        label: basin.name,
+                        selected: vm.basinCode == basin.code,
+                        onSelected: (_) => vm.selectBasin(basin.code),
+                      ),
+                  ],
                 ),
-                for (final basin in vm.basins)
-                  FluidChoiceChip(
-                    label: basin.name,
-                    selected: vm.basinCode == basin.code,
-                    onSelected: (_) => vm.selectBasin(basin.code),
-                  ),
               ],
             ),
-          ],
           if (vm.mappingStatus != null)
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(
                 '${flowStatus(vm.mappingStatus!)}. Liên kết địa lý không phải tín hiệu ngập của khu vực.',
-                style: const TextStyle(
-                  color: FluidColors.secondary,
+                style: TextStyle(
+                  color: context.sky.onSurfaceVariant,
                   fontSize: 12,
                 ),
               ),
@@ -417,8 +451,8 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
             const SizedBox(height: 20),
             Text(
               basin.name,
-              style: const TextStyle(
-                color: FluidColors.text,
+              style: TextStyle(
+                color: context.sky.onSurface,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -430,8 +464,8 @@ class _FlowWebWorkspaceState extends State<FlowWebWorkspace> {
                 padding: const EdgeInsets.only(top: 3, bottom: 4),
                 child: Text(
                   basin.description,
-                  style: const TextStyle(
-                    color: FluidColors.secondary,
+                  style: TextStyle(
+                    color: context.sky.onSurfaceVariant,
                     fontSize: 12,
                     height: 1.4,
                   ),
@@ -486,14 +520,18 @@ class _StationRow extends StatelessWidget {
             alignment: Alignment.centerLeft,
             minimumSize: const Size.fromHeight(44),
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-            backgroundColor: selected ? FluidColors.soft : FluidColors.surface,
-            foregroundColor: selected ? FluidColors.active : FluidColors.text,
+            backgroundColor: selected
+                ? context.sky.primaryContainer
+                : context.glass,
+            foregroundColor: selected
+                ? context.sky.primary
+                : context.sky.onSurface,
           ).copyWith(
             side: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.focused)
-                  ? const BorderSide(color: FluidColors.primary, width: 1.5)
+                  ? BorderSide(color: context.sky.primary, width: 1.5)
                   : selected
-                  ? const BorderSide(color: FluidColors.border)
+                  ? BorderSide(color: context.line)
                   : BorderSide.none,
             ),
           ),
@@ -507,11 +545,14 @@ class _StationRow extends StatelessWidget {
               size: 17,
             )
           else
-            const Flexible(
+            Flexible(
               child: Text(
                 'Chưa hỗ trợ',
                 textAlign: TextAlign.end,
-                style: TextStyle(color: FluidColors.secondary, fontSize: 11),
+                style: TextStyle(
+                  color: context.sky.onSurfaceVariant,
+                  fontSize: 11,
+                ),
               ),
             ),
         ],
