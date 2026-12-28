@@ -33,6 +33,7 @@ class CommunityPostCard extends StatelessWidget {
     this.feed = false,
     this.areaLabel,
     this.onPhoto,
+    this.loadPreview,
   });
   final CommunityPost post;
   final CommunityRepository repository;
@@ -41,6 +42,7 @@ class CommunityPostCard extends StatelessWidget {
   final bool feed;
   final String? areaLabel;
   final VoidCallback? onPhoto;
+  final Future<Uint8List> Function()? loadPreview;
 
   Widget _mobileCard(BuildContext context) {
     final theme = Theme.of(context).textTheme;
@@ -158,7 +160,7 @@ class CommunityPostCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onOpen,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -166,8 +168,8 @@ class CommunityPostCard extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: FluidColors.soft,
-                    foregroundColor: FluidColors.primary,
+                    backgroundColor: context.sky.primaryContainer,
+                    foregroundColor: context.sky.primary,
                     child: initials.isEmpty
                         ? const Icon(Icons.person_outline_rounded, size: 20)
                         : Text(
@@ -188,7 +190,7 @@ class CommunityPostCard extends StatelessWidget {
                             Text(name, style: theme.titleSmall),
                             DecoratedBox(
                               decoration: BoxDecoration(
-                                color: FluidColors.hover,
+                                color: context.mist,
                                 borderRadius: BorderRadius.circular(99),
                               ),
                               child: Padding(
@@ -219,7 +221,7 @@ class CommunityPostCard extends StatelessWidget {
                     PopupMenuButton<String>(
                       tooltip: 'Tùy chọn bài viết ${post.id}',
                       icon: const Icon(Icons.more_horiz_rounded),
-                      style: fluidIconActionStyle(),
+                      style: fluidIconActionStyle(context),
                       position: PopupMenuPosition.under,
                       onSelected: (_) => onReport!(),
                       itemBuilder: (_) => [
@@ -234,20 +236,24 @@ class CommunityPostCard extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 post.title,
-                style: theme.titleMedium,
+                style: theme.titleLarge?.copyWith(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w600,
+                ),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
               Text(
                 post.content,
-                style: theme.bodyMedium,
+                style: theme.bodyLarge?.copyWith(height: 1.55),
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
               ),
               if (post.media.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 PostPhoto(
+                  loadPreview: loadPreview,
                   key: ValueKey('photo-${post.id}-${post.media.first.id}'),
                   repository: repository,
                   postId: post.id,
@@ -299,9 +305,11 @@ class CommunityPostCard extends StatelessWidget {
                             runSpacing: 8,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              const Icon(
+                              Icon(
                                 AppIcons.personOutline,
-                                color: AppColors.primary,
+                                color: kIsWeb
+                                    ? context.sky.primary
+                                    : AppColors.primary,
                                 size: 24,
                               ),
                               Text(
@@ -314,7 +322,9 @@ class CommunityPostCard extends StatelessWidget {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryContainer,
+                                  color: kIsWeb
+                                      ? context.sky.primaryContainer
+                                      : AppColors.primaryContainer,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(

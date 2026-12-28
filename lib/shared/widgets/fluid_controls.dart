@@ -20,14 +20,21 @@ class FluidPickerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: onPressed,
-    style: OutlinedButton.styleFrom(
-      minimumSize: const Size(48, 48),
-      visualDensity: VisualDensity.standard,
-      backgroundColor: FluidColors.background,
-      foregroundColor: FluidColors.text,
-      padding: const EdgeInsets.fromLTRB(9, 7, 12, 7),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-    ).copyWith(side: WidgetStateProperty.resolveWith(_controlSide)),
+    style:
+        OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          visualDensity: VisualDensity.standard,
+          backgroundColor: context.glass,
+          foregroundColor: context.sky.onSurface,
+          padding: const EdgeInsets.fromLTRB(9, 7, 12, 7),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ).copyWith(
+          side: WidgetStateProperty.resolveWith(
+            (states) => _controlSide(context, states),
+          ),
+        ),
     child: Row(
       mainAxisSize: caption == null ? MainAxisSize.min : MainAxisSize.max,
       children: [
@@ -42,8 +49,8 @@ class FluidPickerButton extends StatelessWidget {
               if (caption != null)
                 Text(
                   caption!,
-                  style: const TextStyle(
-                    color: FluidColors.secondary,
+                  style: TextStyle(
+                    color: context.sky.onSurfaceVariant,
                     fontSize: 12,
                   ),
                 ),
@@ -52,11 +59,7 @@ class FluidPickerButton extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        const Icon(
-          Icons.expand_more_rounded,
-          size: 19,
-          color: FluidColors.active,
-        ),
+        Icon(Icons.expand_more_rounded, size: 19, color: context.sky.primary),
       ],
     ),
   );
@@ -79,16 +82,21 @@ class FluidIconAction extends StatelessWidget {
     tooltip: label,
     onPressed: onPressed,
     icon: Icon(icon, size: 20),
-    style: fluidIconActionStyle(),
+    style: fluidIconActionStyle(context),
   );
 }
 
-ButtonStyle fluidIconActionStyle() => IconButton.styleFrom(
-  minimumSize: const Size.square(46),
-  foregroundColor: FluidColors.active,
-  backgroundColor: FluidColors.soft,
-  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-).copyWith(side: WidgetStateProperty.resolveWith(_controlSide));
+ButtonStyle fluidIconActionStyle(BuildContext context) =>
+    IconButton.styleFrom(
+      minimumSize: const Size.square(46),
+      foregroundColor: context.sky.primary,
+      backgroundColor: context.sky.primaryContainer,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+    ).copyWith(
+      side: WidgetStateProperty.resolveWith(
+        (states) => _controlSide(context, states),
+      ),
+    );
 
 class FluidDialogHeading extends StatelessWidget {
   const FluidDialogHeading({
@@ -109,10 +117,10 @@ class FluidDialogHeading extends StatelessWidget {
   );
 }
 
-BorderSide _controlSide(Set<WidgetState> states) =>
+BorderSide _controlSide(BuildContext context, Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
-    ? const BorderSide(color: FluidColors.active, width: 2)
-    : const BorderSide(color: FluidColors.border);
+    ? BorderSide(color: context.sky.primary, width: 2)
+    : BorderSide(color: context.line);
 
 class _ControlIcon extends StatelessWidget {
   const _ControlIcon(this.icon, {this.size = 32});
@@ -126,11 +134,11 @@ class _ControlIcon extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: FluidColors.soft,
+        color: context.sky.primaryContainer,
         borderRadius: BorderRadius.circular(10),
       ),
       alignment: Alignment.center,
-      child: Icon(icon, size: 18, color: FluidColors.active),
+      child: Icon(icon, size: 18, color: context.sky.primary),
     ),
   );
 }
@@ -155,13 +163,15 @@ class FluidChoiceChip extends StatelessWidget {
     showCheckmark: true,
     shape: const StadiumBorder(),
     color: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.selected)) return FluidColors.soft;
-      if (states.contains(WidgetState.hovered)) return FluidColors.hover;
-      return FluidColors.surface;
+      if (states.contains(WidgetState.selected)) {
+        return context.sky.primaryContainer;
+      }
+      if (states.contains(WidgetState.hovered)) return context.mist;
+      return context.glass;
     }),
-    side: BorderSide(color: selected ? Colors.transparent : FluidColors.border),
+    side: BorderSide(color: selected ? Colors.transparent : context.line),
     labelStyle: TextStyle(
-      color: selected ? FluidColors.active : FluidColors.secondary,
+      color: selected ? context.sky.primary : context.sky.onSurfaceVariant,
       fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
     ),
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -260,13 +270,17 @@ class _ChoiceRow extends StatelessWidget {
             minimumSize: const Size(0, 46),
             alignment: Alignment.centerLeft,
             visualDensity: VisualDensity.standard,
-            backgroundColor: selected ? FluidColors.soft : FluidColors.surface,
-            foregroundColor: selected ? FluidColors.active : FluidColors.text,
+            backgroundColor: selected
+                ? context.sky.primaryContainer
+                : context.glass,
+            foregroundColor: selected
+                ? context.sky.primary
+                : context.sky.onSurface,
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           ).copyWith(
             side: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.focused)
-                  ? _controlSide(states)
+                  ? _controlSide(context, states)
                   : const BorderSide(color: Colors.transparent),
             ),
           ),

@@ -7,8 +7,8 @@ class PostPhotoViewModel extends ViewModel {
   final int postId, mediaId;
   final CommunityRepository _repository;
   Uint8List? bytes;
-  Future<void> refresh() => load(
-    () => _repository.image(postId, mediaId),
+  Future<void> refresh({Future<Uint8List> Function()? loadPreview}) => load(
+    loadPreview ?? () => _repository.image(postId, mediaId),
     (result) => bytes = result,
   );
 }

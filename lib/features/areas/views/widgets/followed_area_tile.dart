@@ -352,7 +352,7 @@ class FollowedAreaTile extends StatelessWidget {
               tooltip: 'Tùy chọn cho ${row.follow.area.name}',
               icon: Icon(kIsWeb ? Icons.more_vert_rounded : AppIcons.moreVert),
               iconColor: kIsWeb ? null : AppColors.secondaryText,
-              style: kIsWeb ? fluidIconActionStyle() : null,
+              style: kIsWeb ? fluidIconActionStyle(context) : null,
               position: kIsWeb ? PopupMenuPosition.under : null,
               onSelected: (_) => onRemove(),
               itemBuilder: (_) => [

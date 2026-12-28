@@ -97,6 +97,49 @@ final input = PostInput(
 
 void main() {
   test(
+    'Web feed reuses nearby image requests until refresh or eviction',
+    () async {
+      var calls = 0;
+      final h = Harness((request) async {
+        if (!request.url.path.contains('/media/')) return page([]);
+        calls++;
+        return http.Response.bytes([calls], 200);
+      });
+      addTearDown(h.dispose);
+      final feed = h.model;
+      await feed.select(1);
+      final first = await Future.wait([feed.preview(1, 1), feed.preview(1, 1)]);
+      expect(first.first, same(first.last));
+      expect(await feed.preview(1, 1), same(first.first));
+      expect(calls, 1);
+      for (var i = 2; i <= 7; i++) {
+        await feed.preview(i, 1);
+      }
+      await feed.preview(1, 1);
+      expect(calls, 8);
+      await feed.refresh();
+      await feed.preview(1, 1);
+      expect(calls, 9);
+      await feed.select(2);
+      await feed.preview(1, 1);
+      expect(calls, 10);
+    },
+  );
+
+  test('Web feed does not cache failed or oversized image responses', () async {
+    var count = 0;
+    final h = Harness((_) async {
+      if (++count == 1) return jsonReply('{}', 503);
+      return http.Response.bytes(Uint8List(2 * 1024 * 1024 + 1), 200);
+    });
+    addTearDown(h.dispose);
+    await expectLater(h.model.preview(1, 1), throwsA(isA<ApiException>()));
+    await h.model.preview(1, 1);
+    await h.model.preview(1, 1);
+    expect(count, 3);
+  });
+
+  test(
     'filter before location updates UI state and is passed to the first request',
     () async {
       var calls = 0, notifications = 0;

@@ -14,12 +14,14 @@ class PostPhoto extends StatefulWidget {
     required this.postId,
     required this.mediaId,
     this.thumbnail = true,
+    this.loadPreview,
     this.onOpen,
     this.flushEdges = false,
   });
   final CommunityRepository repository;
   final int postId, mediaId;
   final bool thumbnail;
+  final Future<Uint8List> Function()? loadPreview;
   final VoidCallback? onOpen;
   final bool flushEdges;
   @override
@@ -30,7 +32,7 @@ class _PostPhotoState extends State<PostPhoto> {
   late PostPhotoViewModel model;
   void initialize() {
     model = PostPhotoViewModel(widget.postId, widget.mediaId, widget.repository)
-      ..refresh();
+      ..refresh(loadPreview: widget.loadPreview);
   }
 
   @override
@@ -57,7 +59,9 @@ class _PostPhotoState extends State<PostPhoto> {
   }
 
   Widget failure() => Container(
-    color: AppColors.surfaceSecondary,
+    color: kIsWeb
+        ? Theme.of(context).colorScheme.surfaceContainer
+        : AppColors.surfaceSecondary,
     child: DataState(
       title: 'Chưa tải được ảnh',
       message: 'Nội dung bài viết vẫn có thể đọc.',
@@ -145,7 +149,7 @@ class _PostPhotoState extends State<PostPhoto> {
             ? LayoutBuilder(
                 builder: (_, constraints) => SizedBox(
                   width: double.infinity,
-                  height: (constraints.maxWidth * .3).clamp(124.0, 320.0),
+                  height: (constraints.maxWidth * .52).clamp(154.0, 390.0),
                   child: photo,
                 ),
               )
