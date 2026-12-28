@@ -20,13 +20,13 @@ class AppSurface extends StatelessWidget {
       color: translucent
           ? AppColors.weatherBackdrop.withValues(alpha: .55)
           : kIsWeb
-          ? FluidColors.surface
+          ? context.glass
           : AppColors.surface,
       border: Border.all(
         color: translucent
             ? Colors.white.withValues(alpha: .2)
             : kIsWeb
-            ? FluidColors.border
+            ? context.line
             : AppColors.border,
       ),
       borderRadius: BorderRadius.circular(AppRadii.surface),

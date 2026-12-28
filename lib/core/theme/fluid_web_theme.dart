@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'app_theme.dart';
-
 abstract final class FluidColors {
   static const background = Color(0xFFF7F9FC);
   static const surface = Colors.white;
@@ -23,7 +21,7 @@ abstract final class FluidColors {
 
 abstract final class FluidLayout {
   static const navigationBreakpoint = 768.0;
-  static const maxWidth = 1400.0;
+  static const maxWidth = 1334.0;
   static const motion = Duration(milliseconds: 280);
   static const pageMotion = Duration(milliseconds: 240);
   static const controlMotion = Duration(milliseconds: 150);
@@ -43,97 +41,127 @@ abstract final class FluidLayout {
       : 16;
 }
 
-ThemeData buildFluidWebTheme() {
-  final base = buildTheme();
+// Kept above the Router so theme changes preserve all five navigator stacks.
+final webTheme = ValueNotifier(ThemeMode.dark);
+final webMotion = ValueNotifier(true);
+
+extension AtmosphericContext on BuildContext {
+  ColorScheme get sky => Theme.of(this).colorScheme;
+  bool get night => sky.brightness == Brightness.dark;
+  Color get glass => sky.surface.withValues(alpha: night ? .82 : .78);
+  Color get line => sky.onSurface.withValues(alpha: night ? .16 : .15);
+  Color get mist => sky.onSurface.withValues(alpha: .075);
+}
+
+ThemeData buildFluidWebTheme({bool dark = false}) {
+  final ink = dark ? const Color(0xfff4fbff) : const Color(0xff0a3044);
+  final muted = dark ? const Color(0xffc1d7e2) : const Color(0xff385b70);
+  final accent = dark ? const Color(0xffa5ecf2) : const Color(0xff006278);
+  final panel = dark ? const Color(0xff102b3b) : const Color(0xfff5fcff);
+  final soft = dark ? const Color(0xff22495a) : const Color(0xffd3eff6);
+  final border = ink.withValues(alpha: .18);
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: accent,
+        brightness: dark ? Brightness.dark : Brightness.light,
+      ).copyWith(
+        primary: accent,
+        onPrimary: dark ? const Color(0xff072737) : Colors.white,
+        primaryContainer: soft,
+        onPrimaryContainer: accent,
+        secondaryContainer: soft,
+        onSecondaryContainer: ink,
+        surface: panel,
+        surfaceTint: Colors.transparent,
+        surfaceContainer: soft,
+        surfaceContainerHighest: soft,
+        onSurface: ink,
+        onSurfaceVariant: muted,
+        outline: muted,
+        outlineVariant: border,
+      );
+  final base = ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    fontFamily: 'Inter',
+  );
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
+  OutlineInputBorder field(Color c) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(15),
+    borderSide: BorderSide(color: c),
+  );
   return base.copyWith(
-    scaffoldBackgroundColor: FluidColors.background,
-    canvasColor: FluidColors.surface,
-    hoverColor: FluidColors.hover,
-    focusColor: FluidColors.soft,
-    colorScheme: base.colorScheme.copyWith(
-      primary: FluidColors.primary,
-      primaryContainer: FluidColors.soft,
-      onPrimaryContainer: FluidColors.active,
-      surface: FluidColors.surface,
-      surfaceContainer: FluidColors.background,
-      onSurface: FluidColors.text,
-      onSurfaceVariant: FluidColors.secondary,
-      outlineVariant: FluidColors.border,
-      error: FluidColors.error,
-    ),
-    textTheme: base.textTheme.apply(
-      bodyColor: FluidColors.text,
-      displayColor: FluidColors.text,
-    ),
+    scaffoldBackgroundColor: panel,
+    canvasColor: panel,
+    textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+    hoverColor: accent.withValues(alpha: .1),
+    focusColor: accent.withValues(alpha: .21),
+    iconTheme: IconThemeData(color: ink),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: FluidColors.primary,
-      selectionColor: FluidColors.primary.withValues(alpha: .19),
-      selectionHandleColor: FluidColors.primary,
+      cursorColor: accent,
+      selectionColor: accent.withValues(alpha: .25),
+      selectionHandleColor: accent,
     ),
-    popupMenuTheme: base.popupMenuTheme.copyWith(
-      color: FluidColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: FluidColors.border),
-      ),
-      elevation: 5,
-    ),
-    appBarTheme: base.appBarTheme.copyWith(
-      backgroundColor: FluidColors.background,
-      foregroundColor: FluidColors.text,
-      surfaceTintColor: Colors.transparent,
+    appBarTheme: AppBarTheme(
+      backgroundColor: panel,
+      foregroundColor: ink,
       scrolledUnderElevation: 0,
     ),
-    dividerTheme: base.dividerTheme.copyWith(color: FluidColors.divider),
+    dividerTheme: DividerThemeData(color: border, thickness: 1),
+    cardTheme: CardThemeData(
+      color: panel,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: shape,
+    ),
+    popupMenuTheme: PopupMenuThemeData(color: panel, shape: shape),
+    scrollbarTheme: ScrollbarThemeData(
+      radius: const Radius.circular(9),
+      thickness: const WidgetStatePropertyAll(6),
+      thumbColor: WidgetStatePropertyAll(muted.withValues(alpha: .55)),
+    ),
     filledButtonTheme: FilledButtonThemeData(
-      style:
-          FilledButton.styleFrom(
-            minimumSize: const Size(44, 44),
-            backgroundColor: FluidColors.primary,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(11),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-          ).copyWith(
-            backgroundColor: WidgetStateProperty.resolveWith(
-              (states) => states.contains(WidgetState.disabled)
-                  ? FluidColors.divider
-                  : states.contains(WidgetState.hovered)
-                  ? FluidColors.primaryHover
-                  : FluidColors.primary,
-            ),
-          ),
+      style: FilledButton.styleFrom(
+        backgroundColor: accent,
+        foregroundColor: scheme.onPrimary,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 21, vertical: 13),
+        shape: const StadiumBorder(),
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w600,
+          fontSize: 14,
+        ),
+      ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
+        foregroundColor: ink,
+        backgroundColor: ink.withValues(alpha: .065),
+        side: BorderSide(color: border),
         minimumSize: const Size(44, 44),
-        backgroundColor: FluidColors.surface,
-        foregroundColor: FluidColors.active,
-        side: const BorderSide(color: FluidColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
     ),
-    inputDecorationTheme: base.inputDecorationTheme.copyWith(
-      fillColor: FluidColors.surface,
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: FluidColors.border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(color: FluidColors.primary, width: 1.5),
-      ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: panel.withValues(alpha: .64),
+      hintStyle: TextStyle(color: muted),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 17),
+      prefixIconColor: muted,
+      suffixIconColor: muted,
+      border: field(border),
+      enabledBorder: field(border),
+      focusedBorder: field(accent),
+      errorBorder: field(scheme.error),
     ),
     chipTheme: base.chipTheme.copyWith(
-      selectedColor: FluidColors.soft,
-      checkmarkColor: FluidColors.active,
-      side: const BorderSide(color: FluidColors.border),
+      selectedColor: soft,
+      checkmarkColor: accent,
+      side: BorderSide(color: border),
+      shape: const StadiumBorder(),
     ),
-    dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: FluidColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-    ),
+    dialogTheme: DialogThemeData(backgroundColor: panel, shape: shape),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: panel),
   );
 }

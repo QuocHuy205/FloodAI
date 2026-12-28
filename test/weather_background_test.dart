@@ -69,6 +69,7 @@ Widget host(
   bool enabled = true,
   bool reduced = false,
   bool webHero = false,
+  bool atmospheric = false,
   bool mobileSky = false,
   bool accessibleNavigation = false,
   Key? scope,
@@ -87,6 +88,8 @@ Widget host(
           key: scope,
           scene: scene,
           webHero: webHero,
+          atmospheric: atmospheric,
+          assetOverride: atmospheric ? 'assets/weather/cloudy.jpg' : null,
           mobileSky: mobileSky,
           period: webHero || mobileSky ? WeatherPeriod.noon : null,
           animate: true,
@@ -103,6 +106,39 @@ Widget host(
 );
 
 void main() {
+  testWidgets(
+    'Web atmospheric poster allows video and survives decode failure',
+    (tester) async {
+      final players = <FakeMotion>[];
+      WeatherMotion factory(String path) {
+        final video = FakeMotion(path);
+        players.add(video);
+        return video;
+      }
+
+      await tester.pumpWidget(
+        host(WeatherScene.cloudy, factory, webHero: true, atmospheric: true),
+      );
+      await tester.pumpAndSettle();
+      expect(players.single.playing, isTrue);
+      players.single.fail();
+      await tester.pumpAndSettle();
+      expect(players.single.closed, isTrue);
+      expect(find.byType(Image), findsOneWidget);
+      await tester.pumpWidget(
+        host(
+          WeatherScene.partlyCloudy,
+          factory,
+          webHero: true,
+          atmospheric: true,
+          reduced: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(players, hasLength(1));
+    },
+  );
+
   test(
     'Android sky catalog resolves videos for every known sky and period',
     () {

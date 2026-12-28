@@ -465,10 +465,10 @@ class ProfileView extends StatelessWidget {
     ];
   }
 
-  _ProfileRow _logoutRow() => _ProfileRow(
+  _ProfileRow _logoutRow(BuildContext context) => _ProfileRow(
     Icons.logout_rounded,
     'Đăng xuất',
-    color: kIsWeb ? FluidColors.error : AppColors.error,
+    color: kIsWeb ? context.sky.error : AppColors.error,
     chevron: false,
     onTap: model.busy ? null : model.logout,
   );
@@ -482,7 +482,7 @@ class ProfileView extends StatelessWidget {
       rows: [_passwordRow(context), ..._information(context, guest: false)],
     ),
     const SizedBox(height: 24),
-    _ProfileMenu(rows: [_logoutRow()]),
+    _ProfileMenu(rows: [_logoutRow(context)]),
   ];
 
   List<Widget> _guest(BuildContext context) => [
@@ -539,7 +539,10 @@ class ProfileView extends StatelessWidget {
         bottom: 16,
       ).withBottomInsetOf(context),
       children: [
-        const FluidPageHeader(title: 'Cá nhân'),
+        const FluidPageHeader(
+          title: 'Cá nhân',
+          caption: 'Quản lý trải nghiệm FloodAI của bạn.',
+        ),
         const SizedBox(height: 24),
         if (model.session.restoreError != null) ...[
           const InlineNotice(message: 'Chưa thể khôi phục phiên đăng nhập.'),
@@ -550,7 +553,7 @@ class ProfileView extends StatelessWidget {
           mainFlex: 5,
           asideFlex: 7,
           gap: 24,
-          main: user == null ? _webGuest() : _webAccount(context, user),
+          main: user == null ? _webGuest(context) : _webAccount(context, user),
           aside: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -561,6 +564,28 @@ class ProfileView extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
               ],
+              _WebSettingsGroup(
+                title: 'Giao diện',
+                rows: [
+                  _ProfileRow(
+                    context.night
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    'Chế độ hiển thị',
+                    value: context.night ? 'Tối' : 'Sáng',
+                    onTap: () => webTheme.value = context.night
+                        ? ThemeMode.light
+                        : ThemeMode.dark,
+                  ),
+                  _ProfileRow(
+                    Icons.motion_photos_on_outlined,
+                    'Hiệu ứng chuyển động',
+                    value: webMotion.value ? 'Bật' : 'Tắt',
+                    onTap: () => webMotion.value = !webMotion.value,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               _WebSettingsGroup(
                 title: 'Hệ thống và dữ liệu',
                 rows: _information(context, guest: user == null),
@@ -792,15 +817,22 @@ class ProfileView extends StatelessWidget {
     );
   }
 
-  Widget _webGuest() => FluidSurface(
+  Widget _webGuest(BuildContext context) => FluidSurface(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FluidSectionTitle('Chưa đăng nhập'),
+        CircleAvatar(
+          radius: 36,
+          backgroundColor: context.sky.primaryContainer,
+          foregroundColor: context.sky.primary,
+          child: const Icon(Icons.person_outline_rounded, size: 34),
+        ),
+        const SizedBox(height: 20),
+        const FluidSectionTitle('Chào mừng đến FloodAI'),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Đăng nhập để đồng bộ khu vực, điểm dự báo đã lưu và tham gia cộng đồng.',
-          style: TextStyle(color: FluidColors.secondary),
+          style: TextStyle(color: context.sky.onSurfaceVariant),
         ),
         const SizedBox(height: 18),
         Wrap(
@@ -810,13 +842,13 @@ class ProfileView extends StatelessWidget {
             FilledButton(
               key: const ValueKey('profile-login'),
               onPressed: onSignIn,
-              child: const Text('Đăng nhập'),
+              child: Text('Đăng nhập'),
             ),
             FilledButton.tonal(
               key: const ValueKey('profile-register'),
               onPressed: onRegister,
-              style: fluidTonalButtonStyle(),
-              child: const Text('Đăng ký'),
+              style: fluidTonalButtonStyle(context),
+              child: Text('Đăng ký'),
             ),
           ],
         ),
@@ -842,8 +874,8 @@ class ProfileView extends StatelessWidget {
               children: [
                 ExcludeSemantics(
                   child: CircleAvatar(
-                    backgroundColor: FluidColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.sky.primary,
+                    foregroundColor: context.sky.onPrimary,
                     radius: 25,
                     child: initials.isEmpty
                         ? const Icon(Icons.person_outline_rounded, size: 23)
@@ -868,17 +900,17 @@ class ProfileView extends StatelessWidget {
                       const SizedBox(height: 2),
                       SelectableText(
                         user.email,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: FluidColors.secondary,
+                          color: context.sky.onSurfaceVariant,
                         ),
                       ),
                       if (user.isAdmin)
-                        const Text(
+                        Text(
                           'Quản trị viên',
                           style: TextStyle(
                             fontSize: 13,
-                            color: FluidColors.secondary,
+                            color: context.sky.onSurfaceVariant,
                           ),
                         ),
                     ],
@@ -898,19 +930,19 @@ class ProfileView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 15, 20, 4),
             child: Semantics(
               header: true,
-              child: const Text(
+              child: Text(
                 'Theo dõi của tôi',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: FluidColors.secondary,
+                  color: context.sky.onSurfaceVariant,
                 ),
               ),
             ),
           ),
           ..._followRows(),
           const Divider(height: 1, indent: 20, endIndent: 20),
-          _logoutRow(),
+          _logoutRow(context),
         ],
       ),
     );
@@ -922,6 +954,7 @@ class ProfileView extends StatelessWidget {
     builder: (context, _) {
       final user = model.session.user;
       return Scaffold(
+        backgroundColor: kIsWeb ? Colors.transparent : null,
         appBar: kIsWeb
             ? null
             : AppBar(
@@ -1077,14 +1110,16 @@ class _ProfileRow extends StatelessWidget {
             value!,
             textAlign: kIsWeb ? TextAlign.end : null,
             style: AppTypography.secondary.copyWith(
-              color: kIsWeb ? FluidColors.secondary : AppColors.secondaryText,
+              color: kIsWeb
+                  ? context.sky.onSurfaceVariant
+                  : AppColors.secondaryText,
               fontSize: 13,
             ),
           );
     return InkWell(
       onTap: onTap,
-      hoverColor: kIsWeb ? FluidColors.hover : null,
-      focusColor: kIsWeb ? FluidColors.soft : null,
+      hoverColor: kIsWeb ? context.mist : null,
+      focusColor: kIsWeb ? context.sky.primaryContainer : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: kIsWeb ? 20 : 14),
         child: ConstrainedBox(
@@ -1108,7 +1143,7 @@ class _ProfileRow extends StatelessWidget {
                       : 22,
                   color:
                       color ??
-                      (kIsWeb ? FluidColors.primary : AppColors.primary),
+                      (kIsWeb ? context.sky.primary : AppColors.primary),
                 ),
                 const SizedBox(width: kIsWeb ? 12 : 15),
                 Expanded(
@@ -1128,10 +1163,10 @@ class _ProfileRow extends StatelessWidget {
                 ],
                 if (chevron) ...[
                   const SizedBox(width: kIsWeb ? 8 : 5),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right,
                     color: kIsWeb
-                        ? FluidColors.primary
+                        ? context.sky.primary
                         : AppColors.secondaryText,
                     size: kIsWeb ? 18 : 21,
                   ),

@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/fluid_web_theme.dart';
 
-ButtonStyle fluidTonalButtonStyle() => FilledButton.styleFrom(
-  backgroundColor: FluidColors.soft,
-  foregroundColor: FluidColors.active,
-);
+ButtonStyle fluidTonalButtonStyle(BuildContext context) =>
+    FilledButton.styleFrom(
+      backgroundColor: context.sky.primaryContainer,
+      foregroundColor: context.sky.primary,
+    );
 
 class FluidContent extends StatelessWidget {
   const FluidContent({
@@ -58,10 +59,10 @@ class FluidPageHeader extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                color: FluidColors.text,
-                fontSize: constraints.maxWidth >= 540 ? 34 : 29,
+                color: context.sky.onSurface,
+                fontSize: constraints.maxWidth >= 540 ? 44 : 32,
                 height: 1.18,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: -.95,
               ),
             ),
@@ -70,8 +71,8 @@ class FluidPageHeader extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               caption!,
-              style: const TextStyle(
-                color: FluidColors.secondary,
+              style: TextStyle(
+                color: context.sky.onSurfaceVariant,
                 fontSize: 14,
                 height: 1.55,
               ),
@@ -121,9 +122,9 @@ class FluidSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: FluidColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: FluidColors.border),
+      color: context.glass,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: context.line),
     ),
     child: Material(
       type: MaterialType.transparency,
@@ -134,22 +135,8 @@ class FluidSurface extends StatelessWidget {
 
 class FluidFooter extends StatelessWidget {
   const FluidFooter({super.key});
-
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: 32, bottom: 16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Divider(height: 1),
-        SizedBox(height: 14),
-        Text(
-          'FloodAI · Thời tiết & thủy văn',
-          style: TextStyle(fontSize: 12, color: FluidColors.secondary),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => const SizedBox(height: 24);
 }
 
 class FluidFeatureIcon extends StatelessWidget {
@@ -160,12 +147,12 @@ class FluidFeatureIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: FluidColors.soft,
+      color: context.sky.primaryContainer,
       borderRadius: BorderRadius.circular(22),
     ),
     child: SizedBox.square(
       dimension: 76,
-      child: Icon(icon, size: 32, color: FluidColors.primary),
+      child: Icon(icon, size: 32, color: context.sky.primary),
     ),
   );
 }
@@ -180,11 +167,11 @@ class FluidSectionTitle extends StatelessWidget {
     header: true,
     child: Text(
       title,
-      style: const TextStyle(
-        fontSize: 21,
-        fontWeight: FontWeight.w700,
+      style: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w600,
         letterSpacing: -.35,
-        color: FluidColors.text,
+        color: context.sky.onSurface,
       ),
     ),
   );

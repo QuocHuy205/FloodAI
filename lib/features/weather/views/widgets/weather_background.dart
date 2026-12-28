@@ -18,6 +18,7 @@ class WeatherBackground extends StatefulWidget {
     this.period,
     this.animate = false,
     this.webHero = false,
+    this.atmospheric = false,
     this.mobileSky = false,
     this.currentWeather,
     this.motionFactory,
@@ -29,7 +30,7 @@ class WeatherBackground extends StatefulWidget {
 
   /// Only Main opts into motion. Summaries stay static.
   final bool animate;
-  final bool webHero;
+  final bool webHero, atmospheric;
   final bool mobileSky;
   final CurrentWeather? currentWeather;
   @visibleForTesting
@@ -95,6 +96,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
         oldWidget.period != widget.period ||
         oldWidget.animate != widget.animate ||
         oldWidget.webHero != widget.webHero ||
+        oldWidget.atmospheric != widget.atmospheric ||
         oldWidget.mobileSky != widget.mobileSky ||
         oldWidget.assetOverride != widget.assetOverride ||
         oldWidget.motionFactory != widget.motionFactory) {
@@ -161,7 +163,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
         _visible &&
         TickerMode.of(context) &&
         (ModalRoute.of(context)?.isCurrent ?? true) &&
-        widget.assetOverride == null;
+        (widget.assetOverride == null || widget.atmospheric);
     final asset = active && supported ? _media.video : null;
     if (_wanted == active && _requestedAsset == asset) return;
     _wanted = active;
@@ -258,7 +260,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
         player != null &&
         player.ready &&
         !player.failed;
-    final staticOnly = _reduced || !widget.animate;
+    final staticOnly = _reduced || (!widget.animate && !widget.atmospheric);
     return Stack(
       key: _surface,
       children: [
@@ -271,6 +273,7 @@ class _WeatherBackgroundState extends State<WeatherBackground>
               scene: widget.scene,
               active:
                   !widget.mobileSky &&
+                  !widget.atmospheric &&
                   _wanted &&
                   widget.period != null &&
                   !show,
@@ -278,7 +281,9 @@ class _WeatherBackgroundState extends State<WeatherBackground>
                 duration: staticOnly
                     ? Duration.zero
                     : Duration(
-                        milliseconds: widget.webHero || widget.mobileSky
+                        milliseconds: widget.atmospheric
+                            ? 260
+                            : widget.webHero || widget.mobileSky
                             ? 620
                             : 400,
                       ),
@@ -325,36 +330,37 @@ class _WeatherBackgroundState extends State<WeatherBackground>
               ),
             ),
           ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: widget.webHero
-                  ? const LinearGradient(
-                      colors: [
-                        Color(0xDC071622),
-                        Color(0x8210202C),
-                        Color(0x460B1C28),
-                      ],
-                      stops: [0, .55, 1],
-                    )
-                  : LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.black.withValues(
-                          alpha: media.isNight ? .20 : .38,
-                        ),
-                        Colors.black.withValues(
-                          alpha: media.isNight ? .24 : .36,
-                        ),
-                        AppColors.weatherBackdrop.withValues(alpha: .62),
-                      ],
-                      stops: const [0, .55, 1],
-                    ),
+        if (!widget.atmospheric)
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: widget.webHero
+                    ? const LinearGradient(
+                        colors: [
+                          Color(0xDC071622),
+                          Color(0x8210202C),
+                          Color(0x460B1C28),
+                        ],
+                        stops: [0, .55, 1],
+                      )
+                    : LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(
+                            alpha: media.isNight ? .20 : .38,
+                          ),
+                          Colors.black.withValues(
+                            alpha: media.isNight ? .24 : .36,
+                          ),
+                          AppColors.weatherBackdrop.withValues(alpha: .62),
+                        ],
+                        stops: const [0, .55, 1],
+                      ),
+              ),
             ),
           ),
-        ),
-        if (widget.webHero)
+        if (widget.webHero && !widget.atmospheric)
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(

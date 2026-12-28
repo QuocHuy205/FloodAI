@@ -37,6 +37,8 @@ class _FloodAiAppState extends State<FloodAiApp> {
     super.initState();
     _listenToSession();
     if (kIsWeb) {
+      webTheme.addListener(_refreshAppearance);
+      webMotion.addListener(_refreshAppearance);
       _unwatchBrowserMotion = watchBrowserMotion((reduced) {
         if (mounted && _browserReduceMotion != reduced) {
           setState(() => _browserReduceMotion = reduced);
@@ -52,6 +54,8 @@ class _FloodAiAppState extends State<FloodAiApp> {
     oldWidget.dependencies.session.removeListener(_sessionChanged);
     _listenToSession();
   }
+
+  void _refreshAppearance() => setState(() {});
 
   void _sessionChanged() {
     final session = widget.dependencies.session;
@@ -69,7 +73,11 @@ class _FloodAiAppState extends State<FloodAiApp> {
   void dispose() {
     widget.dependencies.session.removeListener(_sessionChanged);
     _unwatchBrowserMotion?.call();
-    if (kIsWeb) _webRouter.dispose();
+    if (kIsWeb) {
+      webTheme.removeListener(_refreshAppearance);
+      webMotion.removeListener(_refreshAppearance);
+      _webRouter.dispose();
+    }
     super.dispose();
   }
 
@@ -88,13 +96,20 @@ class _FloodAiAppState extends State<FloodAiApp> {
             return MediaQuery(
               data: media.copyWith(
                 disableAnimations:
-                    media.disableAnimations || _browserReduceMotion,
+                    media.disableAnimations ||
+                    _browserReduceMotion ||
+                    !webMotion.value,
               ),
               child: child!,
             );
           },
           debugShowCheckedModeBanner: false,
           theme: buildFluidWebTheme(),
+          darkTheme: buildFluidWebTheme(dark: true),
+          themeMode: webTheme.value,
+          themeAnimationDuration: _browserReduceMotion || !webMotion.value
+              ? Duration.zero
+              : FluidLayout.pageMotion,
           locale: const Locale('vi'),
           supportedLocales: const [Locale('vi'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,

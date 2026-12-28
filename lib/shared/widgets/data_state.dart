@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
@@ -94,7 +95,11 @@ class DataState extends StatelessWidget {
         ),
       );
     }
-    final color = onPhoto ? Colors.white : AppColors.text;
+    final color = onPhoto
+        ? Colors.white
+        : kIsWeb
+        ? Theme.of(context).colorScheme.onSurface
+        : AppColors.text;
     return Semantics(
       liveRegion: true,
       child: Padding(
@@ -152,6 +157,8 @@ class InlineNotice extends StatelessWidget {
             : isFloodMobile &&
                   Theme.of(context).textTheme.bodyMedium?.fontFamily == 'Inter'
             ? MobileSpec.secondarySurface
+            : kIsWeb
+            ? Theme.of(context).colorScheme.primaryContainer
             : AppColors.primaryContainer,
         borderRadius: BorderRadius.circular(12),
       ),
@@ -161,13 +168,21 @@ class InlineNotice extends StatelessWidget {
           Text(
             message,
             style: AppTypography.secondary.copyWith(
-              color: onPhoto ? Colors.white : AppColors.text,
+              color: onPhoto
+                  ? Colors.white
+                  : kIsWeb
+                  ? Theme.of(context).colorScheme.onSurface
+                  : AppColors.text,
             ),
           ),
           if (action != null)
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: onPhoto ? Colors.white : AppColors.primary,
+                foregroundColor: onPhoto
+                    ? Colors.white
+                    : kIsWeb
+                    ? Theme.of(context).colorScheme.primary
+                    : AppColors.primary,
                 minimumSize: const Size(48, 48),
               ),
               onPressed: action,
@@ -201,6 +216,8 @@ class SkeletonBlock extends StatelessWidget {
             ? Theme.of(context).textTheme.bodyMedium?.fontFamily == 'Inter'
                   ? MobileSpec.secondarySurface
                   : MobileColors.border
+            : kIsWeb
+            ? Theme.of(context).colorScheme.outlineVariant
             : AppColors.border,
         borderRadius: BorderRadius.circular(12),
       ),

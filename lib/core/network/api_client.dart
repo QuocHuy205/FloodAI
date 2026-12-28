@@ -59,7 +59,7 @@ class ApiClient {
       throw const ApiException(
         ApiErrorKind.network,
         kIsWeb
-            ? 'Trình duyệt không kết nối được API. Hãy thử lại. Nếu lỗi tiếp diễn, kiểm tra HTTPS và quyền truy cập từ địa chỉ Web này (CORS).'
+            ? 'Chưa kết nối được với FloodAI. Vui lòng kiểm tra mạng hoặc thử lại sau.'
             : 'Không kết nối được backend. Kiểm tra mạng và địa chỉ API.',
       );
     }
