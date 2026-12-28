@@ -13,7 +13,7 @@
         <TextView android:id="@+id/flood_widget_area"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:ellipsize="end" android:fontFamily="sans-serif-medium"
-            android:includeFontPadding="false" android:maxLines="2"
+            android:includeFontPadding="false" android:maxLines="2" android:breakStrategy="balanced"
             android:textColor="@color/flood_widget_ink"
             android:textSize="@dimen/flood_widget_place_type" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"

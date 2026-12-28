@@ -30,38 +30,31 @@ internal fun WidePanel.rain(name: String, data: JSONObject?, failed: Boolean) {
     val valid = slots.count { it.chance != null }
     val period = clock(peak.start, zone, "HH:mm") + " – " + clock(peak.end, zone, "HH:mm")
     val amount = peak.value?.number("precipitationMm")?.let {
-        formatNumber(it, 1, " mm") + " trong khung này"
+        "Lượng mưa " + formatNumber(it, 1, " mm")
     }
     val value = formatNumber(peak.chance, suffix = "%")
     val footer = when (valid) {
         6 -> "Dự báo mưa · 6 giờ tới"
         else -> "Dự báo mưa · $valid/6 giờ"
     }
-    val label = when {
-        valid < 6 -> "Cao nhất đã có"
-        size.scale > 1.1f || leftWidth < 132 -> "Xác suất cao nhất"
-        else -> "Xác suất mưa cao nhất"
-    }
-    val axis = "Giờ kết thúc"
+    val label = "Xác suất mưa cao nhất"
     val accent = context.getColor(R.color.flood_widget_water)
     with(views) {
         show(R.id.headline, true)
         setTextViewText(R.id.headline, label)
         setTextColor(R.id.headline, accent)
-        font(R.id.headline, minOf(12f * size.scale, leftWidth / 8.5f))
+        font(R.id.headline, fitLine(label, 12.5f * size.scale, leftWidth, "sans-serif-medium"))
         setTextViewText(R.id.flood_widget_temperature, value)
         font(R.id.flood_widget_temperature, minOf(if (size.tight) 32f else 48f,
             leftWidth / (value.length * .62f)))
         setTextViewText(R.id.flood_widget_condition, period)
         font(R.id.flood_widget_condition, minOf(15f * size.scale, leftWidth / 6.8f))
         setTextViewText(R.id.detail, amount)
-        font(R.id.detail, minOf(11f * size.scale, leftWidth / 11.7f))
-        show(R.id.detail, amount != null && !size.tight && size.scale < 1.5f)
+        font(R.id.detail, fitLine(amount.orEmpty(), minOf(12f * size.scale, 15f), leftWidth))
+        show(R.id.detail, amount != null)
         show(R.id.footer, true)
         setTextViewText(R.id.footer, footer)
         setTextColor(R.id.footer, accent)
-        show(R.id.chart_caption, true)
-        setTextViewText(R.id.chart_caption, axis)
         show(R.id.chart, true)
         setImageViewBitmap(R.id.chart, rainChart(slots, peak, zone, size.scale))
         val times = slots.joinToString(". ") {
@@ -69,8 +62,7 @@ internal fun WidePanel.rain(name: String, data: JSONObject?, failed: Boolean) {
                 " " + (it.chance?.let { v -> formatNumber(v, suffix = "%") } ?: "thiếu dữ liệu")
         }
         setContentDescription(R.id.flood_widget_root,
-            listOfNotNull(name, footer, if (peak == null) unavailable(failed) else "Xác suất mưa cao nhất $value",
-                period, amount, times, stamp).joinToString(". "))
+            listOfNotNull(name, footer, "$label $value", period, amount, times, stamp).joinToString(". "))
     }
 }
 
@@ -96,8 +88,15 @@ private fun rainChart(slots: List<HourSlot>, peak: HourSlot, zone: String, scale
         val chance = slot.chance
         val active = slot == peak
         val top = baseline - (chance ?: 0.0).toFloat() * height / 100f
+        // Emphasize the time even at 0–2%, without inflating the actual bar.
+        if (active) {
+            paint.color = 0x1c96dfff
+            canvas.drawRoundRect(x - 40f, 262f, x + 40f, 318f, 20f, 20f, paint)
+        }
         if (chance != null && chance > 0) {
             val radius = if (active) 21f else 18f
+            // The grid and hour highlight share this paint and are translucent.
+            paint.alpha = 255
             paint.shader = LinearGradient(x, top, x, baseline,
                 if (active) 0xffd6ffff.toInt() else 0xff96dfff.toInt(),
                 if (active) 0xff52c2ff.toInt() else 0xff478be0.toInt(), Shader.TileMode.CLAMP)
@@ -116,8 +115,8 @@ private fun rainChart(slots: List<HourSlot>, peak: HourSlot, zone: String, scale
         canvas.drawText(percent, x, top - 15f, paint)
         paint.color = if (active) 0xffbcf6ff.toInt() else 0xffcedfff.toInt()
         paint.textSize = minOf(34f, 29f * scale)
-        // Use the same validAt label as Weather. The headline shows both interval bounds.
-        canvas.drawText(clock(slot.end, zone, "HH") + "h", x, 300f, paint)
+        // Each bar starts one hour before validAt. The summary shows both ends.
+        canvas.drawText(clock(slot.start, zone, "HH") + "h", x, 300f, paint)
     }
     return bitmap
 }

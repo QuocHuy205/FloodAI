@@ -62,30 +62,36 @@ internal object WeatherWidgetPresentation {
             if (stale) context.getColor(R.color.flood_widget_stale) else style.secondaryInk)
 
         val small = layout.width < 156 || layout.height < 175
-        val pad = if (small) 9 else 14
+        val pad = if (small) 9 else 13
         val density = context.resources.displayMetrics.density
         val inset = (pad * density).toInt()
         views.setViewPadding(R.id.content, inset, inset, inset, inset)
         val width = layout.width - 2 * pad
         val scale = layout.scale.coerceAtMost(if (small) 1.15f else 1.45f)
         val twoLines = layout.height >= 192
-        val caption = minOf(11f * scale, width / 6.5f)
-        val inline = updated.replace('\n', ' ')
+        val caption = fitLine(updated.substringAfterLast('\n'), 12f * scale, width.toFloat())
+        val inline = updated.replace("\n", " · ")
         val textPaint = TextPaint().apply { textSize = caption }
         // Keep the time and calendar date on the same line at larger font sizes.
         val stamp = if (textPaint.measureText(inline) < width - 2) inline else updated
+        views.show(R.id.flood_widget_updated, updated.isNotEmpty())
         views.setTextViewText(R.id.flood_widget_updated, stamp)
         views.font(R.id.flood_widget_updated, caption)
-        views.font(R.id.flood_widget_area, (if (small) 13f else 15f) * scale)
-        views.font(R.id.flood_widget_condition, (if (small) 12f else 15f) * scale)
+        val areaFont = (if (small) 13f else 15f) * scale
+        views.font(R.id.flood_widget_area, if (twoLines)
+            fitLine(area, areaFont, width * 1.75f, "sans-serif-medium").coerceAtLeast(13f) else areaFont)
+        val conditionFont = (if (small) 12f else 15f) * scale
+        val wrapCondition = twoLines && scale < 1.3f
+        views.font(R.id.flood_widget_condition, if (wrapCondition) conditionFont
+            else fitLine(condition, conditionFont, width.toFloat()))
         views.setInt(R.id.flood_widget_area, "setMaxLines", if (twoLines) 2 else 1)
-        views.setInt(R.id.flood_widget_condition, "setMaxLines", if (twoLines && scale < 1.3f) 2 else 1)
+        views.setInt(R.id.flood_widget_condition, "setMaxLines", if (wrapCondition) 2 else 1)
 
-        val art = minOf((width * .53f).toInt(), when {
+        val art = minOf((width * .55f).toInt(), when {
             layout.height < 140 -> 36
             small -> 52
             scale >= 1.3f -> 61
-            else -> 80
+            else -> 84
         })
         // RemoteViews layout size setters are Android 12+. Older launchers use XML defaults.
         if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -103,6 +109,6 @@ internal object WeatherWidgetPresentation {
         val rise = (art - 1.2f * font).coerceIn(0f, 16f)
         views.setViewPadding(R.id.flood_widget_temperature, 0, (rise * density).toInt(), 0, 0)
         views.setContentDescription(R.id.flood_widget_root,
-            "$area. $temperature. $condition. $inline")
+            listOf(area, temperature, condition, inline).filter(String::isNotEmpty).joinToString(". "))
     }
 }

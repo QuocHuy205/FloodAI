@@ -15,7 +15,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import vn.edu.floodai.flood_ai.R
 
-internal const val riverNotice = "Dự báo mô hình · Không phải cảnh báo lũ."
+internal const val riverNotice = "Không phải cảnh báo lũ"
 private const val DAY = 24 * HOUR_MS
 private val riverStyle = WidgetWeatherStyle(WidgetWeatherScene.UNKNOWN, false,
     0xff106777.toInt(), 0xff0c566a.toInt(), 0xff093852.toInt(), 0xff83fbe4.toInt())
@@ -82,14 +82,7 @@ internal fun WidePanel.river(name: String, data: JSONObject?, failed: Boolean) {
     val days = data?.let(::riverWindow).orEmpty()
     val peak = days.firstOrNull { it.date == data?.optString("peak") && it.value != null }
     val day = peak ?: days.firstOrNull { it.value != null }
-    val trend = when (data?.optString("trend")) {
-        "RISING" -> "Xu hướng tăng"
-        "FALLING" -> "Xu hướng giảm"
-        "STABLE" -> "Tương đối ổn định"
-        "FLUCTUATING" -> "Biến động"
-        else -> null
-    }
-    val title = "Lưu lượng dự báo"
+    val title = if (peak != null) "Đỉnh lưu lượng dự báo" else "Lưu lượng dự báo"
     if (day == null) {
         empty(name, title, if (data == null) unavailable(failed) else "Chưa có lưu lượng", stamp, riverStyle, riverNotice)
         return
@@ -98,30 +91,25 @@ internal fun WidePanel.river(name: String, data: JSONObject?, failed: Boolean) {
     val value = SpannableString("$amount m³/s").apply {
         setSpan(RelativeSizeSpan(.42f), amount.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
-    val date = (if (peak != null) "Đỉnh " else "") + day.label + " GMT"
+    val date = day.label + " GMT"
     val accent = context.getColor(R.color.flood_widget_stream)
     val labels = days.joinToString(". ") { it.label + " " + formatNumber(it.value, 1, " m³/s") }
     with(views) {
         show(R.id.headline, true)
         setTextViewText(R.id.headline, title)
         setTextColor(R.id.headline, accent)
-        font(R.id.headline, minOf(12f * size.scale, leftWidth / 8.5f))
-        val fontSize = minOf(if (size.tight) 30f else 44f, (leftWidth - 3) / (amount.length * .50f + 1.10f))
+        font(R.id.headline, fitLine(title, 12.5f * size.scale, leftWidth, "sans-serif-medium"))
+        val fontSize = minOf(if (size.tight) 34f else 48f, (leftWidth - 3) / (amount.length * .50f + 1.10f))
         font(R.id.flood_widget_temperature, fontSize)
         setTextViewText(R.id.flood_widget_temperature, value)
         setTextViewText(R.id.flood_widget_condition, date)
-        font(R.id.flood_widget_condition, minOf(14f * size.scale, leftWidth / 7.6f))
-        setTextViewText(R.id.detail, trend)
-        setTextColor(R.id.detail, accent)
-        font(R.id.detail, minOf(12f * size.scale, leftWidth / 8.7f))
-        show(R.id.detail, trend != null)
+        font(R.id.flood_widget_condition, fitLine(date, minOf(14f * size.scale, 18f), leftWidth))
         show(R.id.footer, true)
-        font(R.id.footer, minOf(11.5f * size.scale, size.content / 18.8f))
         setTextViewText(R.id.footer, riverNotice)
         show(R.id.chart, true)
         setImageViewBitmap(R.id.chart, riverChart(days, peak, size.scale))
         setContentDescription(R.id.flood_widget_root,
-            listOfNotNull(name, title, date, value, trend, labels, stamp, riverNotice).joinToString(". "))
+            listOf(name, title, date, value, labels, stamp, riverNotice).joinToString(". "))
     }
 }
 
@@ -139,18 +127,22 @@ internal fun riverSegments(days: List<RiverDay>): List<IntRange> {
 }
 
 private fun riverChart(days: List<RiverDay>, peak: RiverDay?, scale: Float): Bitmap {
-    val image = Bitmap.createBitmap(504, 322, Bitmap.Config.ARGB_8888)
+    val image = Bitmap.createBitmap(504, 368, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(image)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     val maxValue = days.mapNotNull { it.value }.max().coerceAtLeast(0.01)
     val mint = 0xff9effec.toInt()
-    val bottom = 252f
+    val bottom = 298f
+    val height = 254f
     val step = 404f / (days.size - 1).coerceAtLeast(1)
     fun x(i: Int) = if (days.size == 1) 252f else 50f + step * i
-    fun y(i: Int) = bottom - 200f * (days[i].value!! / maxValue).toFloat()
+    fun y(i: Int) = bottom - height * (days[i].value!! / maxValue).toFloat()
     paint.color = 0x214ae2d5
     paint.strokeWidth = 2f
-    for (i in 0..2) canvas.drawLine(14f, bottom - 100 * i, 490f, bottom - 100 * i, paint)
+    for (i in 0..2) {
+        val gridY = bottom - height * i / 2
+        canvas.drawLine(14f, gridY, 490f, gridY, paint)
+    }
     for (segment in riverSegments(days)) {
         // Shape-preserving tangents keep extrema at observed days. Each gap starts a new path.
         fun slope(i: Int): Float {
@@ -199,7 +191,7 @@ private fun riverChart(days: List<RiverDay>, peak: RiverDay?, scale: Float): Bit
     paint.textAlign = Paint.Align.CENTER
     for (i in days.indices) {
         if (i == 0 || i == days.lastIndex || (days.size >= 5 && i == days.size / 2))
-            canvas.drawText(days[i].label, x(i), 300f, paint)
+            canvas.drawText(days[i].label, x(i), bottom + 48f, paint)
     }
     return image
 }

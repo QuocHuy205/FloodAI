@@ -20,10 +20,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 import vn.edu.floodai.flood_ai.MainActivity
@@ -201,7 +197,7 @@ internal object WeatherWidget {
         } else if (snapshot == null) {
             WeatherWidgetPresentation.apply(context, id, views, -1, null, areaName, "—",
                 if (failed) "Chưa có dữ liệu" else "Đang chờ dữ liệu",
-                "Mở FloodAI để cập nhật", false)
+                "", false)
         } else {
             val temperature = snapshot.optDouble("temperatureC")
             val temperatureText = formatNumber(temperature, suffix = "°")
@@ -209,13 +205,10 @@ internal object WeatherWidget {
             val fetchedAt = snapshot.getLong("fetchedAtMs")
             val stale = failed || snapshot.optBoolean("isStale") ||
                 System.currentTimeMillis() - fetchedAt > TimeUnit.HOURS.toMillis(2)
-            val clock = SimpleDateFormat("HH:mm · dd/MM", Locale.forLanguageTag("vi-VN")).apply {
-                timeZone = TimeZone.getTimeZone(snapshot.getString("timeZone"))
-            }.format(Date(fetchedAt))
             WeatherWidgetPresentation.apply(context, id, views, code,
                 if (snapshot.isNull("isDay")) null else snapshot.getBoolean("isDay"),
                 areaName, temperatureText, conditionLabel(code),
-                (if (stale) "Dữ liệu cũ" else "Cập nhật") + "\n" + clock, stale)
+                timestamp(fetchedAt, snapshot.getString("timeZone"), stale, compact = true), stale)
         }
         AppWidgetManager.getInstance(context).updateAppWidget(id, views)
     }
